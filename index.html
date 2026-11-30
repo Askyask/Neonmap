@@ -1,0 +1,57 @@
+ <!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEONMAP</title>
+<style>
+body {
+  background: #090b14;
+  color: #00f5ff;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+h1 {
+  font-size: 48px;
+  letter-spacing: 8px;
+  text-shadow: 0 0 20px #00f5ff;
+}
+#map {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+  max-width: 480px;
+  margin: auto;
+}
+.cell {
+  aspect-ratio: 1;
+  background: #151c30;
+  border: 1px solid #29415c;
+}
+.blue {
+  background: #00bfff;
+  box-shadow: 0 0 15px #00bfff;
+}
+.red {
+  background: #ff0055;
+  box-shadow: 0 0 15px #ff0055;
+}
+</style>
+</head>
+<body>
+<h1>NEONMAP</h1>
+<p>CYBERPUNK STRATEGY</p>
+<div id="map"></div>
+<script>
+var map = document.getElementById("map");
+for (var i = 0; i < 64; i++) {
+  var cell = document.createElement("div");
+  cell.className = "cell";
+  if (i === 0) cell.className += " blue";
+  if (i === 63) cell.className += " red";
+  map.appendChild(cell);
+}
+</script>
+<p>PROTOTYPE 0.01</p>
+</body>
+</html>
