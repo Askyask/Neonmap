@@ -333,7 +333,7 @@ const sharedImageData=['data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDA
 const $=id=>document.getElementById(id);
 function insideVirtualJoystick(event){return event.target instanceof Element&&event.target.closest('#pad .joy')}
 for(const type of ['selectstart','contextmenu','dblclick','gesturestart','gesturechange','gestureend'])document.addEventListener(type,event=>{if(insideVirtualJoystick(event))event.preventDefault()},{passive:false});
-const VERSION='1.6.1';
+const VERSION='1.6.2';
 document.title='ELIZARIS '+VERSION;
 $('eliz-version').textContent=VERSION;
 let ref,g,uid,db,online;
@@ -426,7 +426,8 @@ function lobbyPlayerCount(parent,onChange){let currentCount=Object.keys(g.member
 function lobbyMode(parent,onChange){return lobbySelect(parent,'Режим игры',g.mode,[{value:'free',label:'Свободная игра'},{value:'versus',label:'Противостояние'}],onChange)}
 function renderLobby(){
  $('pad').style.display=mySlot&&g&&g.started?'flex':'none';let el=$('lobby');
- if(!g||g.started){el.hidden=true;return}el.hidden=false;el.classList.add('lobby-redesign');el.replaceChildren();
+ /* TV is only the shared display: keep the QR/map visible there. Lobby controls belong to a connected phone. */
+ if(!g||g.started||!mySlot){el.hidden=true;el.replaceChildren();return}el.hidden=false;el.classList.add('lobby-redesign');el.replaceChildren();
  let count=Object.keys(g.members||{}).length,host=(g.host||g.owner)===uid;
  let head=document.createElement('header');head.className='lobby-header';let title=document.createElement('strong');title.textContent='СОЗДАНИЕ ОТРЯДА';let summary=document.createElement('span');summary.textContent='КОМНАТА · '+count+' / '+g.limit;head.append(title,summary);el.append(head);
  let joined=document.createElement('div');joined.className='lobby-members';slots.filter(k=>g.members&&g.members[k]).forEach(k=>{let badge=document.createElement('span');badge.textContent=labels[k]+' · '+heroes[g[k].hero];joined.append(badge)});el.append(joined);
@@ -1216,7 +1217,7 @@ function district97(x,y){return (x>=24?1:0)+(y>=24?2:0)}
 const district97Images=[];for(let d=0;d<4;d++)for(let i=0;i<6;i++){let im=new Image();im.src='assets/district_'+d+'_'+i+'.png';district97Images.push(im)}
 function district97Pic(x,y,n,a,b){let im=district97Images[district97(x,y)*6+n%6];if(!im||!im.complete||!im.naturalWidth)return false;let scale=Math.min(96/im.naturalWidth,132/im.naturalHeight),w=im.naturalWidth*scale,h=im.naturalHeight*scale;c.drawImage(im,a+48-w/2,b+90-h,w,h);return true}
 
-(function(){var v=document.createElement('div');v.id='neonBuildVersion';v.style.cssText='position:fixed;right:8px;top:5px;z-index:2147483647;pointer-events:none;background:#10091d;color:#ff9cdb;border:1px solid #a74b85;border-radius:4px;padding:4px 7px;font:bold 12px monospace';v.textContent='ELIZARIS v1.6.0';document.body.appendChild(v);})();
+(function(){var v=document.createElement('div');v.id='neonBuildVersion';v.style.cssText='position:fixed;right:8px;top:5px;z-index:2147483647;pointer-events:none;background:#10091d;color:#ff9cdb;border:1px solid #a74b85;border-radius:4px;padding:4px 7px;font:bold 12px monospace';v.textContent='ELIZARIS v1.6.2';document.body.appendChild(v);})();
 
 (function(){
 const button=document.createElement('button');button.textContent='Тест квартала 0.98.10';$('eliz-labs').appendChild(button);
