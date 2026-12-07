@@ -336,7 +336,7 @@ const sharedImageData=['data:image/webp;base64,UklGRmZRBABXRUJQVlA4IFpRBADQqQmdA
 const $=id=>document.getElementById(id);
 function insideVirtualJoystick(event){return event.target instanceof Element&&event.target.closest('#pad .joy')}
 for(const type of ['selectstart','contextmenu','dblclick','gesturestart','gesturechange','gestureend'])document.addEventListener(type,event=>{if(insideVirtualJoystick(event))event.preventDefault()},{passive:false});
-const VERSION='1.8.1';
+const VERSION='1.8.2';
 document.title='ELIZARIS '+VERSION;
 $('eliz-version').textContent=VERSION;
 let ref,g,uid,db,online;
@@ -2156,7 +2156,7 @@ hideBattleLoader=function(){if(arenaLoaderRaf174)cancelAnimationFrame(arenaLoade
   c.fillStyle='#ffe36a';c.font='bold 16px ui-monospace,monospace';c.textAlign='left';c.fillText('РАУНД '+b.round+'   |   ЭНЕРГИЯ '+b.energy+'   |   '+(b.log||'Бой'),12,24);
   c.fillStyle='#e9d2ea';c.font='12px ui-monospace,monospace';(Array.isArray(b.events)?b.events:[]).slice(-3).forEach((e,i)=>c.fillText(e,12,h-40+i*14));
  }
- drawBattle=function(w,h){try{render(w,h)}catch(e){console.warn('Neon tactical arena fallback',e);drawCinematicBattle104(w,h)}};
+ drawBattle=function(w,h){try{if(typeof hd97Ready==='function'&&hd97Ready('battlefield'))return hd97Render(w,h)}catch(e){console.warn('HD arena fallback',e)}drawCinematicBattle104(w,h)};
 })();
 </script>
 
