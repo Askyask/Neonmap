@@ -336,7 +336,7 @@ const sharedImageData=['data:image/webp;base64,UklGRmZRBABXRUJQVlA4IFpRBADQqQmdA
 const $=id=>document.getElementById(id);
 function insideVirtualJoystick(event){return event.target instanceof Element&&event.target.closest('#pad .joy')}
 for(const type of ['selectstart','contextmenu','dblclick','gesturestart','gesturechange','gestureend'])document.addEventListener(type,event=>{if(insideVirtualJoystick(event))event.preventDefault()},{passive:false});
-const VERSION='1.6.7';
+const VERSION='1.6.8';
 document.title='ELIZARIS '+VERSION;
 $('eliz-version').textContent=VERSION;
 let ref,g,uid,db,online;
@@ -1497,6 +1497,115 @@ taxiMenu=function(){
   });
 };
 // Show the embedded top-down cab sprite at map taxi stands instead of the hand-drawn car.
+
+
+// ELIZARA controller + automatic diagnostics 1.6.8
+let deviceMode104='phone';
+try{deviceMode104=localStorage.getItem('elizDeviceControl')||((matchMedia('(pointer:fine)').matches)?'pc':'phone')}catch(e){}
+function setDeviceMode104(mode){
+  deviceMode104=mode==='pc'?'pc':'phone';
+  try{localStorage.setItem('elizDeviceControl',deviceMode104)}catch(e){}
+  document.body.classList.toggle('device-pc',deviceMode104==='pc');
+  document.querySelectorAll('[data-device-mode]').forEach(s=>{if(s.value!==deviceMode104)s.value=deviceMode104});
+  const hint=$('pc-control-hint104');if(hint)hint.hidden=deviceMode104!=='pc';
+}
+function makeDeviceSelect104(id){
+  const label=document.createElement('label');label.className='device-mode-switch104';label.textContent='Управление ';
+  const select=document.createElement('select');select.id=id;select.dataset.deviceMode='';
+  for(const [v,t] of [['phone','Телефон'],['pc','ПК']]){const o=document.createElement('option');o.value=v;o.textContent=t;select.append(o)}
+  select.value=deviceMode104;select.onchange=()=>setDeviceMode104(select.value);label.append(select);return label;
+}
+// Both the home screen and the live controller can switch input without creating another room.
+const homeControl104=$('home').querySelector('.eliz-options');
+if(homeControl104&&!$('device-mode-home104')){const x=makeDeviceSelect104('device-mode-home104');homeControl104.after(x)}
+const padHeader104=$('pad').querySelector(':scope > div:first-of-type');
+if(padHeader104&&!$('device-mode-pad104')){padHeader104.insertBefore(makeDeviceSelect104('device-mode-pad104'),padHeader104.firstChild);const hint=document.createElement('p');hint.id='pc-control-hint104';hint.hidden=true;hint.textContent='ПК: WASD / стрелки — движение · E / пробел — взаимодействие · Q — конец хода';padHeader104.insertBefore(hint,padHeader104.children[1]||null)}
+setDeviceMode104(deviceMode104);
+function diagnosticAutoBattle104(teamA,teamE,seed){
+  const v=newGame(seed);v.started=true;v.turn='blue';v.members={blue:'diagnostic',red:'diagnostic'};v.blue.roster=teamA.join(',');v.red.roster=teamE.join(',');
+  const units={},ca=[[1,0],[2,3],[1,7],[2,10],[3,1],[3,9]],ce=[[13,0],[12,3],[13,7],[12,10],[11,1],[11,9]];
+  let serial=0;teamA.forEach((k,i)=>{const u=unit(k,'a',ca[i][0],ca[i][1],'da'+serial++);units[u.id]=u});teamE.forEach((k,i)=>{const u=unit(k,'e',ce[i][0],ce[i][1],'de'+serial++);units[u.id]=u});
+  v.battle={key:'auto-diagnostic',test:true,sandbox:true,round:1,energy:3,units,reserve:'',reserveIds:[],serial,log:'Автоматическая диагностика'};
+  Object.values(units).forEach(u=>enter(v.battle,u));
+  let steps=0,lastRound=1;advance(v);
+  while(v.battle&&steps<650){
+    const b=v.battle;lastRound=Math.max(lastRound,b.round||1);if(b.babyPendingId)throw Error('Требуется выбор способности Малыша');
+    if(!alive(b,'a').length||!alive(b,'e').length){advance(v);break}
+    const u=b.units[b.active];if(!u){advance(v);steps++;continue}
+    if(u.side==='a'){
+      const foes=alive(b,'e').sort((x,y)=>dist(u,x)-dist(u,y));let target=foes.find(x=>canHit(b,u,x));
+      if(target)hit(b,u,target);
+      else if(foes.length){const reach=[...reachable(b,u)].map(k=>{const [x,y]=k.split(',').map(Number);return{x,y}}).filter(p=>p.x!==u.x||p.y!==u.y).sort((x,y)=>dist(x,foes[0])-dist(y,foes[0]));if(reach.length){moveRobot(b,u,reach[0].x,reach[0].y);target=alive(b,'e').find(x=>canHit(b,u,x));if(target)hit(b,u,target)}}
+      finishAction(u);
+    }
+    advance(v);steps++;
+  }
+  const done=!v.battle,won=done&&v.sandboxResult==='Победа';
+  return {ok:done, winner:done?(won?'синие':'красные'):'бой не завершился', rounds:lastRound, actions:steps, survivors:done?alive({units:Object.fromEntries(Object.entries(units).filter(([,u])=>u.hp>0))}).length:alive(v.battle||{units:{}}).length};
+}
+function runAutoBattleDiagnostics104(){
+  const cases=[
+    ['Люди и киборг против мутантов',[['bandit','sniper','scientist','brute'],['rat','drone','clown','tiger'],'1234567890abcdef1234567890abcdef']],
+    ['Киборги и мутанты против зверей',[['avenger','cyberdog','medic','warcyber'],['glutton','cobra','chimp','gunner'],'abcdef1234567890abcdef1234567890']]
+  ];
+  return cases.map(([name,[a,e,seed]])=>{try{return{group:'Автобои',name,expected:'бой завершён',actual:diagnosticAutoBattle104(a,e,seed),ok:false}}catch(error){return{group:'Автобои',name,expected:'бой завершён',actual:String(error),ok:false}}}).map(t=>({...t,ok:typeof t.actual==='object'&&t.actual.ok===true}));
+}
+let controllerPreview104=false,previewX104=3,previewY104=2,previewActionCount104=0;
+function changePreview104(dx,dy){previewX104=Math.max(0,Math.min(6,previewX104+dx));previewY104=Math.max(0,Math.min(4,previewY104+dy));const token=$('controller-preview-token104');if(token){token.style.left=(previewX104/6*100)+'%';token.style.top=(previewY104/4*100)+'%'}const status=$('controller-preview-status104');if(status)status.textContent='Пробный ввод · '+previewX104+','+previewY104+' · действий '+previewActionCount104}
+function previewInteract104(){previewActionCount104++;const status=$('controller-preview-status104');if(status)status.textContent='Проверка взаимодействия · '+previewX104+','+previewY104+' · действий '+previewActionCount104}
+function previewEnd104(){previewActionCount104++;const status=$('controller-preview-status104');if(status)status.textContent='Пробный конец хода · действий '+previewActionCount104}
+function addControllerPreview104(root){
+  const box=document.createElement('section');box.className='controller-preview104';
+  const title=document.createElement('h3');title.textContent='Предпросмотр контроллера';box.append(title);
+  const copy=document.createElement('p');copy.textContent='Локальный просмотр без комнаты и без подключения к Firebase. Кнопки двигают тестовый маркер.';box.append(copy);
+  const mode=makeDeviceSelect104('device-mode-preview104');box.append(mode);
+  const layout=document.createElement('div');layout.className='controller-preview-layout104';
+  const stage=document.createElement('div');stage.className='controller-preview-stage104';stage.tabIndex=0;stage.setAttribute('aria-label','Тестовое поле');stage.onpointerdown=()=>stage.focus();mode.querySelector('select').onchange=()=>{setDeviceMode104(mode.querySelector('select').value);stage.focus()};
+  for(let i=0;i<35;i++){const cell=document.createElement('i');cell.className='controller-preview-cell104';stage.append(cell)}
+  const token=document.createElement('b');token.id='controller-preview-token104';token.textContent='◆';token.style.left=(previewX104/6*100)+'%';token.style.top=(previewY104/4*100)+'%';stage.append(token);
+  const controls=document.createElement('div');controls.className='controller-preview-controls104';
+  const joy=document.createElement('div');joy.className='joy';joy.innerHTML='<span></span><button type="button" aria-label="Вверх">▲</button><span></span><button type="button" aria-label="Влево">◀</button><button type="button" aria-label="Взаимодействовать">●</button><button type="button" aria-label="Вправо">▶</button><span></span><button type="button" aria-label="Вниз">▼</button><span></span>';
+  const buttons=[...joy.querySelectorAll('button')];buttons[0].onclick=()=>changePreview104(0,-1);buttons[1].onclick=()=>changePreview104(-1,0);buttons[2].onclick=previewInteract104;buttons[3].onclick=()=>changePreview104(1,0);buttons[4].onclick=()=>changePreview104(0,1);
+  controls.append(joy);
+  const keys=document.createElement('p');keys.className='controller-preview-keys104';keys.textContent='ПК: WASD / стрелки · E или пробел — действие · Q — конец хода';controls.append(keys);
+  const status=document.createElement('p');status.id='controller-preview-status104';status.textContent='Пробный ввод · '+previewX104+','+previewY104+' · действий '+previewActionCount104;controls.append(status);
+  layout.append(stage,controls);box.append(layout);root.prepend(box);controllerPreview104=true;
+}
+const oldShowDiagnostics104=showGlobalDiagnostics;
+showGlobalDiagnostics=function(){
+  const root=openPanel('Диагностика всей игры '+VERSION),r=globalDiagnostics().concat(runAutoBattleDiagnostics104());
+  addControllerPreview104(root);
+  const h=document.createElement('h3');h.textContent='Проверки пройдены '+r.filter(t=>t.ok).length+' / '+r.length;root.append(h);
+  const note=document.createElement('p');note.textContent='Логика и два автобоя проверяются локально. Комнаты, сетевые транзакции и текущая партия не затрагиваются.';root.append(note);
+  const sandboxBtn=document.createElement('button');sandboxBtn.textContent='Ручная песочница боя — без комнаты';sandboxBtn.onclick=battleSandboxMenu;
+  const cityBtn=document.createElement('button');cityBtn.textContent='Песочница города — без комнаты';cityBtn.style.marginLeft='8px';cityBtn.onclick=citySandboxMenu;root.append(sandboxBtn,cityBtn);
+  const report='ELIZARIS '+VERSION+' | '+h.textContent+'\n'+r.map(t=>(t.ok?'OK':'ОШИБКА')+' | '+t.group+' | '+t.name+(t.ok?'':' | '+JSON.stringify(t.actual))).join('\n');
+  const box=document.createElement('textarea');box.value=report;box.readOnly=true;box.style.cssText='width:100%;height:110px';
+  const btn=document.createElement('button');btn.textContent='Скопировать отчёт';btn.onclick=async()=>{try{if(navigator.clipboard)await navigator.clipboard.writeText(box.value);else{box.select();if(!document.execCommand('copy'))throw Error()}btn.textContent='Отчёт скопирован'}catch(error){box.select();btn.textContent='Выделено — скопируйте вручную'}};root.append(btn,box);
+  let group='';r.forEach(t=>{if(group!==t.group){group=t.group;const h=document.createElement('h3');h.textContent=group;root.append(h)}const d=document.createElement('div');d.style.cssText='padding:6px;border-bottom:1px solid #663052;color:'+(t.ok?'#78dfa1':'#ff7795');const detail=typeof t.actual==='object'?JSON.stringify(t.actual):String(t.actual);d.textContent=(t.ok?'OK — ':'ОШИБКА — ')+t.name+(t.ok?'':' | '+detail);root.append(d)})
+};
+$('modal').addEventListener('close',()=>{controllerPreview104=false});
+window.addEventListener('keydown',e=>{
+  if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey)return;
+  const target=e.target;if(target instanceof HTMLElement&&target.closest('input,textarea,select,button,[contenteditable="true"]'))return;
+  const k=e.key.toLowerCase(),dirs={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
+  if(controllerPreview104&&$('modal').open&&deviceMode104==='pc'){
+    const delta=dirs[k];if(delta){e.preventDefault();changePreview104(...delta);return}
+    if(k==='e'||k===' '||k==='enter'){e.preventDefault();previewInteract104();return}
+    if(k==='q'){e.preventDefault();previewEnd104();return}
+  }
+  if(deviceMode104!=='pc'||!g?.started||!mySlot||g.turn!==mySlot||g.battle||$('modal').open||localBattleSandbox)return;
+  const delta=dirs[k];if(delta){e.preventDefault();move(...delta);return}
+  if(k==='e'||k===' '||k==='enter'){e.preventDefault();interact();return}
+  if(k==='q'){e.preventDefault();end()}
+},true);
+const controllerStyle104=document.createElement('style');controllerStyle104.textContent=`
+.device-mode-switch104{display:flex;align-items:center;gap:8px;margin:8px 0;color:#dcecff;font-size:13px}.device-mode-switch104 select{padding:7px 10px;min-width:120px}
+body.device-pc #pad:not(.fighting) .joy{display:none!important}#pc-control-hint104{color:#91dce7;font-size:12px;line-height:1.45;padding:8px;border:1px solid #346175;border-radius:6px;background:#10202d}
+.controller-preview104{border:1px solid #607187;border-radius:10px;padding:12px;margin:0 0 12px;background:linear-gradient(135deg,#121d2d,#20132b)}.controller-preview104 h3{margin:0 0 6px;color:#72e7f0}.controller-preview104 p{margin:5px 0;font-size:12px;color:#c7bed1}.controller-preview-layout104{display:grid;grid-template-columns:minmax(180px,1fr) minmax(180px,1fr);gap:14px;align-items:center}.controller-preview-stage104{position:relative;display:grid;grid-template-columns:repeat(7,1fr);aspect-ratio:7/5;overflow:hidden;border:1px solid #40536b;border-radius:8px;background:linear-gradient(150deg,#171f2e,#29203b)}.controller-preview-cell104{border:1px solid #71839a18;background:linear-gradient(145deg,#303348,#1a2434)}.controller-preview-cell104:nth-child(5n){background:linear-gradient(145deg,#34505c,#223244)}#controller-preview-token104{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border:2px solid #6af2ff;border-radius:50%;display:grid;place-items:center;color:#fff;background:#176777;box-shadow:0 0 14px #5deeff;transition:left .12s,top .12s}.controller-preview-controls104{display:flex;flex-direction:column;align-items:center;gap:6px}.controller-preview-controls104 .joy{width:156px;min-width:156px;display:grid;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(3,42px);gap:4px;padding:7px}.controller-preview-controls104 .joy button{width:42px;height:42px;min-height:42px;padding:0}.controller-preview-keys104{text-align:center;max-width:250px}.controller-preview-controls104 #controller-preview-status104{text-align:center;color:#ffdd7d}.controller-preview-controls104 .joy button:nth-of-type(3){background:#8a3277;color:#fff}
+@media(max-width:560px){.controller-preview-layout104{grid-template-columns:1fr}.controller-preview-controls104{flex-direction:row;flex-wrap:wrap;justify-content:center}.controller-preview-keys104{max-width:150px}}
+`;
+document.head.append(controllerStyle104);
 
 </script>
 <style id="elizaris-165-touch-polish">
