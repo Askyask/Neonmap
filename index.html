@@ -336,7 +336,7 @@ const sharedImageData=['data:image/webp;base64,UklGRmZRBABXRUJQVlA4IFpRBADQqQmdA
 const $=id=>document.getElementById(id);
 function insideVirtualJoystick(event){return event.target instanceof Element&&event.target.closest('#pad .joy')}
 for(const type of ['selectstart','contextmenu','dblclick','gesturestart','gesturechange','gestureend'])document.addEventListener(type,event=>{if(insideVirtualJoystick(event))event.preventDefault()},{passive:false});
-const VERSION='1.7.7';
+const VERSION='1.7.8';
 document.title='ELIZARIS '+VERSION;
 $('eliz-version').textContent=VERSION;
 let ref,g,uid,db,online;
@@ -2176,7 +2176,7 @@ hideBattleLoader=function(){if(arenaLoaderRaf174)cancelAnimationFrame(arenaLoade
 @media(max-width:370px){#lobby .hero-picker-grid{grid-template-columns:1fr!important}}
 /* On a PC, keep the battle field and actions, remove the full-screen phone joystick/menu layer. */
 body.device-pc:not(.battle-sandbox):not(.city-sandbox) #pad.fighting>div:first-of-type{display:none!important}
-body.device-pc:not(.battle-sandbox):not(.city-sandbox) #pad.fighting>#pc-control-hint104{display:none!important}
+body.device-pc:not(.battle-sandbox):not(.city-sandbox) #pad.fighting>#pc-control-hint104{display:grid!important;position:fixed!important;left:auto!important;right:18px!important;top:auto!important;bottom:18px!important;z-index:220!important;width:min(270px,24vw)!important;min-width:210px!important;max-width:290px!important;min-height:0!important;height:auto!important;padding:9px 11px!important;gap:6px!important;pointer-events:none!important;opacity:.96!important;box-shadow:0 0 14px #50eaff3a,inset 0 0 14px #4ae5ff14!important}
 body.device-pc:not(.battle-sandbox):not(.city-sandbox) #pad.fighting .joy{display:none!important;visibility:hidden!important;pointer-events:none!important}
 body.device-pc:not(.battle-sandbox):not(.city-sandbox) #pad.fighting>.device-mode-switch104{display:none!important}
 body.device-pc:not(.battle-sandbox):not(.city-sandbox) #pad.fighting~#pc-battle-hint173{display:none!important}
@@ -2196,5 +2196,6 @@ makeArenaLoader174=function(){
 #battle-loader .approved-fight-gif177{display:block;width:min(330px,78vw,42vh);height:auto;aspect-ratio:1/1;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 0 12px #ec47c43b)}
 #battle-loader #battle-loader-label{font:700 12px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.18em;color:#f6c4e7;text-align:center}
 #lobby .hero-pick-art174 img{top:-18%!important}
+@media(max-width:850px){body.device-pc:not(.battle-sandbox):not(.city-sandbox) #pad.fighting>#pc-control-hint104{right:8px!important;bottom:8px!important;width:190px!important;min-width:0!important;padding:7px!important}}
 </style>
 </html>
