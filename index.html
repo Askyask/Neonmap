@@ -336,7 +336,7 @@ const sharedImageData=['data:image/webp;base64,UklGRmZRBABXRUJQVlA4IFpRBADQqQmdA
 const $=id=>document.getElementById(id);
 function insideVirtualJoystick(event){return event.target instanceof Element&&event.target.closest('#pad .joy')}
 for(const type of ['selectstart','contextmenu','dblclick','gesturestart','gesturechange','gestureend'])document.addEventListener(type,event=>{if(insideVirtualJoystick(event))event.preventDefault()},{passive:false});
-const VERSION='1.7.5';
+const VERSION='1.7.6';
 document.title='ELIZARIS '+VERSION;
 $('eliz-version').textContent=VERSION;
 let ref,g,uid,db,online;
@@ -2159,5 +2159,25 @@ hideBattleLoader=function(){if(arenaLoaderRaf174)cancelAnimationFrame(arenaLoade
  drawBattle=render;
 })();
 </script>
+
+
+<style id="hero-picker-and-pc-battle-fix-176">
+/* Hero select: stop squeezing four cards into phone/tablet widths. */
+#lobby .hero-picker-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important;align-items:stretch!important}
+#lobby .hero-pick-card{min-height:218px!important;padding:9px!important;gap:8px!important;border-radius:12px!important}
+#lobby .hero-pick-art174{height:clamp(88px,15vh,124px)!important;flex:0 0 auto!important;border-radius:8px!important}
+#lobby .hero-pick-art174 img{left:-20%!important;top:-76%!important;width:220%!important;max-width:none!important;height:auto!important;image-rendering:auto!important}
+#lobby .hero-pick-copy{min-height:64px!important;gap:5px!important}
+#lobby .hero-pick-copy strong{font-size:14px!important;line-height:1.2!important}
+#lobby .hero-pick-copy small{font-size:12px!important;line-height:1.4!important}
+#lobby .hero-pick-card i{margin-top:auto!important;padding-top:7px!important;font-size:10px!important}
+@media(max-width:760px){#lobby .hero-picker-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}#lobby .hero-pick-card{min-height:200px!important}#lobby .hero-pick-art174{height:clamp(88px,16vh,116px)!important}}
+@media(max-width:370px){#lobby .hero-picker-grid{grid-template-columns:1fr!important}}
+/* On a PC, keep the battle field and actions, remove the full-screen phone joystick/menu layer. */
+body.device-pc:not(.battle-sandbox):not(.city-sandbox) #pad.fighting>div:first-of-type{display:none!important}
+body.device-pc:not(.battle-sandbox):not(.city-sandbox) #pad.fighting .joy{display:none!important;visibility:hidden!important;pointer-events:none!important}
+body.device-pc:not(.battle-sandbox):not(.city-sandbox) #pad.fighting>.device-mode-switch104{display:none!important}
+body.device-pc:not(.battle-sandbox):not(.city-sandbox) #pad.fighting~#pc-battle-hint173{display:none!important}
+</style>
 
 </html>
