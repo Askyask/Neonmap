@@ -336,7 +336,7 @@ const sharedImageData=['data:image/webp;base64,UklGRmZRBABXRUJQVlA4IFpRBADQqQmdA
 const $=id=>document.getElementById(id);
 function insideVirtualJoystick(event){return event.target instanceof Element&&event.target.closest('#pad .joy')}
 for(const type of ['selectstart','contextmenu','dblclick','gesturestart','gesturechange','gestureend'])document.addEventListener(type,event=>{if(insideVirtualJoystick(event))event.preventDefault()},{passive:false});
-const VERSION='1.7.8';
+const VERSION='1.8.1';
 document.title='ELIZARIS '+VERSION;
 $('eliz-version').textContent=VERSION;
 let ref,g,uid,db,online;
@@ -2113,7 +2113,7 @@ hideBattleLoader=function(){if(arenaLoaderRaf174)cancelAnimationFrame(arenaLoade
  function render(w,h){
   const b=g?.battle;if(!b)return;const now=performance.now();
   if(typeof observeC==='function')observeC(b,now);if(typeof hdBObserve==='function')hdBObserve(b,now);
-  c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;streetBackdrop(w,h,now);
+  c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;if(typeof hd97Load==='function')hd97Load();const arenaBg=hd97Images&&hd97Images.battlefield;if(arenaBg&&arenaBg.complete&&arenaBg.naturalWidth){c.imageSmoothingEnabled=true;c.drawImage(arenaBg,0,0,w,h);c.fillStyle='rgba(8,5,18,.24)';c.fillRect(0,0,w,h)}else streetBackdrop(w,h,now);
   const scale=Math.min(w/480,(h-115)/300);if(scale<=0)return;const ox=(w-480*scale)/2,oy=35;
   c.save();c.translate(ox,oy);c.scale(scale,scale);
   // luminous city curb and asphalt beneath the hex field
@@ -2129,14 +2129,14 @@ hideBattleLoader=function(){if(arenaLoaderRaf174)cancelAnimationFrame(arenaLoade
    if(unit)fill=unit.side==='a'?'#164b5d':'#522447';
    else if(!blocked(x,y)&&typeof cellColor==='function'&&b.units[b.active]){const c0=cellColor(b,b.units[b.active],x,y,null,false);if(c0==='#245d85')fill='#164d65';else if(c0==='#51243d')fill='#51243d'}
    if(blocked(x,y)){fill='#24313a';edge='#70d8d4'}
-   polyHex(cx,cy,fill,edge,blocked(x,y)?1.5:1);
+   c.globalAlpha=.78;polyHex(cx,cy,fill,edge,blocked(x,y)?1.5:1);c.globalAlpha=1;
    if(!blocked(x,y)&&!unit){c.globalAlpha=.16;c.fillStyle=isLeft?teamA:isRight?teamE:'#e8b86d';c.fillRect(cx-1,cy-1,2,2);c.globalAlpha=1}
    if(guardCell(b,x,y)){c.save();c.shadowColor='#ffe36a';c.shadowBlur=8;polyHex(cx,cy,'#e1b73b22','#ffe36a',2);c.restore()}
    if(blocked(x,y)){c.fillStyle='#111321';c.fillRect(cx-8,cy-5,16,12);c.fillStyle='#ffcc58';for(let j=-5;j<=4;j+=5)c.fillRect(cx+j,cy-7,3,3);c.fillStyle='#67e5f5';c.fillRect(cx-6,cy+4,4,2)}
   }
   // active hex halo
   const active=b.units[b.active];if(active&&active.hp>0){const [x,y]=centerC(active),col=active.side==='a'?teamA:teamE;c.save();c.globalAlpha=.5+.35*Math.sin(now/170);c.shadowColor=col;c.shadowBlur=12;polyHex(x,y,'#ffffff08',col,2.5);c.restore()}
-  // all combatants use the same custom pixel-art renderer; portrait tiles never enter the arena.
+  // Use the four approved animated in-game fighters wherever their frame sets exist.
   for(const u of Object.values(b.units)){
    if(u.hp<=0&&!(typeof hdBDead!=='undefined'&&hdBDead[u.id]))continue;
    let [x,y]=centerC(u),mv=fxC?.find(f=>f.kind==='move'&&f.u.id===u.id);
@@ -2144,7 +2144,7 @@ hideBattleLoader=function(){if(arenaLoaderRaf174)cancelAnimationFrame(arenaLoade
    const cue=typeof hdBCue!=='undefined'&&hdBCue?.f?.from?.id===u.id,hitAt=typeof hdBHit!=='undefined'?hdBHit[u.id]:0,hit=now-hitAt<220?hitAt:0;
    const side=u.side==='a'?teamA:teamE;
    c.save();c.fillStyle='#07081299';c.beginPath();c.ellipse(x,y+13,12,4,0,0,7);c.fill();c.restore();
-   pixelFighter(u,x,y,1.15,now,cue,hit,mv);
+   const frame=typeof hdBFrame==='function'?hdBFrame(u,now,mv):null;const portrait=frame||cityUnitPortrait104(u.k);if(portrait&&portrait.complete&&portrait.naturalWidth){const size=(u.k==='tank'?44:40)+u.y*.72,ww=size*portrait.naturalWidth/portrait.naturalHeight;c.save();c.imageSmoothingEnabled=false;c.translate(x,y+8);if((typeof hdBDir!=='undefined'&&hdBDir[u.id]===-1)||(typeof hdBDir!=='undefined'&&hdBDir[u.id]===undefined&&u.side==='e'))c.scale(-1,1);c.drawImage(portrait,-ww/2,-size,ww,size);c.restore()}else pixelFighter(u,x,y,1.15,now,cue,hit,mv);
    const max=Math.max(1,u.maxHp||u.maxhp||types[u.k]?.[2]||1),ratio=Math.max(0,Math.min(1,u.hp/max));
    c.fillStyle='#080a14';c.fillRect(x-13,y+15,26,5);c.fillStyle=ratio>.35?'#56f59d':'#ff695f';c.fillRect(x-12,y+16,24*ratio,3);c.strokeStyle=side;c.lineWidth=1;c.strokeRect(x-13,y+15,26,5);
    c.font='bold 8px ui-monospace,monospace';c.textAlign='center';c.lineWidth=2;c.strokeStyle='#090811';c.strokeText(String(u.hp)+' HP',x,y+29);c.fillStyle='#fff';c.fillText(String(u.hp)+' HP',x,y+29);
@@ -2156,7 +2156,7 @@ hideBattleLoader=function(){if(arenaLoaderRaf174)cancelAnimationFrame(arenaLoade
   c.fillStyle='#ffe36a';c.font='bold 16px ui-monospace,monospace';c.textAlign='left';c.fillText('РАУНД '+b.round+'   |   ЭНЕРГИЯ '+b.energy+'   |   '+(b.log||'Бой'),12,24);
   c.fillStyle='#e9d2ea';c.font='12px ui-monospace,monospace';(Array.isArray(b.events)?b.events:[]).slice(-3).forEach((e,i)=>c.fillText(e,12,h-40+i*14));
  }
- drawBattle=render;
+ drawBattle=function(w,h){try{render(w,h)}catch(e){console.warn('Neon tactical arena fallback',e);drawCinematicBattle104(w,h)}};
 })();
 </script>
 
@@ -2197,5 +2197,37 @@ makeArenaLoader174=function(){
 #battle-loader #battle-loader-label{font:700 12px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.18em;color:#f6c4e7;text-align:center}
 #lobby .hero-pick-art174 img{top:-18%!important}
 @media(max-width:850px){body.device-pc:not(.battle-sandbox):not(.city-sandbox) #pad.fighting>#pc-control-hint104{right:8px!important;bottom:8px!important;width:190px!important;min-width:0!important;padding:7px!important}}
+</style>
+
+<style id="pc-battle-compact-pad-179">
+/* PC: keep the phone battle pad as a compact lower-right overlay, exposing the battle scene beneath it. */
+body.device-pc:not(.battle-sandbox):not(.city-sandbox) #pad.fighting{
+ position:fixed!important;inset:auto 12px 12px auto!important;right:12px!important;bottom:12px!important;left:auto!important;top:auto!important;
+ width:min(360px,32vw,calc(100vw - 24px))!important;height:min(490px,64vh)!important;min-width:280px!important;min-height:300px!important;max-height:calc(100vh - 24px)!important;
+ display:block!important;overflow:hidden!important;padding:8px!important;border:1px solid #ed71d0!important;border-radius:14px!important;
+ background:linear-gradient(145deg,#0d0b19f5,#1b1026f5)!important;box-shadow:0 0 22px #ea42be55,inset 0 0 16px #f14ac322!important;z-index:220!important
+}
+body.device-pc:not(.battle-sandbox):not(.city-sandbox) #pad.fighting>div:first-of-type,
+body.device-pc:not(.battle-sandbox):not(.city-sandbox) #pad.fighting>.menu,
+body.device-pc:not(.battle-sandbox):not(.city-sandbox) #pad.fighting>#uiRoster,
+body.device-pc:not(.battle-sandbox):not(.city-sandbox) #pad.fighting>#rotateC,
+body.device-pc:not(.battle-sandbox):not(.city-sandbox) #pad.fighting>.device-mode-switch104{display:none!important}
+body.device-pc:not(.battle-sandbox):not(.city-sandbox) #pad.fighting #battlepad{
+ display:grid!important;position:relative!important;width:100%!important;height:calc(100% - 62px)!important;max-height:none!important;overflow:hidden!important;
+ grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto minmax(110px,1fr) auto auto!important;gap:5px!important;padding:0!important;margin:0!important;align-items:stretch!important
+}
+body.device-pc:not(.battle-sandbox):not(.city-sandbox) #pad.fighting #battleinfo{grid-row:1!important;grid-column:1!important;padding:5px 7px!important;font-size:11px!important;line-height:1.25!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+body.device-pc:not(.battle-sandbox):not(.city-sandbox) #pad.fighting #baby-choice:not([hidden]){grid-row:2!important;grid-column:1!important;min-height:36px!important;max-height:58px!important;overflow:auto!important;padding:4px!important}
+body.device-pc:not(.battle-sandbox):not(.city-sandbox) #pad.fighting #hexphone{grid-row:3!important;grid-column:1!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;touch-action:manipulation!important}
+body.device-pc:not(.battle-sandbox):not(.city-sandbox) #pad.fighting #reserves{grid-row:4!important;grid-column:1!important;min-height:42px!important;max-height:48px!important;gap:4px!important;padding:3px!important}
+body.device-pc:not(.battle-sandbox):not(.city-sandbox) #pad.fighting #reserves button{flex-basis:76px!important;min-height:34px!important;font-size:10px!important;padding:3px!important}
+body.device-pc:not(.battle-sandbox):not(.city-sandbox) #pad.fighting #battlepad>div:last-child{grid-row:5!important;grid-column:1!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important}
+body.device-pc:not(.battle-sandbox):not(.city-sandbox) #pad.fighting #battlepad>div:last-child button{min-height:31px!important;padding:3px!important;font-size:10px!important}
+body.device-pc:not(.battle-sandbox):not(.city-sandbox) #pad.fighting>#pc-control-hint104{display:grid!important;position:absolute!important;left:8px!important;right:8px!important;top:auto!important;bottom:7px!important;width:auto!important;min-width:0!important;max-width:none!important;min-height:0!important;height:48px!important;padding:5px 7px!important;gap:3px!important;font-size:9px!important;box-shadow:none!important;pointer-events:none!important}
+body.device-pc:not(.battle-sandbox):not(.city-sandbox) #pad.fighting .pc-key-grid173{grid-template-columns:repeat(4,20px)!important;grid-template-rows:20px!important;gap:2px!important}
+body.device-pc:not(.battle-sandbox):not(.city-sandbox) #pad.fighting .pc-key-grid173 kbd{width:19px!important;height:18px!important;font-size:9px!important}
+body.device-pc:not(.battle-sandbox):not(.city-sandbox) #pad.fighting .pc-hint-caption173{font-size:8px!important}
+@media(max-width:850px){body.device-pc:not(.battle-sandbox):not(.city-sandbox) #pad.fighting{right:6px!important;bottom:6px!important;width:min(320px,46vw)!important;height:min(430px,67vh)!important;min-width:250px!important}}
+@media(max-width:520px){body.device-pc:not(.battle-sandbox):not(.city-sandbox) #pad.fighting{width:min(300px,74vw)!important;min-width:230px!important;height:min(400px,65vh)!important}}
 </style>
 </html>
