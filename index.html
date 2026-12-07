@@ -155,8 +155,8 @@ body.city-sandbox{overflow:hidden;background:#080713;color:#f5eaff}body.city-san
  body:not(.battle-sandbox):not(.city-sandbox) #pad:not(.fighting) .menu{
   position:absolute!important;left:37%!important;right:3%!important;top:19%!important;bottom:72px!important;
   width:auto!important;max-width:none!important;max-height:none!important;overflow:visible!important;
-  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
-  grid-template-rows:repeat(3,minmax(48px,1fr))!important;gap:clamp(6px,1vw,13px)!important;flex:none!important
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  grid-template-rows:repeat(4,minmax(42px,1fr))!important;gap:clamp(6px,1vw,13px)!important;flex:none!important
  }
  body:not(.battle-sandbox):not(.city-sandbox) #pad .menu button{
   min-height:48px!important;padding:6px 8px!important;border:1px solid #cb69b2!important;border-radius:13px!important;
@@ -336,7 +336,7 @@ const sharedImageData=['data:image/webp;base64,UklGRmZRBABXRUJQVlA4IFpRBADQqQmdA
 const $=id=>document.getElementById(id);
 function insideVirtualJoystick(event){return event.target instanceof Element&&event.target.closest('#pad .joy')}
 for(const type of ['selectstart','contextmenu','dblclick','gesturestart','gesturechange','gestureend'])document.addEventListener(type,event=>{if(insideVirtualJoystick(event))event.preventDefault()},{passive:false});
-const VERSION='1.6.9';
+const VERSION='1.7.1';
 document.title='ELIZARIS '+VERSION;
 $('eliz-version').textContent=VERSION;
 let ref,g,uid,db,online;
@@ -1555,10 +1555,19 @@ let controllerPreview104=false,previewX104=3,previewY104=2,previewActionCount104
 function changePreview104(dx,dy){previewX104=Math.max(0,Math.min(6,previewX104+dx));previewY104=Math.max(0,Math.min(4,previewY104+dy));const token=$('controller-preview-token104');if(token){token.style.left=(previewX104/6*100)+'%';token.style.top=(previewY104/4*100)+'%'}const status=$('controller-preview-status104');if(status)status.textContent='Пробный ввод · '+previewX104+','+previewY104+' · действий '+previewActionCount104}
 function previewInteract104(){previewActionCount104++;const status=$('controller-preview-status104');if(status)status.textContent='Проверка взаимодействия · '+previewX104+','+previewY104+' · действий '+previewActionCount104}
 function previewEnd104(){previewActionCount104++;const status=$('controller-preview-status104');if(status)status.textContent='Пробный конец хода · действий '+previewActionCount104}
-let phonePreviewOrientation104='landscape';
+let phonePreviewOrientation104='landscape',phonePreviewState104='walk';
+function fillPhonePreviewBattle104(doc){
+  const info=doc.getElementById('battleinfo'),svg=doc.getElementById('hexphone'),reserve=doc.getElementById('reserves'),pad=doc.getElementById('pad'),battlepad=doc.getElementById('battlepad');
+  if(!info||!svg||!reserve||!pad||!battlepad)return;
+  battlepad.style.display='grid';info.textContent='ВАШ ХОД · Раунд 1 · Энергия 3 · Бандит · 2 HP · Атака 2';
+  reserve.replaceChildren();for(const k of ['bandit','sniper','brute','drone']){const b=doc.createElement('button');b.type='button';b.disabled=['brute','drone'].includes(k);b.textContent=types[k][0]+' · ⚡'+types[k][3];reserve.append(b)}
+  const samples=[{id:'preview-a1',k:'bandit',side:'a',x:2,y:5,hp:2,maxHp:2},{id:'preview-a2',k:'sniper',side:'a',x:4,y:3,hp:1,maxHp:1},{id:'preview-e1',k:'rat',side:'e',x:12,y:5,hp:1,maxHp:1},{id:'preview-e2',k:'tiger',side:'e',x:10,y:7,hp:3,maxHp:3}];
+  const sampleAt=new Map(samples.map(u=>[u.x+','+u.y,u]));svg.replaceChildren();
+  for(let y=0;y<11;y++)for(let x=0;x<15;x++){const a=20+x*30+(y%2)*15,cy=18+y*26,z=sampleAt.get(x+','+y),g0=doc.createElementNS('http://www.w3.org/2000/svg','g');const poly=doc.createElementNS('http://www.w3.org/2000/svg','polygon');poly.setAttribute('points',`${a},${cy-17} ${a+15},${cy-8} ${a+15},${cy+8} ${a},${cy+17} ${a-15},${cy+8} ${a-15},${cy-8}`);poly.setAttribute('fill',x<7?'#17364a':x>7?'#442238':'#211a30');poly.setAttribute('stroke',z?(z.side==='a'?'#48eaff':'#ff5488'):'#80557c');g0.append(poly);if(z){const markup=phoneUnit96(z,a,cy,{active:'preview-a1'},false);const holder=doc.createElementNS('http://www.w3.org/2000/svg','g');holder.innerHTML=markup;while(holder.firstChild)g0.append(holder.firstChild)}svg.append(g0)}
+}
 function syncPhonePreview104(){
   const frame=$('phone-controller-frame104');if(!frame)return;
-  try{const doc=frame.contentDocument;if(!doc||!doc.body)return;doc.body.classList.toggle('device-pc',deviceMode104==='pc');doc.querySelectorAll('[data-device-mode]').forEach(el=>{el.value=deviceMode104;if(!el.dataset.previewHooked){el.dataset.previewHooked='1';el.addEventListener('change',()=>setDeviceMode104(el.value))}});const hint=doc.getElementById('pc-control-hint104');if(hint)hint.hidden=deviceMode104!=='pc'}catch(e){}
+  try{const doc=frame.contentDocument;if(!doc||!doc.body)return;doc.body.classList.toggle('device-pc',deviceMode104==='pc');doc.querySelectorAll('[data-device-mode]').forEach(el=>{el.value=deviceMode104;if(!el.dataset.previewHooked){el.dataset.previewHooked='1';el.addEventListener('change',()=>setDeviceMode104(el.value))}});const hint=doc.getElementById('pc-control-hint104');if(hint)hint.hidden=deviceMode104!=='pc';const pad=doc.getElementById('pad'),battlepad=doc.getElementById('battlepad');if(pad)pad.classList.toggle('fighting',phonePreviewState104==='battle');if(phonePreviewState104==='battle')fillPhonePreviewBattle104(doc);else if(battlepad)battlepad.style.display='none'}catch(e){}
 }
 function resizePhonePreview104(){
   const frame=$('phone-controller-frame104'),shell=$('phone-controller-shell104');if(!frame||!shell)return;
@@ -1570,16 +1579,23 @@ function resizePhonePreview104(){
   shell.style.width=(w*scale+16)+'px';shell.style.height=(h*scale+16)+'px';
 }
 let phonePreviewResizeBound104=false;
+function runControllerPreviewDiagnostics104(){
+  const pad=$('pad'),walk=!!(pad&&pad.querySelector('.joy')&&pad.querySelector('.menu button[onclick=\"end()\"]')),battle=!!(pad&&pad.querySelector('#battlepad #hexphone')&&pad.querySelector('#battlepad #reserves')&&pad.querySelector('#battlepad>div:last-child button'));
+  return [{group:'Контроллер',name:'Город: джойстик, меню и конец хода',expected:true,actual:walk,ok:walk},{group:'Контроллер',name:'Бой: поле, резерв и боевые действия',expected:true,actual:battle,ok:battle}];
+}
 function addControllerPreview104(root){
   const box=document.createElement('section');box.className='controller-preview104';
   const title=document.createElement('h3');title.textContent='Настоящий экран телефонного контроллера';box.append(title);
-  const copy=document.createElement('p');copy.textContent='Это копия игровой панели #pad с теми же стилями и правилами размеров телефона. Комната для просмотра не нужна.';box.append(copy);
+  const copy=document.createElement('p');copy.textContent='Переключай «Город · ходьба» и «Бой»: оба состояния повторяют телефонную панель в рамке из концепта. Для просмотра комната не нужна.';box.append(copy);
   const bar=document.createElement('div');bar.className='controller-preview-toolbar104';
-  const orientationLabel=document.createElement('label');orientationLabel.textContent='Экран телефона ';
+  const stateLabel=document.createElement('label');stateLabel.textContent='Состояние ';
+  const state=document.createElement('select');state.setAttribute('aria-label','Состояние контроллера');
+  for(const [value,label] of [['walk','Город · ходьба'],['battle','Бой']]){const option=document.createElement('option');option.value=value;option.textContent=label;state.append(option)}
+  state.value=phonePreviewState104;state.onchange=()=>{phonePreviewState104=state.value;syncPhonePreview104()};stateLabel.append(state);bar.append(stateLabel);
+  const orientationLabel=document.createElement('label');orientationLabel.textContent='Ориентация ';
   const orientation=document.createElement('select');orientation.setAttribute('aria-label','Ориентация экрана телефона');
   for(const [value,label] of [['portrait','Вертикально'],['landscape','Горизонтально']]){const option=document.createElement('option');option.value=value;option.textContent=label;orientation.append(option)}
-  orientation.value=phonePreviewOrientation104;orientation.onchange=()=>{phonePreviewOrientation104=orientation.value;resizePhonePreview104()};orientationLabel.append(orientation);bar.append(orientationLabel);
-  bar.append(orientationLabel);box.append(bar);
+  orientation.value=phonePreviewOrientation104;orientation.onchange=()=>{phonePreviewOrientation104=orientation.value;resizePhonePreview104()};orientationLabel.append(orientation);bar.append(orientationLabel);box.append(bar);
   const shell=document.createElement('div');shell.id='phone-controller-shell104';shell.className='phone-controller-shell104';
   const frame=document.createElement('iframe');frame.id='phone-controller-frame104';frame.title='Точная копия панели управления на телефоне';frame.setAttribute('sandbox','allow-same-origin');frame.style.transformOrigin='top left';
   const pad=$('pad').cloneNode(true);pad.id='pad';pad.hidden=false;pad.removeAttribute('aria-hidden');pad.classList.remove('fighting');for(const prop of ['display','visibility','opacity','pointer-events'])pad.style.removeProperty(prop);
@@ -1620,8 +1636,8 @@ window.addEventListener('keydown',e=>{
   if(k==='q'){e.preventDefault();end()}
 },true);
 const controllerStyle104=document.createElement('style');controllerStyle104.textContent=`
-.device-mode-switch104{display:flex;align-items:center;gap:8px;margin:8px 0;color:#dcecff;font-size:13px}.device-mode-switch104 select{padding:7px 10px;min-width:120px}
-body.device-pc #pad:not(.fighting) .joy{display:none!important}#pc-control-hint104{color:#91dce7;font-size:12px;line-height:1.45;padding:8px;border:1px solid #346175;border-radius:6px;background:#10202d}
+.device-mode-switch104{position:absolute!important;left:6%!important;top:17%!important;z-index:8;display:flex;align-items:center;gap:5px;margin:0!important;padding:4px 7px;border:1px solid #68446c;border-radius:8px;background:#100a1ee8;color:#dcecff;font-size:clamp(9px,1.35vh,12px)}.device-mode-switch104 select{padding:4px 6px;min-width:78px;font-size:inherit}
+body.device-pc #pad:not(.fighting) .joy{display:none!important}body:not(.battle-sandbox):not(.city-sandbox) #pad:not(.fighting) .menu{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(4,minmax(42px,1fr))!important}body:not(.battle-sandbox):not(.city-sandbox) #pad:not(.fighting) .menu button:last-child{grid-column:1/-1!important}.phone-controller-shell104{border-color:#8790a8!important;box-shadow:0 0 0 1px #151923,0 12px 32px #0009,inset 0 0 0 1px #48526c!important}#pc-control-hint104{position:absolute;left:4%;top:27%;z-index:5;width:29%;color:#91dce7;font-size:clamp(9px,1.4vh,12px);line-height:1.35;padding:6px;border:1px solid #346175;border-radius:6px;background:#10202d}
 .controller-preview104{border:1px solid #607187;border-radius:10px;padding:12px;margin:0 0 12px;background:linear-gradient(135deg,#121d2d,#20132b)}.controller-preview104 h3{margin:0 0 6px;color:#72e7f0}.controller-preview104 p{margin:5px 0;font-size:12px;color:#c7bed1}.controller-preview-layout104{display:grid;grid-template-columns:minmax(180px,1fr) minmax(180px,1fr);gap:14px;align-items:center}.controller-preview-stage104{position:relative;display:grid;grid-template-columns:repeat(7,1fr);aspect-ratio:7/5;overflow:hidden;border:1px solid #40536b;border-radius:8px;background:linear-gradient(150deg,#171f2e,#29203b)}.controller-preview-cell104{border:1px solid #71839a18;background:linear-gradient(145deg,#303348,#1a2434)}.controller-preview-cell104:nth-child(5n){background:linear-gradient(145deg,#34505c,#223244)}#controller-preview-token104{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border:2px solid #6af2ff;border-radius:50%;display:grid;place-items:center;color:#fff;background:#176777;box-shadow:0 0 14px #5deeff;transition:left .12s,top .12s}.controller-preview-controls104{display:flex;flex-direction:column;align-items:center;gap:6px}.controller-preview-controls104 .joy{width:156px;min-width:156px;display:grid;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(3,42px);gap:4px;padding:7px}.controller-preview-controls104 .joy button{width:42px;height:42px;min-height:42px;padding:0}.controller-preview-keys104{text-align:center;max-width:250px}.controller-preview-controls104 #controller-preview-status104{text-align:center;color:#ffdd7d}.controller-preview-controls104 .joy button:nth-of-type(3){background:#8a3277;color:#fff}
 @media(max-width:560px){.controller-preview-layout104{grid-template-columns:1fr}.controller-preview-controls104{flex-direction:row;flex-wrap:wrap;justify-content:center}.controller-preview-keys104{max-width:150px}}
 `;
@@ -1632,6 +1648,45 @@ const exactPhonePreviewStyle104=document.createElement('style');exactPhonePrevie
 `;
 document.head.append(exactPhonePreviewStyle104);
 
+
+// ELIZARIS 1.7.1 — concept UI for inventory, squad and combat.
+const inventoryBase171=inventory;
+inventory=function(){
+  if(!g||!mySlot||!g.started)return;
+  panel='inventory';const p=g[mySlot],root=openPanel('ИНВЕНТАРЬ');root.classList.add('concept-inventory171');
+  const summary=document.createElement('div');summary.className='inventory-summary171';summary.innerHTML='<span>ДЕНЬ '+(g.day||1)+'</span><span>⚡ '+(g.moves??0)+' ШАГОВ</span><span>♥ '+(p.lives??10)+' ЖИЗНЕЙ</span><span>¢ '+(p.cash??0)+'</span>';root.append(summary);
+  const groups={all:['med','drink','scrap','chip','rare'],gear:[],consumables:['med','drink'],loot:['scrap','chip','rare']};
+  const names={all:'ВСЁ',gear:'СНАРЯЖЕНИЕ',consumables:'РАСХОДНИКИ',loot:'ЛУТ'};
+  const icon={med:'✚',drink:'ϟ',scrap:'▦',chip:'▧',rare:'◆'};
+  const description={med:'Восстанавливает здоровье бойца во время боя.',drink:'Добавляет 5 шагов до конца дня.',scrap:'Обычный городской хлам. Можно продать.',chip:'Старый электронный модуль. Можно продать.',rare:'Редкий технический модуль. Можно продать.'};
+  let category='all',selected=Object.keys(goods).find(k=>(p.bag||{})[k]>0)||'med';
+  const tabs=document.createElement('div');tabs.className='inventory-tabs171';root.append(tabs);
+  const grid=document.createElement('div');grid.className='inventory-grid171';root.append(grid);
+  const detail=document.createElement('div');detail.className='inventory-detail171';root.append(detail);
+  function render(){
+    tabs.replaceChildren();Object.entries(names).forEach(([key,label])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.classList.toggle('active',category===key);b.onclick=()=>{category=key;render()};tabs.append(b)});
+    grid.replaceChildren();const keys=groups[category];if(category==='gear'){const empty=document.createElement('p');empty.className='inventory-empty171';empty.textContent='Снаряжение пока не найдено';grid.append(empty)}else{keys.forEach(k=>{const count=(p.bag||{})[k]||0,b=document.createElement('button');b.type='button';b.className='inventory-slot171'+(count?' owned':' empty')+(selected===k?' selected':'');b.disabled=!count;b.setAttribute('aria-label',goods[k].name+' ×'+count);const glyph=document.createElement('span');glyph.className='inventory-glyph171';glyph.textContent=icon[k];b.append(glyph);if(count){const n=document.createElement('small');n.textContent='×'+count;b.append(n);b.onclick=()=>{selected=k;render()}}grid.append(b)});if(category==='all')for(let i=0;i<Math.max(0,16-keys.length);i++){const slot=document.createElement('span');slot.className='inventory-slot171 empty';slot.setAttribute('aria-hidden','true');grid.append(slot)}}
+    detail.replaceChildren();if(category==='gear')return;const count=(p.bag||{})[selected]||0,info=document.createElement('div');info.className='inventory-item-info171';const glyph=document.createElement('span');glyph.className='inventory-detail-glyph171';glyph.textContent=icon[selected]||'▣';const copy=document.createElement('div'),title=document.createElement('strong'),tag=document.createElement('small'),desc=document.createElement('p');title.textContent=(goods[selected]?.name||'Предмет').toUpperCase()+'  ×'+count;tag.textContent=['med','drink'].includes(selected)?'РАСХОДНИК':'ГОРОДСКОЙ ЛУТ';desc.textContent=description[selected]||'';copy.append(title,tag,desc);info.append(glyph,copy);detail.append(info);if(selected==='drink'&&count){const use=document.createElement('button');use.type='button';use.className='inventory-use171';use.textContent='ИСПОЛЬЗОВАТЬ';use.onclick=()=>useDrink();detail.append(use)}else{const value=document.createElement('span');value.className='inventory-value171';value.textContent='СТОИМОСТЬ · '+(goods[selected]?.sell||0)+' ¢';detail.append(value)}
+  }
+  render();
+};
+const mercsBase171=mercs;
+mercs=function(){
+  if(!g||!mySlot||!g.started)return;
+  panel='mercs';const p=g[mySlot],records=healthRecords(p),roster=getRoster(p),root=openPanel('НАЁМНИКИ  ('+roster.length+'/'+cap60(p)+')');root.classList.add('concept-mercs171');
+  const summary=document.createElement('div');summary.className='mercs-summary171';summary.innerHTML='<span>ОТРЯД '+roster.length+' / '+cap60(p)+'</span><span>♥ ЖИЗНИ ГЕРОЯ '+(p.lives??10)+'</span>';root.append(summary);
+  const layout=document.createElement('div');layout.className='mercs-layout171';const list=document.createElement('div');list.className='mercs-list171';const feature=document.createElement('article');feature.className='merc-feature171';layout.append(list,feature);root.append(layout);
+  let chosen=-1;
+  function showUnit(k,i,rec){chosen=i;list.querySelectorAll('.recruit-card').forEach((b,n)=>b.classList.toggle('selected',n===i));feature.replaceChildren();const src=figure96&&figure96[k]||art96&&art96[k];if(src){const img=document.createElement('img');img.className='merc-feature-image171';img.src=src;img.alt=types[k][0];feature.append(img)}const title=document.createElement('h3');title.textContent=types[k][0].toUpperCase();feature.append(title);const role=document.createElement('p');role.className='merc-role171';role.textContent=humanNotes[k]||unitPassive(k);feature.append(role);const stats=[['ЗДОРОВЬЕ',rec.hp,types[k][2]],['УРОН',types[k][1],10],['ЗАЩИТА',k==='brute'?2:1,5],['МОБИЛЬНОСТЬ',types[k][5],10]];stats.forEach(([label,value,max])=>{const row=document.createElement('div');row.className='merc-stat171';const name=document.createElement('span');name.textContent=label;const bar=document.createElement('i'),fill=document.createElement('b');fill.style.width=Math.max(8,Math.min(100,Number(value)/Math.max(1,Number(max))*100))+'%';bar.append(fill);row.append(name,bar);feature.append(row)});const state=document.createElement('small');state.className='merc-state171';state.textContent='⚡ '+types[k][3]+' ЭНЕРГИЯ · ГИБЕЛЕЙ '+(rec.deaths||0)+(rec.until?' · ГОСПИТАЛЬ ДО ДНЯ '+rec.until:'');feature.append(state)}
+  roster.forEach((k,i)=>{const rec=records[i]||{hp:types[k][2],deaths:0};unitButton(list,k,'♥ '+Math.round(rec.hp/types[k][2]*100)+'% · АТК '+types[k][1],()=>showUnit(k,i,rec));if(i===0)showUnit(k,i,rec)});
+  if(!roster.length){const empty=document.createElement('p');empty.className='inventory-empty171';empty.textContent='Отряд пока пуст.';list.append(empty);feature.textContent='Найми бойцов в баре или в своём убежище.'}
+  const footer=document.createElement('div');footer.className='mercs-footer171';const composition=document.createElement('span');composition.textContent='👥 СОСТАВ ОТРЯДА · '+roster.length+'/'+cap60(p);const hire=document.createElement('button');hire.type='button';hire.textContent='＋ НАНЯТЬ';hire.onclick=()=>{if(home60(g,p))baseMenu60();else if(nearBar(p))bar();else gameToast('Найм доступен в баре или своём убежище')};footer.append(composition,hire);root.append(footer);
+};
+const previewDiagBase171=runControllerPreviewDiagnostics104;
+runControllerPreviewDiagnostics104=function(){const r=previewDiagBase171();const assetCount=Object.values(art96||{}).filter(v=>typeof v==='string'&&v.startsWith('data:image/')).length;r.push({group:'Интерфейс концепта',name:'Инвентарь: каталог и 4 фильтра',expected:true,actual:Object.keys(goods).length===5,ok:Object.keys(goods).length===5});r.push({group:'Интерфейс концепта',name:'Наёмники: портреты для списка бойцов',expected:'не менее 40',actual:assetCount,ok:assetCount>=40});return r};
+// Portrait thumbnails in the live battle reserve rail.
+const battleRenderConcept171=battleRender;
+battleRender=function(){battleRenderConcept171();if(!$('pad').classList.contains('fighting'))return;$('reserves').querySelectorAll('button').forEach(button=>{if(button.dataset.portrait171)return;const k=Object.keys(types).find(key=>button.textContent.startsWith(types[key][0]));if(!k)return;const label=button.textContent;button.replaceChildren();const image=document.createElement('img');image.src=art96[k]||'';image.alt='';const text=document.createElement('span');text.textContent=label;button.append(image,text);button.dataset.portrait171='1';button.setAttribute('aria-label',label)})};
 
 </script>
 <style id="elizaris-165-touch-polish">
@@ -1684,5 +1739,79 @@ body:not(.battle-sandbox):not(.city-sandbox) #pad:not(.fighting) .joy button[onc
  body:not(.battle-sandbox) #pad.fighting #reserves button{min-height:54px!important;font-size:13px!important}
  body:not(.battle-sandbox) #pad.fighting #battlepad>div:last-child button{min-height:46px!important;font-size:12px!important}
 }
+</style>
+<style id="elizaris-concept-ui-171">
+/* Neon city/controller from the supplied concept. */
+body:not(.battle-sandbox):not(.city-sandbox) #pad:not(.fighting){isolation:isolate;background-color:#080813!important;background-image:radial-gradient(circle at 33% 43%,#f52cba55 0 12%,transparent 12.5%),linear-gradient(180deg,#09081510 0%,#09081530 48%,#080813bb 100%)!important}
+body:not(.battle-sandbox):not(.city-sandbox) #pad:not(.fighting)::before{content:"";position:absolute;inset:13% 0 8%;z-index:0;pointer-events:none;opacity:.78;background:linear-gradient(180deg,#31104688,#0b0a17 77%),linear-gradient(90deg,transparent 0 3%,#110e20 3% 8%,transparent 8% 11%,#1b1230 11% 17%,transparent 17% 20%,#100d20 20% 29%,transparent 29% 32%,#221032 32% 40%,transparent 40% 43%,#100d20 43% 51%,transparent 51% 55%,#241139 55% 62%,transparent 62% 65%,#100d20 65% 73%,transparent 73% 77%,#211035 77% 85%,transparent 85% 88%,#110e20 88% 96%,transparent 96%);clip-path:polygon(0 38%,5% 38%,5% 22%,10% 22%,10% 45%,15% 45%,15% 15%,20% 15%,20% 39%,26% 39%,26% 8%,31% 8%,31% 42%,36% 42%,36% 25%,42% 25%,42% 45%,48% 45%,48% 12%,53% 12%,53% 42%,59% 42%,59% 21%,65% 21%,65% 44%,70% 44%,70% 14%,75% 14%,75% 39%,81% 39%,81% 25%,87% 25%,87% 44%,93% 44%,93% 18%,98% 18%,98% 44%,100% 44%,100% 100%,0 100%)}
+body:not(.battle-sandbox):not(.city-sandbox) #pad:not(.fighting)>div:nth-child(2),body:not(.battle-sandbox):not(.city-sandbox) #pad:not(.fighting) .menu,body:not(.battle-sandbox):not(.city-sandbox) #pad:not(.fighting) #uiRoster{z-index:2}
+body:not(.battle-sandbox):not(.city-sandbox) #pad:not(.fighting)::after{content:"";position:absolute;inset:8px;z-index:6;pointer-events:none;border:1px solid #ffb5e866;border-radius:20px;box-shadow:inset 0 0 18px #f43ecb18}
+body:not(.battle-sandbox):not(.city-sandbox) #pad:not(.fighting) .menu{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(4,minmax(42px,1fr))!important;}
+body:not(.battle-sandbox):not(.city-sandbox) #pad:not(.fighting) .menu button:last-child{grid-column:1/-1!important}
+/* Bright pink, rounded game panels and clear labels. */
+#modal{position:fixed;width:min(1040px,96vw)!important;max-width:96vw!important;max-height:94vh!important;padding:0!important;overflow:hidden!important;border:2px solid #ff63cc!important;border-radius:20px!important;background:radial-gradient(ellipse at 50% 0%,#26122e,#090912 72%)!important;box-shadow:0 0 0 2px #32162f,0 0 26px #ff4bc977,inset 0 0 24px #ff49cc18!important;color:#fff2fd!important}
+#modal::backdrop{background:#05040be8!important;backdrop-filter:blur(4px)}
+#modal h2{position:relative;margin:0!important;padding:15px 64px 13px 22px!important;border-bottom:1px solid #773c72!important;background:linear-gradient(90deg,#1e1028,#0c0a14 70%)!important;color:#fff4ff!important;font:900 clamp(15px,2.5vh,22px)/1.2 system-ui,Arial,sans-serif!important;letter-spacing:.08em!important;text-shadow:0 0 12px #fa42c8}
+#modal #mb{max-height:calc(94vh - 76px)!important;overflow:auto!important;padding:14px!important;scrollbar-color:#a23f91 #100b18}
+#modal>button:last-child{position:absolute!important;top:7px!important;right:8px!important;width:42px!important;min-height:38px!important;margin:0!important;padding:0!important;border:1px solid #b464a4!important;border-radius:10px!important;background:#160d1e!important;color:transparent!important;font-size:0!important;box-shadow:0 0 12px #ff48c855!important}
+#modal>button:last-child::after{content:"×";color:#fff1ff;font:28px/1 system-ui,Arial,sans-serif;text-shadow:0 0 10px #ff36c6}
+.itemrow{border:1px solid #664163!important;border-radius:9px!important;background:linear-gradient(110deg,#1b1023,#100c18)!important;color:#f8eaff!important;margin:6px 0!important}
+.itemrow button{border:1px solid #e15ab9!important;border-radius:8px!important;background:#26122c!important;color:#fff!important}
+.recruit-card{border:1px solid #824777!important;border-radius:10px!important;background:linear-gradient(105deg,#25132b,#100d18)!important;color:#fff!important}
+.recruit-card.selected{border:2px solid #ffe54c!important;box-shadow:0 0 14px #ffd93377!important}
+/* Inventory concept: filter tabs, neon item slots and selected-item footer. */
+.concept-inventory171 .inventory-summary171,.concept-mercs171 .mercs-summary171{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;color:#e6d6e9;font:700 11px ui-monospace,Consolas,monospace}
+.inventory-summary171 span,.mercs-summary171 span{padding:7px 10px;border:1px solid #693c6b;border-radius:8px;background:#140e1e;color:#fff0fa}
+.inventory-tabs171{display:flex;gap:6px;overflow:auto;padding:0 0 10px}
+.inventory-tabs171 button{flex:1 0 auto;min-height:34px;padding:6px 11px;border:1px solid #754a77;border-radius:8px;background:#15101d;color:#e9d8ec;font:800 10px ui-monospace,Consolas,monospace}
+.inventory-tabs171 button.active{border-color:#ffe54c;background:#3a2c17;color:#ffe875;box-shadow:0 0 12px #ffd83c66}
+.inventory-grid171{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;padding:4px 0 14px}
+.inventory-slot171{position:relative;display:grid;place-items:center;aspect-ratio:1;min-width:0;padding:4px;border:1px solid #624260;border-radius:10px;background:linear-gradient(145deg,#1d1424,#090a12);color:#f8eafa}
+.inventory-slot171.owned{box-shadow:inset 0 0 12px #e23eb323}
+.inventory-slot171.selected{border:2px solid #ffe637;box-shadow:0 0 15px #ffd82488,inset 0 0 14px #ffd82422}
+.inventory-slot171.empty{opacity:.48}
+.inventory-glyph171{font-size:clamp(22px,4vh,38px);color:#f58add;text-shadow:0 0 10px #ff4ac5}
+.inventory-slot171:nth-child(5n+1) .inventory-glyph171{color:#ffe56d}
+.inventory-slot171 small{position:absolute;right:3px;bottom:2px;padding:2px 4px;border-radius:4px;background:#090811;color:#fff;font:900 10px ui-monospace,Consolas,monospace}
+.inventory-detail171{display:flex;align-items:center;gap:12px;min-height:82px;padding:10px;border:1px solid #af4d99;border-radius:12px;background:linear-gradient(100deg,#1d1024,#0c0b14);box-shadow:inset 0 0 14px #f64cc31a}
+.inventory-item-info171{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.inventory-detail-glyph171{display:grid;place-items:center;flex:none;width:54px;height:54px;border:1px solid #ff70d1;border-radius:12px;color:#ff8ddb;font-size:32px;background:#160d1c}
+.inventory-item-info171 strong{display:block;color:#fff4fd;font:900 14px system-ui,Arial,sans-serif}
+.inventory-item-info171 small{display:inline-block;margin-top:4px;padding:3px 6px;background:#ab27a1;color:#fff;font:900 9px ui-monospace,Consolas,monospace}
+.inventory-item-info171 p{margin:4px 0 0;color:#d4c4d9;font:11px/1.3 system-ui,Arial,sans-serif}
+.inventory-use171{min-width:138px;border:2px solid #ffe54c!important;border-radius:10px!important;background:linear-gradient(145deg,#473719,#211724)!important;color:#ffe86b!important;font-weight:900!important;box-shadow:0 0 14px #ffd93c55!important}
+.inventory-value171{color:#ffdf79;font:800 10px ui-monospace,Consolas,monospace}
+.inventory-empty171{grid-column:1/-1;padding:25px;text-align:center;color:#b8a9c1;border:1px dashed #68486d;border-radius:10px}
+/* Mercenary concept: selectable portrait rail and large character card. */
+.mercs-layout171{display:grid;grid-template-columns:minmax(245px,.9fr) minmax(260px,1.1fr);gap:12px;min-height:300px}
+.mercs-list171{display:grid;align-content:start;gap:6px;max-height:min(52vh,540px);overflow:auto;padding:3px}
+.mercs-list171 .recruit-card{min-height:52px;padding:4px 8px}
+.mercs-list171 .recruit-card img{width:42px;height:42px}
+.merc-feature171{display:flex;flex-direction:column;align-items:stretch;justify-content:center;min-width:0;padding:14px;border:1px solid #b448a0;border-radius:13px;background:linear-gradient(135deg,#211128,#0d0b15);box-shadow:inset 0 0 18px #f443c91a}
+.merc-feature-image171{align-self:center;width:min(150px,38vw);height:150px;object-fit:contain;image-rendering:pixelated;border:1px solid #d954bb;border-radius:12px;background:radial-gradient(ellipse at 50% 80%,#48204b,#100b18 75%);box-shadow:0 0 18px #f346bb44}
+.merc-feature171 h3{margin:9px 0 3px;color:#fff3ff;font:900 18px system-ui,Arial,sans-serif;text-shadow:0 0 9px #ff42c7}
+.merc-role171{min-height:32px;margin:0 0 10px;color:#cbb9d5;font:11px/1.35 system-ui,Arial,sans-serif}
+.merc-stat171{display:grid;grid-template-columns:95px 1fr;align-items:center;gap:8px;margin:4px 0;color:#f3e6f4;font:800 9px ui-monospace,Consolas,monospace}
+.merc-stat171 i{height:8px;overflow:hidden;border-radius:8px;background:#312538}
+.merc-stat171 b{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#4de78f,#a6ff74);box-shadow:0 0 9px #48ed9a}
+.merc-state171{margin-top:12px;color:#bdaec9;font:9px ui-monospace,Consolas,monospace}
+.mercs-footer171{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid #633a65;color:#e8d5ef;font:800 10px ui-monospace,Consolas,monospace}
+.mercs-footer171 button{min-width:130px;border:1px solid #d856b4!important;background:#27122c!important;color:#fff!important;font-weight:900!important}
+/* Tactical phone battle: portraits left, hex board center, actions right. */
+@media (orientation:landscape) and (min-width:601px){
+ body:not(.battle-sandbox) #pad.fighting #battlepad{grid-template-columns:minmax(62px,8vw) minmax(0,1fr) minmax(180px,24vw)!important;grid-template-rows:auto auto minmax(0,1fr)!important;gap:8px!important;padding:3px!important}
+ body:not(.battle-sandbox) #pad.fighting #battleinfo{grid-row:1!important;grid-column:1/-1!important}
+ body:not(.battle-sandbox) #pad.fighting #baby-choice:not([hidden]){grid-row:2!important;grid-column:1/-1!important}
+ body:not(.battle-sandbox) #pad.fighting #battlejournal{display:none!important}
+ body:not(.battle-sandbox) #pad.fighting #reserves{grid-row:3!important;grid-column:1!important;display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;min-width:0!important;min-height:0!important;max-height:none!important;overflow:auto!important;padding:4px!important;gap:6px!important}
+ body:not(.battle-sandbox) #pad.fighting #reserves button{display:flex!important;flex:0 0 58px!important;align-items:center!important;gap:4px!important;min-width:0!important;width:100%!important;padding:3px!important;font-size:9px!important;overflow:hidden!important}
+ body:not(.battle-sandbox) #pad.fighting #reserves button img{width:35px;height:42px;flex:none;object-fit:contain;image-rendering:pixelated}
+ body:not(.battle-sandbox) #pad.fighting #reserves button span{overflow:hidden;text-overflow:ellipsis}
+ body:not(.battle-sandbox) #pad.fighting #hexphone{grid-row:3!important;grid-column:2!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;align-self:stretch!important}
+ body:not(.battle-sandbox) #pad.fighting #battlepad>div:last-child{grid-row:3!important;grid-column:3!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:7px!important;min-width:0!important;overflow:auto!important}
+ body:not(.battle-sandbox) #pad.fighting #battlepad>div:last-child button{width:100%!important;min-height:42px!important;font-size:clamp(10px,1.4vh,13px)!important}
+ body:not(.battle-sandbox) #pad.fighting #battlepad>div:last-child button:last-child{grid-column:auto!important}
+}
+@media(max-width:700px){.inventory-grid171{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.mercs-layout171{grid-template-columns:minmax(0,1fr);min-height:0}.mercs-list171{grid-template-columns:repeat(2,minmax(0,1fr));max-height:32vh}.merc-feature171{min-height:240px}.merc-feature-image171{width:100px;height:100px}#modal{width:96vw!important;max-height:94vh!important;border-radius:14px!important}#modal #mb{padding:9px!important}.inventory-detail171{align-items:flex-start;flex-wrap:wrap}.inventory-use171{flex:1}}
 </style>
 </html>
