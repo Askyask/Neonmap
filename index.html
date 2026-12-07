@@ -336,7 +336,7 @@ const sharedImageData=['data:image/webp;base64,UklGRmZRBABXRUJQVlA4IFpRBADQqQmdA
 const $=id=>document.getElementById(id);
 function insideVirtualJoystick(event){return event.target instanceof Element&&event.target.closest('#pad .joy')}
 for(const type of ['selectstart','contextmenu','dblclick','gesturestart','gesturechange','gestureend'])document.addEventListener(type,event=>{if(insideVirtualJoystick(event))event.preventDefault()},{passive:false});
-const VERSION='1.7.2';
+const VERSION='1.7.3';
 document.title='ELIZARIS '+VERSION;
 $('eliz-version').textContent=VERSION;
 let ref,g,uid,db,online;
@@ -1226,7 +1226,7 @@ function district97(x,y){return (x>=24?1:0)+(y>=24?2:0)}
 const district97Images=[];for(let d=0;d<4;d++)for(let i=0;i<6;i++){let im=new Image();im.src='assets/district_'+d+'_'+i+'.png';district97Images.push(im)}
 function district97Pic(x,y,n,a,b){let im=district97Images[district97(x,y)*6+n%6];if(!im||!im.complete||!im.naturalWidth)return false;let scale=Math.min(96/im.naturalWidth,132/im.naturalHeight),w=im.naturalWidth*scale,h=im.naturalHeight*scale;c.drawImage(im,a+48-w/2,b+90-h,w,h);return true}
 
-(function(){var v=document.createElement('div');v.id='neonBuildVersion';v.style.cssText='position:fixed;right:8px;top:5px;z-index:2147483647;pointer-events:none;background:#10091d;color:#ff9cdb;border:1px solid #a74b85;border-radius:4px;padding:4px 7px;font:bold 12px monospace';v.textContent='ELIZARIS v1.6.6';document.body.appendChild(v);})();
+(function(){var v=document.createElement('div');v.id='neonBuildVersion';v.style.cssText='position:fixed;right:8px;top:5px;z-index:2147483647;pointer-events:none;background:#10091d;color:#ff9cdb;border:1px solid #a74b85;border-radius:4px;padding:4px 7px;font:bold 12px monospace';v.textContent='ELIZARIS v'+VERSION;document.body.appendChild(v);})();
 
 (function(){
 const button=document.createElement('button');button.textContent='Тест квартала 0.98.10';$('eliz-labs').appendChild(button);
@@ -1589,7 +1589,7 @@ function runControllerPreviewDiagnostics104(){
 }
 function addControllerPreview104(root){
   const box=document.createElement('section');box.className='controller-preview104';
-  const title=document.createElement('h3');title.textContent='Настоящий экран телефонного контроллера';box.append(title);
+  const title=document.createElement('h3');title.textContent='Контроллер · сборка '+VERSION;box.append(title);
   const copy=document.createElement('p');copy.textContent='Переключай «Город · ходьба» и «Бой»: оба состояния повторяют телефонную панель в рамке из концепта. Для просмотра комната не нужна.';box.append(copy);
   const bar=document.createElement('div');bar.className='controller-preview-toolbar104';
   const stateLabel=document.createElement('label');stateLabel.textContent='Состояние ';
@@ -1847,6 +1847,7 @@ body:not(.battle-sandbox):not(.city-sandbox) #pad:not(.fighting)>div:nth-child(2
 body:not(.battle-sandbox):not(.city-sandbox) #pad:not(.fighting) h1,body:not(.battle-sandbox):not(.city-sandbox) #pad:not(.fighting) #stats{display:none!important}
 .device-mode-switch104{left:3.8%!important;top:33%!important;padding:4px 7px!important;border:1px solid #94628f!important;border-radius:7px!important;background:#100b1eeF!important;box-shadow:0 0 12px #e64fba33!important;font-size:clamp(8px,1.25vh,11px)!important}
 .device-mode-switch104 select{min-width:68px!important;padding:3px 5px!important;border-color:#765273!important;background:#171020!important}
+body.device-pc .device-mode-switch104{top:31%!important;left:4%!important}
 body:not(.battle-sandbox):not(.city-sandbox) #pad:not(.fighting) .joy{width:min(23vw,31vh)!important;height:min(23vw,31vh)!important;border-color:#e575c9!important;background:radial-gradient(circle at 48% 42%,#291936,#100e1c 72%)!important;box-shadow:0 0 0 5px #211327,0 0 16px #50eaff88,0 0 28px #ef48c855,inset 0 0 20px #fa60da33!important}
 body:not(.battle-sandbox):not(.city-sandbox) #pad:not(.fighting) .joy button{border-radius:50%!important;text-shadow:0 0 8px #ff62d9,0 0 14px #54eaff!important}
 body:not(.battle-sandbox):not(.city-sandbox) #pad:not(.fighting) .menu{left:33%!important;right:3%!important;top:18%!important;bottom:22%!important;z-index:2!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(4,minmax(42px,1fr))!important;gap:clamp(5px,.8vw,10px)!important}
@@ -1877,6 +1878,75 @@ phoneUnit96=function(z,x,y,b,defender){
  const src=art96[aliases96[z.k]||z.k],max=Math.max(1,z.maxHp||z.maxhp||types[z.k][2],z.hp),ratio=Math.max(0,Math.min(1,z.hp/max));
  const name=types[z.k][0],clip='aura_unit_'+String(x).replace('.','_')+'_'+String(y).replace('.','_');
  return `<title>${name} — ${z.hp} HP</title><g class="aura-unit172" pointer-events="none"><ellipse cx="${x}" cy="${y+13}" rx="12" ry="4" fill="${own?'#35ddff':'#ff3c98'}" opacity=".4"/><defs><clipPath id="${clip}"><rect x="${x-13}" y="${y-17}" width="26" height="29" rx="5"/></clipPath></defs><rect x="${x-14}" y="${y-18}" width="28" height="31" rx="6" fill="#100b20" stroke="${active?'#ffe675':edge}" stroke-width="${active?2.5:1.7}"/><rect x="${x-11}" y="${y-15}" width="22" height="25" rx="4" fill="#28152e"/>${src?`<image href="${src}" xlink:href="${src}" x="${x-13}" y="${y-17}" width="26" height="29" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clip})"/>`:`<text x="${x}" y="${y+1}" text-anchor="middle" fill="white" font-size="12">${name[0]}</text>`}<path d="M${x-12} ${y+14}h24" stroke="#090812" stroke-width="5"/><path d="M${x-12} ${y+14}h${24*ratio}" stroke="${ratio>.35?'#61ff99':'#ff755d'}" stroke-width="3"/><text x="${x}" y="${y+10}" text-anchor="middle" font-size="8" font-weight="900" fill="white" stroke="#080711" stroke-width="2" paint-order="stroke">${z.hp}</text></g>`
+};
+</script>
+<style id="elizaris-pc-and-robot-fix-173">
+/* PC input preview must replace the touch stick with a readable keyboard card. */
+body.device-pc:not(.battle-sandbox):not(.city-sandbox) #pad:not(.fighting) .joy{display:none!important}
+.pc-control-hint104{position:absolute!important;left:4%!important;top:35%!important;z-index:4!important;width:24%!important;min-width:145px!important;max-width:220px!important;min-height:116px!important;margin:0!important;padding:9px!important;display:grid!important;align-content:center;justify-items:center;gap:6px;border:1px solid #55d9ec!important;border-radius:13px!important;background:linear-gradient(150deg,#101929f2,#170d20f2)!important;color:#d7fbff!important;box-shadow:0 0 12px #50eaff55,inset 0 0 14px #4ae5ff14!important;text-align:center!important;font-size:clamp(9px,1.2vh,12px)!important;line-height:1.2!important}
+.pc-control-hint104[hidden]{display:none!important}
+.pc-control-hint104 strong{font:900 10px ui-monospace,Consolas,monospace;letter-spacing:.16em;color:#80f2ff;text-shadow:0 0 9px #50eaff}
+.pc-key-grid173{display:grid;grid-template-columns:repeat(3,27px);grid-template-rows:repeat(2,25px);gap:3px;align-items:center;justify-items:center}
+.pc-key-grid173 kbd{display:grid;place-items:center;width:26px;height:24px;border:1px solid #886395;border-radius:6px;background:linear-gradient(#28213a,#141321);color:#fff;font:900 11px ui-monospace,Consolas,monospace;box-shadow:inset 0 -2px #090911,0 0 7px #f450c326}
+.pc-key-grid173 kbd:first-child{grid-column:2}
+.pc-hint-caption173{color:#cabbd7;font:9px/1.25 system-ui,Arial,sans-serif}
+body.pc-direct #pad:not(.fighting){display:none!important}
+body.pc-direct-lobby #screen{display:none!important}
+body.pc-direct-lobby{background:radial-gradient(ellipse at 50% 0%,#281536,#080912 76%)!important}
+body.pc-direct-lobby #lobby:not([hidden]){border-color:#ed62c5!important;box-shadow:0 0 0 2px #29172f,0 0 35px #ec41b975,inset 0 0 28px #ff49c51a!important}
+#pc-map-hint173{display:none;position:fixed;left:12px;bottom:12px;z-index:50;padding:8px 11px;border:1px solid #7b5686;border-radius:9px;background:#0b0c17eF;color:#d9d3e4;font:11px/1.3 ui-monospace,Consolas,monospace;box-shadow:0 0 12px #ee4cbe33;pointer-events:none}
+body.pc-direct:not(.pc-direct-lobby) #pc-map-hint173{display:block}
+body.pc-direct:not(.pc-direct-lobby) #pad.fighting~#pc-battle-hint173{display:block}
+#hexphone g[role="button"]:focus{outline:none;filter:drop-shadow(0 0 6px #ffe56b)}
+#pc-battle-hint173{display:none;position:fixed;right:12px;top:42px;z-index:100;padding:8px 10px;border:1px solid #7b5686;border-radius:8px;background:#0b0c17eF;color:#e4d7ef;font:10px/1.4 ui-monospace,Consolas,monospace;box-shadow:0 0 12px #ee4cbe33;pointer-events:none}
+#battle-loader .aura-robot-stage173{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:6px;width:min(350px,86vw);height:205px;overflow:hidden;isolation:isolate}
+#battle-loader .aura-robot-stage173::before{content:"";position:absolute;inset:0 0 6px;z-index:-2;background:radial-gradient(ellipse at 50% 78%,#ed3dbb44,transparent 50%),linear-gradient(180deg,#100a1b00,#100a1b 92%);clip-path:polygon(0 100%,0 66%,8% 66%,8% 34%,16% 34%,16% 57%,24% 57%,24% 23%,31% 23%,31% 57%,40% 57%,40% 42%,49% 42%,49% 13%,57% 13%,57% 55%,66% 55%,66% 28%,74% 28%,74% 58%,83% 58%,83% 36%,91% 36%,91% 62%,100% 62%,100% 100%)}
+#battle-loader .aura-robot-stage173::after{content:"";position:absolute;left:7%;right:7%;bottom:5px;height:3px;background:linear-gradient(90deg,transparent,#55eaff,#f94fc2,#ffe46b,transparent);box-shadow:0 0 14px #55eaffaa}
+#battle-loader .aura-robot173{position:relative;display:grid;justify-items:center;gap:4px;width:46%;height:100%;align-content:end}
+#battle-loader .aura-robot173 img{display:block;width:100%;height:160px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 0 10px #4bdcfb88);animation:loaderRobotBob173 1.2s steps(6,end) infinite}
+#battle-loader .aura-robot173:last-child img{filter:drop-shadow(0 0 10px #f94fc288);animation-delay:-.6s;transform:scaleX(-1)}
+#battle-loader .aura-robot173 small{position:absolute;bottom:21px;padding:3px 6px;border:1px solid #d35eb07a;border-radius:5px;background:#0a0814d9;color:#ffe9fa;font:800 8px ui-monospace,Consolas,monospace;letter-spacing:.06em;white-space:nowrap}
+#battle-loader .aura-loader-impact173{position:absolute;left:50%;top:48%;width:40px;height:40px;transform:translate(-50%,-50%);border:2px solid #ffe86c;border-radius:50%;opacity:0;box-shadow:0 0 16px #ffdf55,0 0 34px #f344bf;animation:loaderImpact173 1.25s steps(4,end) infinite}
+@keyframes loaderRobotBob173{0%,100%{translate:0 0}50%{translate:0 -6px}}
+@keyframes loaderImpact173{0%,36%,100%{opacity:0;scale:.5}44%{opacity:.9;scale:1.3}58%{opacity:.2;scale:1.7}}
+@media(prefers-reduced-motion:reduce){#battle-loader .aura-robot173 img,#battle-loader .aura-loader-impact173{animation:none!important}}
+</style>
+<script>
+// Make the PC mode a real local seat: room setup remains on this computer and no phone is needed.
+const tvRoomOriginal173=tv;
+tv=async function(){
+ if(deviceMode104!=='pc')return tvRoomOriginal173();
+ if(creatingRoom||joining)return;
+ mySlot=null;ref=null;const controllerMode=$('controllerMode'),oldMode=controllerMode.value;
+ controllerMode.value='single';
+ try{
+  await tvRoomOriginal173();
+  if(!$('screen').style.display||$('screen').style.display==='none'||!ref)return;
+  controllerMode.value=oldMode;
+  $('code').value=$('short').textContent.trim();
+  await connect();
+  if(!mySlot||!ref)return;
+  await ref.transaction(v=>{if(!v||v.started)return v;v.controllerMode='single';v.limit=1;v.mode='free';v.members={blue:uid};v.host=uid;return v});
+  document.body.classList.add('pc-direct');$('pair').style.display='none';setDeviceMode104('pc');renderLobby();draw();
+ }finally{controllerMode.value=oldMode}
+};
+const renderLobbyOriginal173=renderLobby;
+renderLobby=function(){renderLobbyOriginal173();const pcLobby=!!(deviceMode104==='pc'&&mySlot&&g&&!g.started);document.body.classList.toggle('pc-direct-lobby',pcLobby);if(document.body.classList.contains('pc-direct'))$('pair').style.display='none'};
+const connectOriginal173=connect;
+connect=async function(){await connectOriginal173();if(deviceMode104==='pc'&&mySlot&&ref){document.body.classList.add('pc-direct');$('pair').style.display='none';renderLobby();draw()}};
+const pcHint173=document.getElementById('pc-control-hint104');
+if(pcHint173){pcHint173.innerHTML='<strong>КЛАВИАТУРА</strong><span class="pc-key-grid173"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span class="pc-hint-caption173">WASD или стрелки — ход<br>E — действие · Q — конец хода</span>';document.getElementById('pad').append(pcHint173)}
+const pcSelect173=document.getElementById('device-mode-pad104');if(pcSelect173?.parentElement)document.getElementById('pad').append(pcSelect173.parentElement);
+const pcMapHint173=document.createElement('div');pcMapHint173.id='pc-map-hint173';pcMapHint173.textContent='W A S D / стрелки — движение  ·  E — действие  ·  Q — конец хода';document.body.append(pcMapHint173);
+const pcBattleHint173=document.createElement('div');pcBattleHint173.id='pc-battle-hint173';pcBattleHint173.textContent='1–9 — боец · стрелки — клетка · Enter — выбрать · Q — ждать · Esc — отмена';document.body.append(pcBattleHint173);
+let pcBattleCursor173={x:7,y:5},pcBattleKey173='';
+const battleRenderOriginal173=battleRender;
+battleRender=function(){battleRenderOriginal173();const active=!!(g?.battle&&$('pad').classList.contains('fighting'));pcBattleHint173.style.display=active&&deviceMode104==='pc'?'block':'none';if(!active)return;const key=g.battle.key||'fight';if(key!==pcBattleKey173){pcBattleKey173=key;const unit=g.battle.units[g.battle.active];pcBattleCursor173={x:unit?.x??7,y:unit?.y??5}};[...$('hexphone').children].forEach((cell,i)=>{const x=i%15,y=Math.floor(i/15);cell.setAttribute('tabindex','0');cell.setAttribute('role','button');cell.setAttribute('aria-label','Клетка '+(x+1)+', '+(y+1));cell.dataset.pcCell=x+','+y})};
+window.addEventListener('keydown',e=>{if(deviceMode104!=='pc'||!g?.battle||$('modal').open||sharedSlot(g)!==mySlot)return;const k=e.key.toLowerCase(),dirs={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]},svg=$('hexphone');if(dirs[k]){e.preventDefault();pcBattleCursor173.x=Math.max(0,Math.min(14,pcBattleCursor173.x+dirs[k][0]));pcBattleCursor173.y=Math.max(0,Math.min(10,pcBattleCursor173.y+dirs[k][1]));svg.children[pcBattleCursor173.y*15+pcBattleCursor173.x]?.focus();return}if(k==='enter'){if(document.activeElement?.closest?.('#hexphone [data-pc-cell]')){e.preventDefault();document.activeElement.click()}return}if(/^[1-9]$/.test(k)){const reserve=$('reserves').children[Number(k)-1];if(reserve){e.preventDefault();reserve.click()}return}if(k==='q'){const wait=[...$('battlepad').querySelectorAll('button')].find(b=>b.textContent.trim()==='Ждать');if(wait){e.preventDefault();wait.click()}return}if(k==='e'){e.preventDefault();combatItem80();return}if(k==='escape'){const cancel=[...$('battlepad').querySelectorAll('button')].find(b=>b.textContent.includes('Отмена выбора'));if(cancel){e.preventDefault();cancel.click()}}},true);
+const showBattleLoaderOriginal173=showBattleLoader;
+showBattleLoader=function(label){
+ showBattleLoaderOriginal173(label);const inner=document.querySelector('#battle-loader .battle-load-inner');if(!inner||!figure96)return;
+ let stage=inner.querySelector('.aura-robot-stage173');if(!stage){inner.querySelector('svg')?.remove();stage=document.createElement('div');stage.className='aura-robot-stage173';for(const [key,title] of [['warcyber','БОЕВОЙ КИБОРГ'],['cyberdog','КИБЕРПЁС']]){const card=document.createElement('div');card.className='aura-robot173';const img=document.createElement('img');img.src=figure96[key]||art96[key]||'';img.alt=title;const name=document.createElement('small');name.textContent=title;card.append(img,name);stage.append(card)}const impact=document.createElement('i');impact.className='aura-loader-impact173';stage.append(impact);inner.prepend(stage)}
 };
 </script>
 </html>
