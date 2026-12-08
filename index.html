@@ -336,7 +336,7 @@ const sharedImageData=['data:image/webp;base64,UklGRmZRBABXRUJQVlA4IFpRBADQqQmdA
 const $=id=>document.getElementById(id);
 function insideVirtualJoystick(event){return event.target instanceof Element&&event.target.closest('#pad .joy')}
 for(const type of ['selectstart','contextmenu','dblclick','gesturestart','gesturechange','gestureend'])document.addEventListener(type,event=>{if(insideVirtualJoystick(event))event.preventDefault()},{passive:false});
-const VERSION='1.9.1';
+const VERSION='1.9.2';
 document.title='ELIZARIS '+VERSION;
 $('eliz-version').textContent=VERSION;
 let ref,g,uid,db,online;
@@ -451,21 +451,21 @@ function level(p){return Math.min(50,1+Math.floor((p.xp||0)/100))}
 function newGame(id){let seed=parseInt(id.slice(0,8),16)>>>0;function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}let loot={};for(let y=0;y<48;y++)for(let x=0;x<48;x++){if(!building(x,y)&&!(x===1&&y===1)&&!(x===21&&y===22)&&!road(x,y)&&rand()<.10){let r=rand();loot[x+'_'+y]={type:r<.08?'rare':r<.4?'chip':'scrap',taken:0}}}let gangs={};for(let y=3;y<48;y+=4)for(let x=3;x<48;x+=4)if(!(x===1&&y===1)&&!building(x,y)&&!road(x,y)&&rand()<.45)gangs[x+"_"+y]={taken:0};return {gangs,owner:uid,day:1,turn:'blue',moves:36,blue:{x:1,y:1,cash:2000,xp:0,bag:{med:1}},red:{x:45,y:46,cash:2000,xp:0,bag:{med:1}},green:{x:45,y:1,cash:2000,xp:0,bag:{med:1}},purple:{x:1,y:45,cash:2000,xp:0,bag:{med:1}},loot,fm:{on:true,track:Math.floor(Math.random()*fmCC0Playlist.length),volume:35,shuffle:true}}}
 function collect(v,p){let item=v.loot&&v.loot[p.x+'_'+p.y];if(item&&!item.taken){p.bag=p.bag||{};p.bag[item.type]=(p.bag[item.type]||0)+1;p.xp=(p.xp||0)+goods[item.type].xp*(p.hero==='merc'?1.1:1);item.taken=v.day}}
 function respawn(v){Object.values(v.loot||{}).forEach(i=>{if(i.taken&&v.day-i.taken>=2)i.taken=0})}
-function nearShop(p){return Object.keys(places).some(k=>{let [x,y]=k.split(',').map(Number);return places[k]==='shop'&&Math.abs(x-p.x)+Math.abs(y-p.y)<=1})}
+function nearShop(p){return Object.keys(places).some(k=>{let [x,y]=k.split(',').map(Number);return places[k]==='shop'&&Math.max(Math.abs(x-p.x),Math.abs(y-p.y))<=2})}
 let lastNotice="";let panel='';function openPanel(title){$('mt').textContent=title;$('mb').replaceChildren();if(!$('modal').open)$('modal').showModal();return $('mb')}
 function line(root,text,action,fn){let row=document.createElement('div');row.className='itemrow';let span=document.createElement('span');span.textContent=text;row.append(span);if(action){let b=document.createElement('button');b.textContent=action;b.onclick=fn;row.append(b)}root.append(row)}
 function inventory(){if(!g||!mySlot||!g.started)return;panel='inventory';let p=g[mySlot],root=openPanel('Инвентарь');line(root,'Опыт: '+(p.xp||0)+' | Уровень: '+level(p));for(let k of Object.keys(goods)){let n=(p.bag||{})[k]||0;if(n)line(root,goods[k].name+' ×'+n+' | '+goods[k].sell+' ¢',k==='drink'?'Использовать':null,()=>useDrink())}if(!Object.values(p.bag||{}).some(n=>n>0))line(root,'Пусто')}
 function shop(){if(!g||g.turn!==mySlot||!g.started)return;let p=g[g.turn];if(!nearShop(p)){panel='';$('modal').close();return}panel='shop';let root=openPanel('Магазин — '+(p.cash??2000)+' ¢');for(let k of Object.keys(goods)){let i=goods[k],n=(p.bag||{})[k]||0;if(i.buy)line(root,i.name+' — '+Math.floor(i.buy*(p.upgrades?.discount?.95:1)*(p.hero==='corp'?.9:1)*cityPriceI(g))+' ¢','Купить',()=>trade(k,true));if(n)line(root,i.name+' ×'+n+' — '+i.sell+' ¢','Продать',()=>trade(k,false))}}
 function trade(k,buy){update(v=>{let p=v[v.turn],i=goods[k];if(!nearShop(p)||!i)return;p.cash=p.cash??2000;p.bag=p.bag||{};let cost=Math.floor((i.buy||0)*(p.upgrades?.discount?.95:1)*(p.hero==='corp'?.9:1)*cityPriceI(v));if(buy&&i.buy&&p.cash>=cost){p.cash-=cost;p.bag[k]=(p.bag[k]||0)+1}else if(!buy&&p.bag[k]>0){p.bag[k]--;p.cash+=i.sell}return v})}
 function useDrink(){update(v=>{let p=v[v.turn];if(p.bag&&p.bag.drink>0){p.bag.drink--;v.moves+=5}return v})}
-function interact(){if(!g||!g.started||g.turn!==mySlot)return;if(nearPlace(g[g.turn],'casino'))casinoMenu();else if(nearPlace(g[g.turn],'hideout'))baseMenu60();else if(nearPlace(g[g.turn],'blackmarket'))marketMenu();else if(nearPlace(g[g.turn],'hospital'))hospitalMenu();else if(nearBar(g[g.turn]))bar();else if(nearShop(g[g.turn]))shop();else{panel='';show('Взаимодействие','Подойди вплотную к зданию и нажми «Взаимодействие». Лут собирается автоматически при перемещении.')}}
+function interact(){if(!g||!g.started||g.turn!==mySlot)return;if(nearPlace(g[g.turn],'casino'))casinoMenu();else if(nearPlace(g[g.turn],'hideout'))baseMenu60();else if(nearPlace(g[g.turn],'blackmarket'))marketMenu();else if(nearPlace(g[g.turn],'hospital'))hospitalMenu();else if(nearBar(g[g.turn]))bar();else if(nearShop(g[g.turn]))shop();else{panel='';show('Взаимодействие','Подойди к заведению на расстояние до двух клеток и нажми E или кнопку E на пульте. Лут собирается автоматически при перемещении.')}}
 $('modal').addEventListener('close',()=>panel='');
 const types={bandit:['Бандит',2,2,1,3,5,1],tank:['Малыш',1,5,2,2,3,1],sniper:['Снайпер',5,1,3,2,4,10],drone:['Дрон',2,1,1,5,7,6],rat:['Крыса',1,1,1,5,8,1],boss:['Босс',4,5,4,3,5,2],clown:['Маньяк',8,10,5,3,6,1],scientist:['Учёный',3,5,6,3,4,1],brute:['Громила',5,10,8,3,4,3],avenger:['Мститель',5,5,10,5,8,1]};
 
 const prices={bandit:150,tank:250,sniper:550,boss:900,clown:1300,scientist:1800};
 const humanNotes={bandit:'Призыв второго бандита',tank:'Провокация',sniper:'Дальность 10',boss:'Усиление и призыв бандитов',clown:'Рост атаки при получении урона; массовая атака',scientist:'Лечение союзников',brute:'Провокация и усиление людей',avenger:'Скрытность и эффекты смерти'};
 function getRoster(p){return typeof p.roster==='string'?p.roster.split(',').filter(k=>types[k]):Array.isArray(p.roster)?p.roster:['bandit','tank','sniper','drone','rat']}
-function nearBar(p){return Object.keys(places).some(k=>{let [x,y]=k.split(',').map(Number);return places[k]==='bar'&&Math.abs(x-p.x)+Math.abs(y-p.y)<=1})}
+function nearBar(p){return Object.keys(places).some(k=>{let [x,y]=k.split(',').map(Number);return places[k]==='bar'&&Math.max(Math.abs(x-p.x),Math.abs(y-p.y))<=2})}
 places['3,0']='bar';places['20,22']='bar';
 function unitPassive(k){return Object.assign({},humanNotes,mutantNotes,robotNotes,cyberNotes,beastNotes)[k]||'Особая пассивная способность не указана.'}
 function unitButton(parent,k,caption,onClick){let t=types[k];if(!t)return;let b=document.createElement('button');b.type='button';b.className='recruit-card';let src=art96&&art96[k];if(src){let img=document.createElement('img');img.src=src;img.alt='';b.append(img)}let copy=document.createElement('span');let name=document.createElement('strong');name.textContent=t[0];let meta=document.createElement('small');meta.textContent=caption||('АТК '+t[1]+' · HP '+t[2]+' · ⚡'+t[3]);copy.append(name,meta);b.append(copy);b.onclick=onClick;parent.append(b)}
@@ -730,7 +730,7 @@ function saveHealth(p,b,day,roll=Math.random){let r=healthRecords(p),removed=new
 function recoverHospital(p,day){let r=healthRecords(p);r.forEach(z=>{if(z.until&&z.until<=day){z.until=0;z.hp=types[z.k][2]}});p.healthRecords=r}
 
 Object.assign(places,{'20,0':'hideout','0,20':'hideout','18,0':'shop','0,18':'shop','18,2':'bar','2,18':'bar','10,10':'blackmarket','14,14':'blackmarket','18,18':'hospital','6,20':'casino'});
-function nearPlace(p,k){return Object.keys(places).some(a=>{let [x,y]=a.split(',').map(Number);return places[a]===k&&Math.abs(x-p.x)+Math.abs(y-p.y)<=1})}
+function nearPlace(p,k){return Object.keys(places).some(a=>{let [x,y]=a.split(',').map(Number);return places[a]===k&&Math.max(Math.abs(x-p.x),Math.abs(y-p.y))<=2})}
 function explore(p){p.seen=p.seen||{};for(let y=Math.max(0,p.y-5);y<=Math.min(47,p.y+5);y++)for(let x=Math.max(0,p.x-5);x<=Math.min(47,p.x+5);x++)p.seen[x+'_'+y]=true}
 const cityNew=newGame;newGame=function(id){let v=cityNew(id);slots.forEach(k=>{let p=v[k];explore(p);delete v.gangs[p.x+'_'+p.y];delete v.loot[p.x+'_'+p.y]});return v};
 function cityAction(fn){update(v=>{if(v.battle)return v;delete v.notice;fn(v,v[v.turn]);releaseJ(v);return v})}
@@ -1505,7 +1505,7 @@ function setDeviceMode104(mode){
   try{localStorage.setItem('elizDeviceControl',deviceMode104)}catch(e){}
   document.body.classList.toggle('device-pc',deviceMode104==='pc');
   document.querySelectorAll('[data-device-mode]').forEach(s=>{if(s.value!==deviceMode104)s.value=deviceMode104});
-  const hint=$('pc-control-hint104');if(hint)hint.hidden=deviceMode104!=='pc';syncPhonePreview104();
+  const hint=$('pc-control-hint104');if(hint)hint.hidden=deviceMode104!=='pc';syncPhonePreview104();syncPcCityControls104();
 }
 function makeDeviceSelect104(id){
   const label=document.createElement('label');label.className='device-mode-switch104';label.textContent='Управление ';
@@ -1643,6 +1643,21 @@ body.device-pc #pad:not(.fighting) .joy{display:none!important}body:not(.battle-
 @media(max-width:560px){.controller-preview-layout104{grid-template-columns:1fr}.controller-preview-controls104{flex-direction:row;flex-wrap:wrap;justify-content:center}.controller-preview-keys104{max-width:150px}}
 `;
 document.head.append(controllerStyle104);
+const pcCityStyle104=document.createElement('style');pcCityStyle104.textContent=`
+#pc-city-controls104{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:40;display:none;grid-template-columns:repeat(3,42px);grid-template-rows:auto repeat(2,42px) auto;gap:5px;align-items:center;justify-items:center;padding:10px;border:1px solid #69dce9;border-radius:14px;background:linear-gradient(145deg,#101c2deF,#1e1025eF);box-shadow:0 0 14px #42d8e955,0 8px 28px #0009;backdrop-filter:blur(8px);color:#b7f6ff;font:600 11px system-ui,Arial,sans-serif}
+body.device-pc #screen[style*='display: block'] #pc-city-controls104:not([hidden]){display:grid}
+#pc-city-controls104[hidden]{display:none!important}
+#pc-city-controls104 .pc-city-title104{grid-column:1/-1;white-space:nowrap;color:#8deef8;letter-spacing:.08em}
+#pc-city-controls104 button{width:42px;height:42px;min-height:42px;padding:0;border:1px solid #5d91a4;border-radius:9px;background:#17263a;color:#d6faff;font-size:18px;box-shadow:inset 0 0 10px #52ddeb20}
+#pc-city-controls104 button:active{background:#284457;border-color:#72f4ff}
+#pc-city-controls104 .pc-city-action104{font-size:12px;color:#ff9bdf;border-color:#d65aa9}
+#pc-city-controls104 .pc-city-end104{grid-column:1/-1;width:100%;height:32px;min-height:32px;font-size:11px;color:#ffe08b;border-color:#957a40}
+#pc-city-controls104 .pc-city-keys104{grid-column:1/-1;max-width:145px;text-align:center;line-height:1.3;color:#c6c5d4;font-size:10px}
+@media(max-width:700px){#pc-city-controls104{transform:scale(.86);transform-origin:bottom right;right:8px;bottom:8px;opacity:.93}}
+`;document.head.append(pcCityStyle104);
+function syncPcCityControls104(){const box=$('pc-city-controls104');if(!box)return;box.hidden=!(deviceMode104==='pc'&&!!g?.started&&!g?.battle&&!g?.resultG&&$('screen').style.display==='block')}
+function addPcCityControls104(){if($('pc-city-controls104'))return;const box=document.createElement('aside');box.id='pc-city-controls104';box.hidden=true;box.setAttribute('aria-label','Управление городом');box.innerHTML='<div class=\"pc-city-title104\">УПРАВЛЕНИЕ</div><span></span><button type=\"button\" aria-label=\"Вверх\" title=\"W / ↑\">▲</button><span></span><button type=\"button\" aria-label=\"Влево\" title=\"A / ←\">◀</button><button type=\"button\" class=\"pc-city-action104\" aria-label=\"Взаимодействие\" title=\"E / пробел\">E</button><button type=\"button\" aria-label=\"Вправо\" title=\"D / →\">▶</button><span></span><button type=\"button\" aria-label=\"Вниз\" title=\"S / ↓\">▼</button><span></span><div class=\"pc-city-keys104\">WASD / стрелки — ходьба<br>E — войти · Q — конец хода</div><button type=\"button\" class=\"pc-city-end104\">Конец хода · Q</button>';const buttons=box.querySelectorAll('button');buttons[0].onclick=()=>move(0,-1);buttons[1].onclick=()=>move(-1,0);buttons[2].onclick=()=>interact();buttons[3].onclick=()=>move(1,0);buttons[4].onclick=()=>move(0,1);buttons[5].onclick=()=>end();$('screen').append(box);syncPcCityControls104()}
+addPcCityControls104();setInterval(syncPcCityControls104,400);
 
 const exactPhonePreviewStyle104=document.createElement('style');exactPhonePreviewStyle104.textContent=`
 .controller-preview104{border:1px solid #607187;border-radius:10px;padding:12px;margin:0 0 12px;background:linear-gradient(135deg,#121d2d,#20132b)}.controller-preview104 h3{margin:0 0 6px;color:#72e7f0}.controller-preview-toolbar104{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:8px 0 12px}.controller-preview-toolbar104 label{display:flex;gap:6px;align-items:center;font-size:12px;color:#dcecff}.controller-preview-toolbar104 select{padding:6px 8px}.phone-controller-shell104{position:relative;margin:0 auto;padding:8px;border:2px solid #657084;border-radius:30px;background:linear-gradient(145deg,#222b38,#080b12 30%);box-shadow:0 12px 32px #0009;overflow:hidden;box-sizing:content-box}.phone-controller-shell104 iframe{display:block;border:0;border-radius:22px;background:#080b15;transform-origin:top left}
