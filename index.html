@@ -336,7 +336,7 @@ const sharedImageData=['assets/245d1925cee046ca5658435e.webp','assets/2e81b96f08
 const $=id=>document.getElementById(id);
 function insideVirtualJoystick(event){return event.target instanceof Element&&event.target.closest('#pad .joy')}
 for(const type of ['selectstart','contextmenu','dblclick','gesturestart','gesturechange','gestureend'])document.addEventListener(type,event=>{if(insideVirtualJoystick(event))event.preventDefault()},{passive:false});
-const VERSION='2.1.4';
+const VERSION='2.1.5';
 document.title='ELIZARIS '+VERSION;
 $('eliz-version').textContent=VERSION;
 let ref,g,uid,db,online;
@@ -1076,7 +1076,7 @@ function phoneUnit96(z,x,y,b,defender){
  const own=z.side===(defender?'e':'a'), edge=own?'#41eaff':'#ff427d', active=z.id===b.active;
  const src=art96[aliases96[z.k]||z.k], max=Math.max(1,z.maxHp||z.maxhp||types[z.k][2],z.hp), ratio=Math.max(0,Math.min(1,z.hp/max));
  const name=types[z.k][0], clip='unit96_'+x+'_'+y;
- return `<title>${name} — ${z.hp} HP</title><g pointer-events="none"><defs><clipPath id="${clip}"><rect x="${x-11}" y="${y-12}" width="22" height="22" rx="4"/></clipPath></defs><rect x="${x-12}" y="${y-13}" width="24" height="24" rx="5" fill="#100b20" stroke="${active?'#ffe34d':edge}" stroke-width="${active?2:1.3}"/>${src?`<image href="${src}" xlink:href="${src}" x="${x-11}" y="${y-12}" width="22" height="22" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clip})"/>`:`<text x="${x}" y="${y+3}" text-anchor="middle" fill="white" font-size="10">${name[0]}</text>`}<rect x="${x-11}" y="${y+10}" width="22" height="4" rx="1" fill="#20182b"/><rect x="${x-11}" y="${y+10}" width="${22*ratio}" height="4" rx="1" fill="${ratio>.35?'#5aff91':'#ff704b'}"/><text x="${x}" y="${y+9}" text-anchor="middle" font-size="8" font-weight="bold" fill="white" stroke="#090613" stroke-width="2" paint-order="stroke">${z.hp}</text></g>`;
+ return `<title>${name} — ${z.hp} HP</title><g pointer-events="none" transform="translate(${x} ${y}) scale(1.10) translate(${-x} ${-y})"><defs><clipPath id="${clip}"><rect x="${x-11}" y="${y-12}" width="22" height="22" rx="4"/></clipPath></defs><rect x="${x-12}" y="${y-13}" width="24" height="24" rx="5" fill="#100b20" stroke="${active?'#ffe34d':edge}" stroke-width="${active?2:1.3}"/>${src?`<image href="${src}" xlink:href="${src}" x="${x-11}" y="${y-12}" width="22" height="22" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clip})"/>`:`<text x="${x}" y="${y+3}" text-anchor="middle" fill="white" font-size="10">${name[0]}</text>`}<rect x="${x-11}" y="${y+10}" width="22" height="4" rx="1" fill="#20182b"/><rect x="${x-11}" y="${y+10}" width="${22*ratio}" height="4" rx="1" fill="${ratio>.35?'#5aff91':'#ff704b'}"/><text x="${x}" y="${y+9}" text-anchor="middle" font-size="8" font-weight="bold" fill="white" stroke="#090613" stroke-width="2" paint-order="stroke">${z.hp}</text></g>`;
 }
 // 0.96D: synchronized attack cues, interpolated movement and impact rendering.
 const hit96D=hit;
@@ -3057,4 +3057,17 @@ html body #pad.fighting #battlepad .abilityOverlay212[hidden]{display:none!impor
 #battlepad .abilityOverlay212 .wolf211 .choice211card{flex:1 1 110px!important;}
 #battlepad .abilityOverlay212 .choice211 p{margin-bottom:8px!important;}
 @media(max-width:500px) and (orientation:portrait){#battlepad .abilityOverlay212 .choice211{padding:10px!important}#battlepad .abilityOverlay212 .choice211card{flex-basis:90px!important}#battlepad .abilityOverlay212 .wolf211 .choice211card{flex-basis:100px!important}}
+</style>
+<style id="battle215compact">
+@media (orientation:landscape){
+html body:not(.battle-sandbox):not(.city-sandbox) #pad.fighting #battlepad{grid-template-columns:minmax(76px,14%) minmax(0,1fr) minmax(108px,17%)!important;grid-template-rows:clamp(32px,11vh,46px) minmax(0,1fr)!important;gap:4px!important;padding:3px!important;}
+html body:not(.battle-sandbox):not(.city-sandbox) #pad.fighting #battleinfo{grid-area:1/1/2/4!important;gap:4px!important;}
+html body:not(.battle-sandbox):not(.city-sandbox) #pad.fighting #reserves{grid-area:2/1/3/2!important;gap:4px!important;padding:3px!important;margin:0!important;width:auto!important;}
+html body:not(.battle-sandbox):not(.city-sandbox) #pad.fighting #hexphone{grid-area:2/2/3/3!important;width:100%!important;height:100%!important;max-width:none!important;min-width:0!important;}
+html body:not(.battle-sandbox):not(.city-sandbox) #pad.fighting #battlepad>div.battleActions212{grid-area:2/3/3/4!important;display:flex!important;flex-direction:column!important;justify-content:center!important;gap:4px!important;}
+html body:not(.battle-sandbox):not(.city-sandbox) #pad.fighting #battlepad>div.battleActions212 button{flex:0 1 auto!important;width:100%!important;aspect-ratio:3.6/1!important;height:auto!important;min-height:36px!important;max-height:calc((100% - 16px)/5)!important;background-size:100% 100%!important;}
+html body:not(.battle-sandbox):not(.city-sandbox) #pad.fighting #reserves button.b214reserve{flex:0 0 clamp(43px,14vh,62px)!important;padding:3px!important;gap:3px!important;}
+html body:not(.battle-sandbox):not(.city-sandbox) #pad.fighting #reserves button.b214reserve img{width:36%!important;}
+.b214reserve b{font-size:clamp(9px,2.5vh,12px)!important;}.b214reserve small{font-size:clamp(10px,2.8vh,13px)!important;}
+}
 </style>
