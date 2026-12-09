@@ -336,7 +336,7 @@ const sharedImageData=['assets/245d1925cee046ca5658435e.webp','assets/2e81b96f08
 const $=id=>document.getElementById(id);
 function insideVirtualJoystick(event){return event.target instanceof Element&&event.target.closest('#pad .joy')}
 for(const type of ['selectstart','contextmenu','dblclick','gesturestart','gesturechange','gestureend'])document.addEventListener(type,event=>{if(insideVirtualJoystick(event))event.preventDefault()},{passive:false});
-const VERSION='2.0.5';
+const VERSION='2.0.6';
 document.title='ELIZARIS '+VERSION;
 $('eliz-version').textContent=VERSION;
 let ref,g,uid,db,online;
@@ -2888,4 +2888,19 @@ body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #p
 body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) #uiRoster i b{height:100%!important;display:block!important;background:repeating-linear-gradient(90deg,#56ed72 0 7px,#1c683b 7px 9px)!important;}
 body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) #uiRoster button:focus-visible,body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) #uiRoster button:active{border-color:#ffe35b!important;box-shadow:inset 0 0 8px #ffc82e!important;}
 @media(orientation:portrait){body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) .joy{padding:3%!important;}body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) #uiRoster button{aspect-ratio:.85!important;}}
+</style>
+<style id="city206">
+body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) .menu button{position:relative!important;isolation:isolate;overflow:hidden!important;clip-path:polygon(7% 0,93% 0,100% 18%,100% 82%,93% 100%,7% 100%,0 82%,0 18%);border:0!important;background:linear-gradient(135deg,#fff0fc 0%,#ff55bd 12%,#65234e 34%,#f36abf 70%,#fff0fc 100%)!important;text-shadow:0 2px 2px #000!important;}
+body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) .menu button::before{content:'';position:absolute;inset:2px;z-index:-1;clip-path:inherit;background:repeating-linear-gradient(135deg,#ffffff05 0 1px,transparent 1px 5px),linear-gradient(155deg,#60234d,#170b25 45%,#0d0818 72%,#4b153e);}
+body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) .menu button::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,#fff9 48%,transparent 65%);transform:translateX(-120%);opacity:0;}
+body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) .menu button:active::after{animation:elizSlash .32s ease-out;}
+body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) .menu button:active::before{background:linear-gradient(145deg,#c02b86,#3a103f);}
+body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) .menu button .uiIcon{filter:drop-shadow(0 2px 0 #53113f) drop-shadow(0 0 5px #ff64c2);width:clamp(26px,8vh,48px)!important;height:clamp(26px,8vh,48px)!important;}
+body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) .menu button .uiIcon svg{width:100%!important;height:100%!important;}
+body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) .menu button:last-child{background:linear-gradient(110deg,#fff7a0,#d68a13,#fff49a,#a65b08)!important;color:#fff1a0!important;}
+body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) .menu button:last-child::before{background:repeating-linear-gradient(135deg,#e6a41a20 0 5px,transparent 5px 12px),linear-gradient(180deg,#63400d,#1e1205 65%,#49300a);}
+body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) .menu button:last-child:active::before{background:#99631a;}
+body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) .menu button:last-child .uiIcon{width:clamp(18px,5vh,32px)!important;height:clamp(18px,5vh,32px)!important;filter:drop-shadow(0 0 5px #ffca35);}
+@keyframes elizSlash{0%{transform:translateX(-110%);opacity:1}100%{transform:translateX(110%);opacity:0}}
+@media(prefers-reduced-motion:reduce){body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) .menu button:active::after{animation:none;}}
 </style>
