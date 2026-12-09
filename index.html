@@ -336,7 +336,7 @@ const sharedImageData=['assets/245d1925cee046ca5658435e.webp','assets/2e81b96f08
 const $=id=>document.getElementById(id);
 function insideVirtualJoystick(event){return event.target instanceof Element&&event.target.closest('#pad .joy')}
 for(const type of ['selectstart','contextmenu','dblclick','gesturestart','gesturechange','gestureend'])document.addEventListener(type,event=>{if(insideVirtualJoystick(event))event.preventDefault()},{passive:false});
-const VERSION='1.9.27';
+const VERSION='1.9.28';
 document.title='ELIZARIS '+VERSION;
 $('eliz-version').textContent=VERSION;
 let ref,g,uid,db,online;
@@ -1788,7 +1788,9 @@ function characterShowcaseMenu195(){
  ['warcyber','Боевой киборг','Удваивает эффекты призыва.'],
  ['gunner','Киборг-пулемётчик','При гибели призывает две половинки.'],
  ['gunhalf','Половинка пулемётчика — 1','Самостоятельный боец 6/2.'],
- ['gunhalfB','Половинка пулемётчика — 2','Самостоятельный боец 6/2.']
+ ['gunhalfB','Половинка пулемётчика — 2','Самостоятельный боец 6/2.'],
+ ['rat','Крыса','Рост атаки за союзных крыс.'],
+ ['chimp','Шимпанзе','Провокация и замедление противника.']
  ];
  const cards=[];
  roster.forEach(([key,name,ability],ix)=>{const statKey=key==='halfA'||key==='halfB'?'half':key==='gunhalfB'?'gunhalf':key;const card=document.createElement('section');card.style.cssText='border:1px solid #6b4b75;border-radius:9px;padding:9px;background:linear-gradient(145deg,#21142d,#111321);min-width:0';const title=document.createElement('strong');title.textContent=name;title.style.cssText='display:block;color:#80eaff;font-size:16px';const canvas=document.createElement('canvas');canvas.width=260;canvas.height=220;canvas.style.cssText='display:block;width:100%;height:220px;image-rendering:pixelated;background:radial-gradient(ellipse,#2b1641,#10101d);border-radius:6px;margin:6px 0';const stats=types[statKey];const values=document.createElement('div');values.style.cssText='color:#ffe39a;font-size:12px;margin-bottom:4px';values.textContent=`Атака ${stats[1]} · HP ${stats[2]} · Энергия ${stats[3]}`;const text=document.createElement('div');text.style.cssText='font-size:12px;line-height:1.35;color:#eee1f6;min-height:48px';text.textContent=ability;const state=document.createElement('div');state.style.cssText='font:11px monospace;color:#a6f3ff;margin-top:5px';state.textContent='ОЖИДАНИЕ';card.append(title,canvas,values,text,state);grid.append(card);cards.push({key,canvas,state,offset:ix*.31})});
@@ -2759,5 +2761,10 @@ Object.assign(hdBAnim,{"gunner": {"idle": [901, 902, 903, 904], "walk": [905, 90
 for(const n of ["901", "902", "903", "904", "905", "906", "907", "908", "909", "910", "911", "912", "913", "914", "915", "916", "917", "918", "919", "920", "921", "922", "923", "924", "925", "926", "927", "928", "929", "930", "931", "932", "933", "934", "935", "936", "937", "938", "939", "940", "941", "942", "943", "944", "945", "946", "947", "948", "949", "950", "951", "952", "953", "954", "955", "956", "957", "958", "959", "960"]){const im=new Image();hdBFrames[n]=im;im.src=hdBExtra[n]}
 const gunSummon1927=summon; summon=function(b,u,k,n){const before=new Set(Object.keys(b.units));const result=gunSummon1927(b,u,k,n);if(k==='gunhalf')Object.entries(b.units).filter(([id,q])=>!before.has(id)&&q.k===k).forEach(([id,q],i)=>{q.gunVisualVariant=i%2});return result};
 const gunFrame1927=hdBFrame; hdBFrame=function(u,now,move){if(u?.k==='gunhalf'&&u.gunVisualVariant===1){const visual=Object.create(u);visual.k='gunhalfB';return gunFrame1927(visual,now,move)}return gunFrame1927(u,now,move)};
+</script>
+<script>
+Object.assign(hdBExtra,{"961": "assets/beast1928-961.webp", "962": "assets/beast1928-962.webp", "963": "assets/beast1928-963.webp", "964": "assets/beast1928-964.webp", "965": "assets/beast1928-965.webp", "966": "assets/beast1928-966.webp", "967": "assets/beast1928-967.webp", "968": "assets/beast1928-968.webp", "969": "assets/beast1928-969.webp", "970": "assets/beast1928-970.webp", "971": "assets/beast1928-971.webp", "972": "assets/beast1928-972.webp", "973": "assets/beast1928-973.webp", "974": "assets/beast1928-974.webp", "975": "assets/beast1928-975.webp", "976": "assets/beast1928-976.webp", "977": "assets/beast1928-977.webp", "978": "assets/beast1928-978.webp", "979": "assets/beast1928-979.webp", "980": "assets/beast1928-980.webp", "981": "assets/beast1928-981.webp", "982": "assets/beast1928-982.webp", "983": "assets/beast1928-983.webp", "984": "assets/beast1928-984.webp", "985": "assets/beast1928-985.webp", "986": "assets/beast1928-986.webp", "987": "assets/beast1928-987.webp", "988": "assets/beast1928-988.webp", "989": "assets/beast1928-989.webp", "990": "assets/beast1928-990.webp", "991": "assets/beast1928-991.webp", "992": "assets/beast1928-992.webp", "993": "assets/beast1928-993.webp", "994": "assets/beast1928-994.webp", "995": "assets/beast1928-995.webp", "996": "assets/beast1928-996.webp", "997": "assets/beast1928-997.webp", "998": "assets/beast1928-998.webp", "999": "assets/beast1928-999.webp", "1000": "assets/beast1928-1000.webp"});
+Object.assign(hdBAnim,{"rat": {"idle": [961, 962, 963, 964], "walk": [965, 966, 967, 968], "attack": [969, 970, 971, 972], "hit": [973, 974, 975, 976], "death": [977, 978, 979, 980], "wait": [961, 962, 963, 964]}, "chimp": {"idle": [981, 982, 983, 984], "walk": [985, 986, 987, 988], "attack": [989, 990, 991, 992], "hit": [993, 994, 995, 996], "death": [997, 998, 999, 1000], "wait": [981, 982, 983, 984]}});
+for(const n of ["961", "962", "963", "964", "965", "966", "967", "968", "969", "970", "971", "972", "973", "974", "975", "976", "977", "978", "979", "980", "981", "982", "983", "984", "985", "986", "987", "988", "989", "990", "991", "992", "993", "994", "995", "996", "997", "998", "999", "1000"]){const im=new Image();hdBFrames[n]=im;im.src=hdBExtra[n]}
 </script>
 </html>
