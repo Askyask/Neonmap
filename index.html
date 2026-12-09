@@ -336,7 +336,7 @@ const sharedImageData=['assets/245d1925cee046ca5658435e.webp','assets/2e81b96f08
 const $=id=>document.getElementById(id);
 function insideVirtualJoystick(event){return event.target instanceof Element&&event.target.closest('#pad .joy')}
 for(const type of ['selectstart','contextmenu','dblclick','gesturestart','gesturechange','gestureend'])document.addEventListener(type,event=>{if(insideVirtualJoystick(event))event.preventDefault()},{passive:false});
-const VERSION='2.0.11';
+const VERSION='2.0.12';
 document.title='ELIZARIS '+VERSION;
 $('eliz-version').textContent=VERSION;
 let ref,g,uid,db,online;
@@ -2968,3 +2968,12 @@ body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #p
 const roster2010=uiRoster96;
 uiRoster96=function(){roster2010();const b=$('pad')?.querySelector('.joy button[onclick="interact()"]');if(!b)return;const p=g&&mySlot&&g[mySlot];const ready=!!(p&&g.started&&g.turn===mySlot&&!g.battle&&!p.police&&(nearTaxi200(p)||nearPlace(p,'casino')||nearPlace(p,'hideout')||nearPlace(p,'blackmarket')||nearPlace(p,'hospital')||nearBar(p)||nearShop(p)));b.classList.toggle('ready2010',ready);};
 </script>
+<style id="roster212">
+body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) #uiRoster{container-type:size;align-items:center!important;gap:5px!important;overflow-x:auto!important;overflow-y:hidden!important;padding:2px!important;scrollbar-width:none;}
+body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) #uiRoster button{box-sizing:border-box!important;display:grid!important;grid-template-rows:minmax(0,1fr) 5px 12px!important;grid-template-columns:minmax(0,1fr)!important;flex:0 0 auto!important;height:100%!important;width: min(16cqw, 80cqh)!important;aspect-ratio:auto!important;padding:4px 4px 3px!important;gap:2px!important;clip-path:none!important;overflow:hidden!important;}
+body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) #uiRoster button img{grid-row:1!important;grid-column:1!important;position:static!important;inset:auto!important;transform:none!important;min-height:0!important;min-width:0!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;margin:0!important;align-self:stretch!important;background:#10091d!important;}
+body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) #uiRoster button i{grid-row:2!important;grid-column:1!important;position:static!important;transform:none!important;inset:auto!important;box-sizing:border-box!important;height:5px!important;width:100%!important;margin:0!important;background:#142b20!important;overflow:hidden!important;border:1px solid #467c50!important;}
+body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) #uiRoster button i b{position:static!important;height:100%!important;background:repeating-linear-gradient(90deg,#a4ff9a 0px,#40e962 4px,#155b32 5px,#155b32 6px)!important;}
+body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) #uiRoster button small{grid-row:3!important;grid-column:1!important;position:static!important;transform:none!important;inset:auto!important;background:#0b0815!important;line-height:12px!important;font-size:10px!important;}
+body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) #uiRoster button:active,body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) #uiRoster button:focus-visible{filter:drop-shadow(0 0 3px #ffd34d) brightness(1.25);outline:2px solid #ffd34d!important;outline-offset:-3px;}
+</style>
