@@ -336,7 +336,7 @@ const sharedImageData=['assets/245d1925cee046ca5658435e.webp','assets/2e81b96f08
 const $=id=>document.getElementById(id);
 function insideVirtualJoystick(event){return event.target instanceof Element&&event.target.closest('#pad .joy')}
 for(const type of ['selectstart','contextmenu','dblclick','gesturestart','gesturechange','gestureend'])document.addEventListener(type,event=>{if(insideVirtualJoystick(event))event.preventDefault()},{passive:false});
-const VERSION='2.0.9';
+const VERSION='2.0.10';
 document.title='ELIZARIS '+VERSION;
 $('eliz-version').textContent=VERSION;
 let ref,g,uid,db,online;
@@ -2935,3 +2935,24 @@ body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #p
 body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) #uiRoster small{font-weight:bold!important;color:white!important;}
 body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) .menu button:nth-child(-n+6){background-size:contain!important;}
 </style>
+<style id="polish2010">
+body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) .menu{gap:4px!important;grid-template-rows:repeat(2,minmax(0,1fr)) minmax(32px,.67fr)!important;}
+body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) .menu button:nth-child(-n+6){background-size:contain!important;transition:filter .12s,transform .12s;}
+body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) .menu button:nth-child(7){background-size:contain!important;transition:filter .12s,transform .12s;}
+body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) .menu button:active{filter:brightness(1.65) saturate(1.25)!important;transform:scale(.96)!important;}
+body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) .menu button:focus-visible{outline:2px solid #67efff;outline-offset:-3px;}
+body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) #hud204{padding-bottom:13px!important;gap:3px!important;}
+body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) .hudChip204{gap:5px!important;padding:3px 5px!important;}
+body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) .hudChip204 svg{width:clamp(19px,6.4vh,32px)!important;flex-shrink:0;}
+body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) .hudChip204 small{font-size:clamp(9px,2.5vh,13px)!important;}
+body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) .hudChip204 b{font-size:clamp(16px,4.7vh,25px)!important;}
+body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) .hudTurn204{font-size:clamp(10px,2.8vh,13px)!important;line-height:1!important;}
+body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) .joy button.ready2010{background:#42e9ff35!important;box-shadow:inset 0 0 0 2px #8ffaff,0 0 12px #00dfff!important;}
+@media(orientation:landscape){body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting){grid-template-rows:18% minmax(0,1fr) 21%!important;gap:5px!important;}}
+@media(orientation:portrait){body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) .hudChip204 svg{width:18px!important;}body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) .hudChip204 small{font-size:9px!important;}body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direct) #pad:not(.fighting) .hudChip204 b{font-size:16px!important;}}
+</style>
+
+<script>
+const roster2010=uiRoster96;
+uiRoster96=function(){roster2010();const b=$('pad')?.querySelector('.joy button[onclick="interact()"]');if(!b)return;const p=g&&mySlot&&g[mySlot];const ready=!!(p&&g.started&&g.turn===mySlot&&!g.battle&&!p.police&&(nearTaxi200(p)||nearPlace(p,'casino')||nearPlace(p,'hideout')||nearPlace(p,'blackmarket')||nearPlace(p,'hospital')||nearBar(p)||nearShop(p)));b.classList.toggle('ready2010',ready);};
+</script>
