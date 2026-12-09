@@ -336,7 +336,7 @@ const sharedImageData=['assets/245d1925cee046ca5658435e.webp','assets/2e81b96f08
 const $=id=>document.getElementById(id);
 function insideVirtualJoystick(event){return event.target instanceof Element&&event.target.closest('#pad .joy')}
 for(const type of ['selectstart','contextmenu','dblclick','gesturestart','gesturechange','gestureend'])document.addEventListener(type,event=>{if(insideVirtualJoystick(event))event.preventDefault()},{passive:false});
-const VERSION='1.9.25';
+const VERSION='1.9.26';
 document.title='ELIZARIS '+VERSION;
 $('eliz-version').textContent=VERSION;
 let ref,g,uid,db,online;
@@ -1784,7 +1784,8 @@ function characterShowcaseMenu195(){
  ['cybershot','Киборг-стрелок','Снижение атаки на два раунда.'],
  ['head','Летающая голова','Усиление отрицательных эффектов.'],
  ['cyberfighter','Киборг-боец','Ближний бой; шанс двойного удара.'],
- ['medic','Лекарь','Лечит союзников и увеличивает максимальное HP.']
+ ['medic','Лекарь','Лечит союзников и увеличивает максимальное HP.'],
+ ['warcyber','Боевой киборг','Удваивает эффекты призыва.']
  ];
  const cards=[];
  roster.forEach(([key,name,ability],ix)=>{const statKey=key==='halfA'||key==='halfB'?'half':key;const card=document.createElement('section');card.style.cssText='border:1px solid #6b4b75;border-radius:9px;padding:9px;background:linear-gradient(145deg,#21142d,#111321);min-width:0';const title=document.createElement('strong');title.textContent=name;title.style.cssText='display:block;color:#80eaff;font-size:16px';const canvas=document.createElement('canvas');canvas.width=260;canvas.height=220;canvas.style.cssText='display:block;width:100%;height:220px;image-rendering:pixelated;background:radial-gradient(ellipse,#2b1641,#10101d);border-radius:6px;margin:6px 0';const stats=types[statKey];const values=document.createElement('div');values.style.cssText='color:#ffe39a;font-size:12px;margin-bottom:4px';values.textContent=`Атака ${stats[1]} · HP ${stats[2]} · Энергия ${stats[3]}`;const text=document.createElement('div');text.style.cssText='font-size:12px;line-height:1.35;color:#eee1f6;min-height:48px';text.textContent=ability;const state=document.createElement('div');state.style.cssText='font:11px monospace;color:#a6f3ff;margin-top:5px';state.textContent='ОЖИДАНИЕ';card.append(title,canvas,values,text,state);grid.append(card);cards.push({key,canvas,state,offset:ix*.31})});
@@ -2741,5 +2742,11 @@ for(const n of ["801", "802", "803", "804", "805", "806", "807", "808", "809", "
 Object.assign(hdBExtra,{"841": "assets/cyber1925-841.webp", "842": "assets/cyber1925-842.webp", "843": "assets/cyber1925-843.webp", "844": "assets/cyber1925-844.webp", "845": "assets/cyber1925-845.webp", "846": "assets/cyber1925-846.webp", "847": "assets/cyber1925-847.webp", "848": "assets/cyber1925-848.webp", "849": "assets/cyber1925-849.webp", "850": "assets/cyber1925-850.webp", "851": "assets/cyber1925-851.webp", "852": "assets/cyber1925-852.webp", "853": "assets/cyber1925-853.webp", "854": "assets/cyber1925-854.webp", "855": "assets/cyber1925-855.webp", "856": "assets/cyber1925-856.webp", "857": "assets/cyber1925-857.webp", "858": "assets/cyber1925-858.webp", "859": "assets/cyber1925-859.webp", "860": "assets/cyber1925-860.webp", "861": "assets/cyber1925-861.webp", "862": "assets/cyber1925-862.webp", "863": "assets/cyber1925-863.webp", "864": "assets/cyber1925-864.webp", "865": "assets/cyber1925-865.webp", "866": "assets/cyber1925-866.webp", "867": "assets/cyber1925-867.webp", "868": "assets/cyber1925-868.webp", "869": "assets/cyber1925-869.webp", "870": "assets/cyber1925-870.webp", "871": "assets/cyber1925-871.webp", "872": "assets/cyber1925-872.webp", "873": "assets/cyber1925-873.webp", "874": "assets/cyber1925-874.webp", "875": "assets/cyber1925-875.webp", "876": "assets/cyber1925-876.webp", "877": "assets/cyber1925-877.webp", "878": "assets/cyber1925-878.webp", "879": "assets/cyber1925-879.webp", "880": "assets/cyber1925-880.webp"});
 Object.assign(hdBAnim,{"cyberfighter": {"idle": [841, 842, 843, 844], "walk": [845, 846, 847, 848], "attack": [849, 850, 851, 852], "hit": [853, 854, 855, 856], "death": [857, 858, 859, 860], "wait": [841, 842, 843, 844]}, "medic": {"idle": [861, 862, 863, 864], "walk": [865, 866, 867, 868], "attack": [869, 870, 871, 872], "hit": [873, 874, 875, 876], "death": [877, 878, 879, 880], "wait": [861, 862, 863, 864]}});
 for(const n of ["841", "842", "843", "844", "845", "846", "847", "848", "849", "850", "851", "852", "853", "854", "855", "856", "857", "858", "859", "860", "861", "862", "863", "864", "865", "866", "867", "868", "869", "870", "871", "872", "873", "874", "875", "876", "877", "878", "879", "880"]){const im=new Image();hdBFrames[n]=im;im.src=hdBExtra[n]}
+</script>
+
+<script>
+Object.assign(hdBExtra,{"881": "assets/cyber1926-881.webp", "882": "assets/cyber1926-882.webp", "883": "assets/cyber1926-883.webp", "884": "assets/cyber1926-884.webp", "885": "assets/cyber1926-885.webp", "886": "assets/cyber1926-886.webp", "887": "assets/cyber1926-887.webp", "888": "assets/cyber1926-888.webp", "889": "assets/cyber1926-889.webp", "890": "assets/cyber1926-890.webp", "891": "assets/cyber1926-891.webp", "892": "assets/cyber1926-892.webp", "893": "assets/cyber1926-893.webp", "894": "assets/cyber1926-894.webp", "895": "assets/cyber1926-895.webp", "896": "assets/cyber1926-896.webp", "897": "assets/cyber1926-897.webp", "898": "assets/cyber1926-898.webp", "899": "assets/cyber1926-899.webp", "900": "assets/cyber1926-900.webp"});
+Object.assign(hdBAnim,{"warcyber": {"idle": [881, 882, 883, 884], "walk": [885, 886, 887, 888], "attack": [889, 890, 891, 892], "hit": [893, 894, 895, 896], "death": [897, 898, 899, 900], "wait": [881, 882, 883, 884]}});
+for(const n of ["881", "882", "883", "884", "885", "886", "887", "888", "889", "890", "891", "892", "893", "894", "895", "896", "897", "898", "899", "900"]){const im=new Image();hdBFrames[n]=im;im.src=hdBExtra[n]}
 </script>
 </html>
