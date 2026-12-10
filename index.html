@@ -3138,7 +3138,7 @@ const walkDiag22=showGlobalDiagnostics;showGlobalDiagnostics=function(){walkDiag
 </script>
 
 <script>
-const districts22=[{name:'Центр',x:48,y:48,mirror:false},{name:'Промзона — прототип',x:96,y:48,mirror:false,tint:'rgba(110,65,20,.13)'},{name:'Трущобы — прототип',x:0,y:48,mirror:false,tint:'rgba(115,35,85,.16)'}];
+const districts22=[{name:'Центр',x:48,y:48,mirror:false},{name:'Промзона — прототип',x:96,y:48,mirror:false,tint:'rgba(110,65,20,.13)'},{name:'Трущобы — прототип',x:0,y:48,mirror:false,tint:'rgba(115,35,85,.16)'},{name:'Научный комплекс — прототип',x:48,y:0,mirror:false,tint:'rgba(15,95,130,.22)'}];
 const centerOldBuilding22=building,centerOldRoad22=road,centerOldDraw22=draw;
 function districtAt22(x,y){return districts22.find(d=>x>=d.x&&x<d.x+48&&y>=d.y&&y<d.y+48)}
 function districtWalk22(x,y){const d=districtAt22(x,y);return !!d&&street102(d.mirror?47-(x-d.x):x-d.x,y-d.y,15)}
