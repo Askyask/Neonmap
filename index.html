@@ -337,7 +337,7 @@ const sharedImageData=['assets/245d1925cee046ca5658435e.webp','assets/2e81b96f08
 const $=id=>document.getElementById(id);
 function insideVirtualJoystick(event){return event.target instanceof Element&&event.target.closest('#pad .joy')}
 for(const type of ['selectstart','contextmenu','dblclick','gesturestart','gesturechange','gestureend'])document.addEventListener(type,event=>{if(insideVirtualJoystick(event))event.preventDefault()},{passive:false});
-const VERSION='2.2.35';
+const VERSION='2.2.36';
 document.title='ELIZARIS '+VERSION;
 $('eliz-version').textContent=VERSION;
 let ref,g,uid,db,online;
@@ -3211,7 +3211,7 @@ function start(heroType='merc',whole=false,science=false){
  @media(pointer:fine){aside{display:none}}@media(max-width:410px){nav button:first-of-type{display:none}nav{gap:3px}nav button,output{padding:0 5px}}</style><canvas></canvas><nav><output>Загрузка…</output><button>Переходы</button><button>Вся карта</button><button>Сетка</button></nav><footer><button>−</button><button>+</button><button>К герою</button></footer><aside><i></i><button>▲</button><i></i><button>◀</button><button>▼</button><button>▶</button></aside>`;
  const cv=ui.querySelector('canvas'),c=cv.getContext('2d'),out=ui.querySelector('output'),btn=[...ui.querySelectorAll('button')];
  let look=null,previousZoom=1,x=109,y=11,z=1,ox=0,oy=0,grid=false,overview=whole,closed=false,timer,bridge=0,dir=1,route=[];
- if(science==='east'){x=271;y=11;z=Math.min(1,root.clientWidth/1530,root.clientHeight/1030)}else if(science){x=197;y=32;z=Math.min(root.clientWidth/3030,Math.max(160,root.clientHeight-130)/1950)}
+ if(science==='desert'){x=345;y=32;z=Math.min(root.clientWidth/3090,Math.max(160,root.clientHeight-138)/1950)}else if(science==='east'){x=271;y=11;z=Math.min(1,root.clientWidth/1530,root.clientHeight/1030)}else if(science){x=197;y=32;z=Math.min(root.clientWidth/3030,Math.max(160,root.clientHeight-130)/1950)}
  const imgs={},cache=new Map();
  function load(k,url){let m=imgs[k]=new Image;m.onload=()=>{cache.clear();paint()};m.src=url}
  const ready=m=>m?.naturalWidth>0;
@@ -3227,6 +3227,14 @@ function start(heroType='merc',whole=false,science=false){
  for(let r=0;r<yy.length-1;r++)for(let j=0;j<xx.length-1;j++){
  let a=xx[j]+27,b=yy[r]+31,w=xx[j+1]-a-27,h=yy[r+1]-b-31;
 const sector=(j>>2)+2*Math.floor(r/3),cell=(r%3)*4+j%4;
+if(i===2&&ready(imgs['d'+sector])){
+ const im=imgs['d'+sector],col=j%4,row=r%3;
+ const bounds=[[0,362,724,1086,1448],[0,362,724,1086,1448],[0,362,724,1086,1448],[0,362,724,1086,1448]][sector];
+ const rows=[[0,362,724,1086],[0,362,724,1086],[0,362,724,1086],[0,362,724,1086]][sector];
+ const sx=bounds[col]+5,sy=rows[row]+5;
+ t.drawImage(im,sx,sy,bounds[col+1]-sx-5,rows[row+1]-sy-5,a,b,w,h);
+ continue;
+}
 if(i===1&&ready(imgs['s'+sector])){
  const im=imgs['s'+sector];
  const rows=[[0,334,669,1040],[0,360,720,1086],[0,354,693,1086],[0,360,721,1086]][sector];
@@ -3243,7 +3251,7 @@ if(i===1&&ready(imgs['s'+sector])){
  t.drawImage(im,sw*(id%6)+3,sh*Math.floor(id/6)+3,sw-6,sh-6,a,b,w,h);
  }else t.drawImage(art,u[l],v[m],(u[l+1]??2970)-u[l]-(l==7?0:l===3?84:62),(v[m+1]??1950)-v[m]-(m==5?0:m===2?90:65),a,b,w,h);
  }
- t.fillStyle=hues[i]+(i===1?'04':'17');t.fillRect(0,0,2970,1950);
+ t.fillStyle=i===2?'#270f361c':hues[i]+(i===1?'04':'17');t.fillRect(0,0,2970,1950);
  for(let y of yy.slice(1,-1))for(let a=0;a<2970;a+=120)t.drawImage(art,454,571,120,80,a,y-40,120,80);
  for(let x of xx.slice(1,-1))for(let b=0;b<1950;b+=126)t.drawImage(art,685,420,72,126,x-36,b,72,126);
  for(let x of xx.slice(1,-1))for(let y of yy.slice(1,-1))t.drawImage(art,655,547,131,128,x-65,y-64,131,128);
@@ -3332,7 +3340,7 @@ if(i===1&&ready(imgs['s'+sector])){
  let hero=typeof frames100!=='undefined'?frames100[kinds100.indexOf(heroType)]?.[0]:imgs[dir];if(!ready(hero))hero=imgs[dir];if(ready(hero)&&!overview){c.save();c.translate(px,py);if(dir<0&&hero!==imgs[dir])c.scale(-1,1);c.drawImage(hero,-27*hero.width/hero.height,-52,54*hero.width/hero.height,54);c.restore()}
  else{c.fillStyle='#ffe063';c.beginPath();c.arc(px,py,5/z,0,7);c.fill()}
  let id=Math.floor(y/71)*3+(x<148?0:x<296?1:2),edge=edges.find(([a,b,h])=>x>=a&&y>=b&&x<a+(h?99:6)&&y<b+(h?6:65));
- const sci=id===1&&x>=148&&x<247&&y<65; const zone=['Биотех','Космос','Робототехника','Энергетика'][(x>=197?1:0)+(y>=32?2:0)];out.style.setProperty('--h',hues[id]);out.innerHTML=(overview?'Елизарис':x>=247&&x<296&&y<65?(y<32?'Орбитальная линия':'Солнечный каньон'):sci?'Научный · '+zone:x>=99&&x<148&&y<65?'Набережная':edge?edge[3]?'Мост':'КПП':names[id])+'<small>'+x+' · '+y+'</small>';btn[1].textContent=overview?'Назад':'Вся карта'
+ const desert=['Дюны','Неоновый тракт','Карьер','Оазис'][(x>=345?1:0)+(y>=32?2:0)];const sci=id===1&&x>=148&&x<247&&y<65; const zone=['Биотех','Космос','Робототехника','Энергетика'][(x>=197?1:0)+(y>=32?2:0)];out.style.setProperty('--h',hues[id]);out.innerHTML=(overview?'Елизарис':x>=247&&x<296&&y<65?(y<32?'Орбитальная линия':'Солнечный каньон'):x>=296&&y<65?'Пустыня · '+desert:sci?'Научный · '+zone:x>=99&&x<148&&y<65?'Набережная':edge?edge[3]?'Мост':'КПП':names[id])+'<small>'+x+' · '+y+'</small>';btn[1].textContent=overview?'Назад':'Вся карта'
  }
  function stop(){clearInterval(timer);route=[]}
  function focus(s=1,point=null){look=point;if(overview)cache.clear();overview=false;z=s;paint()}
@@ -3365,11 +3373,11 @@ if(i===1&&ready(imgs['s'+sector])){
  function key(e){if(['KeyM','Minus','Equal','NumpadAdd','NumpadSubtract'].includes(e.code)){e.preventDefault();e.stopImmediatePropagation();if(e.code==='KeyM'){if(!e.repeat)btn[1].onclick()}else zoomBy(['Minus','NumpadSubtract'].includes(e.code)?-1:1);return}let j=['ArrowUp','ArrowLeft','ArrowDown','ArrowRight','KeyW','KeyA','KeyS','KeyD'].indexOf(e.code);if(j<0&&e.key!=='Escape')return;e.stopImmediatePropagation();e.preventDefault();if(j>=0){stop();step(...D[j%4])}else if(overview||look)focus();else if(window.showGlobalDiagnostics||typeof showGlobalDiagnostics==='function')exit()}
  if(typeof showGlobalDiagnostics==='function'){let b=document.createElement('button');b.textContent='×';b.onclick=exit;ui.querySelector('nav').append(b)}
  addEventListener('keydown',key,true);addEventListener('resize',paint);
- for(let [k,url] of Object.entries({east0:"assets/maps/east/north.webp",east1:"assets/maps/east/south.webp",s0:"assets/maps/science/0.webp",s1:"assets/maps/science/1.webp",s2:"assets/maps/science/2.webp",s3:"assets/maps/science/3.webp",map:window.__elizMap226,"1":"assets/hero_merc_right_1.png","-1":"assets/hero_merc_left_1.png","water": "assets/maps/transitions/border-0.webp", "wall": "assets/maps/transitions/border-2.webp", "node": "assets/maps/transitions/border-12.webp", "atlas": "assets/maps/atlas.png", "canal": "assets/maps/canal231.png"}))load(k,url);
+ for(let [k,url] of Object.entries({d0:"assets/maps/desert/0.webp",d1:"assets/maps/desert/1.webp",d2:"assets/maps/desert/2.webp",d3:"assets/maps/desert/3.webp",east0:"assets/maps/east/north.webp",east1:"assets/maps/east/south.webp",s0:"assets/maps/science/0.webp",s1:"assets/maps/science/1.webp",s2:"assets/maps/science/2.webp",s3:"assets/maps/science/3.webp",map:window.__elizMap226,"1":"assets/hero_merc_right_1.png","-1":"assets/hero_merc_left_1.png","water": "assets/maps/transitions/border-0.webp", "wall": "assets/maps/transitions/border-2.webp", "node": "assets/maps/transitions/border-12.webp", "atlas": "assets/maps/atlas.png", "canal": "assets/maps/canal231.png"}))load(k,url);
 }
 const previous=showGlobalDiagnostics;
 showGlobalDiagnostics=function(){previous();const root=document.getElementById('modal').querySelector('textarea')?.parentElement||document.getElementById('mb');
-for(let [name,fn] of [['Научный → Пустыня',()=>start('merc',false,'east')],['Научный • 4 панели',()=>start('merc',false,true)],['Карта • 9 районов',()=>start('merc',true)],['Набережная • пройти мосты',quick]]){let b=document.createElement('button');b.textContent=name;b.onclick=fn;root.prepend(b)}};
+for(let [name,fn] of [['Пустыня • 4 панели',()=>start('merc',false,'desert')],['Научный → Пустыня',()=>start('merc',false,'east')],['Научный • 4 панели',()=>start('merc',false,true)],['Карта • 9 районов',()=>start('merc',true)],['Набережная • пройти мосты',quick]]){let b=document.createElement('button');b.textContent=name;b.onclick=fn;root.prepend(b)}};
 function quick(){start()}
 window.openCity233=start;
 if(location.search.includes('canal231'))start();
