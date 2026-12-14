@@ -337,7 +337,7 @@ const sharedImageData=['assets/245d1925cee046ca5658435e.webp','assets/2e81b96f08
 const $=id=>document.getElementById(id);
 function insideVirtualJoystick(event){return event.target instanceof Element&&event.target.closest('#pad .joy')}
 for(const type of ['selectstart','contextmenu','dblclick','gesturestart','gesturechange','gestureend'])document.addEventListener(type,event=>{if(insideVirtualJoystick(event))event.preventDefault()},{passive:false});
-const VERSION='2.2.39';
+const VERSION='2.2.43';
 document.title='ELIZARIS '+VERSION;
 $('eliz-version').textContent=VERSION;
 let ref,g,uid,db,online;
@@ -3238,16 +3238,28 @@ function start(heroType='merc',whole=false,science=false){
  let {xs,ys}=streets[i],art=imgs.map,seed=i*8743,rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
  t.fillStyle='#231627';t.fillRect(0,0,2970,1950);
  let xx=[-36,...xs.map(v=>30*v+15),3006],yy=[-38,...ys.map(v=>30*v+15),1988];
+ if(i===3&&[0,1,2,3].every(n=>ready(imgs['l'+n]))){
+ const xs0=[0,315,735,1095,1485,1875,2265,2625,2970],ys0=[36,345,675,975,1365,1635,1950];
+ for(let n=0;n<4;n++){
+ const im=imgs['l'+n],sx=[[6, 390, 774, 1158, 1535], [6, 390, 774, 1158, 1535], [6, 390, 774, 1158, 1535], [6, 390, 774, 1158, 1535]][n],sy=[[0, 314, 650, 1002], [0, 314, 650, 1002], [0, 314, 650, 1002], [0, 314, 650, 1002]][n];
+ for(let r=0;r<3;r++)for(let j=0;j<4;j++){
+ const x0=j+4*(n%2),y0=r+3*(n>>1); if(n===3){sy[1]=338;sy[2]=672;sy[3]=1023}
+ t.drawImage(im,sx[j],sy[r],sx[j+1]-sx[j],sy[r+1]-sy[r],xs0[x0],ys0[y0],xs0[x0+1]-xs0[x0],ys0[y0+1]-ys0[y0])
+ }
+ }
+ }else{
  const pools=[[],[4,1,2,6],[6,12,26,47],[0,9,10,17,25,29,31,33],[7,11,18,21,32,37],[4,6,22,26,27,31,34],[8,9,17,23,25,29,30,33],[4,6,27,31,34],[12,13,16,24,35,47]];
  const u=[0,380,760,1125,1528,1905,2280,2650],v=[0,396,644,1025,1408,1715];
  for(let r=0;r<yy.length-1;r++)for(let j=0;j<xx.length-1;j++){
  let a=xx[j]+27,b=yy[r]+31,w=xx[j+1]-a-27,h=yy[r+1]-b-31;
 const sector=(j>>2)+2*Math.floor(r/3),cell=(r%3)*4+j%4;
-if(i===3&&ready(imgs['l'+sector])){
- const im=imgs['l'+sector],col=j%4,row=r%3;
- const sw=im.width/4,sh=im.height/3;
- t.drawImage(im,col*sw+6,row*sh+6,sw-12,sh-12,a,b,w,h);
- continue
+if(i===2&&ready(imgs.yards)){
+ const tile=({0:1,28:2,7:3,32:4,34:5})[sector*12+cell];
+ if(tile!==undefined){t.drawImage(imgs.yards,tile%3*512+3,Math.floor(tile/3)*512+3,506,506,a,b,w,h);continue}
+}
+if(i===2&&ready(imgs.fix0)){
+ const f=({26:2,38:3,39:4,40:5,41:6,42:7,46:8,47:9})[sector*12+cell];
+ if(f!==undefined){t.drawImage(imgs.fix0,f%4*362+3,Math.floor(f/4)*362+3,356,356,a,b,w,h);continue}
 }
 if(i===2&&ready(imgs['d'+sector])){
  const im=imgs['d'+sector],col=j%4,row=r%3;
@@ -3277,6 +3289,8 @@ if(i===1&&ready(imgs['s'+sector])){
  for(let y of yy.slice(1,-1))for(let a=0;a<2970;a+=120)t.drawImage(art,454,571,120,80,a,y-40,120,80);
  for(let x of xx.slice(1,-1))for(let b=0;b<1950;b+=126)t.drawImage(art,685,420,72,126,x-36,b,72,126);
  for(let x of xx.slice(1,-1))for(let y of yy.slice(1,-1))t.drawImage(art,655,547,131,128,x-65,y-64,131,128);
+ }
+ if(i===2&&ready(imgs.sand))t.drawImage(imgs.sand,315,0,1485,975,0,0,2970,1950);
  if(cache.size>=(overview?9:5))cache.delete(cache.keys().next().value);cache.set(i,t.canvas);return t.canvas
  }
  function border([a,b,h,water,roads]){
@@ -3327,6 +3341,10 @@ if(i===1&&ready(imgs['s'+sector])){
  const dstX=n?[1485,1875,2265,2625,2970]:[0,315,735,1095,1485],dstY=[1950,2235,2445,2655,2910];
  for(let k=0;k<4;k++)for(let j=0;j<4;j++)c.drawImage(im,srcX[k],srcY[j],srcX[k+1]-srcX[k],srcY[j+1]-srcY[j],dstX[k],dstY[j],dstX[k+1]-dstX[k],dstY[j+1]-dstY[j])
  }
+ if(ready(imgs.fix1)){
+ const ends=[735,1095,1485,1875,2265,2625,2970];
+ for(let k=0;k<6;k++)c.drawImage(imgs.fix1,k%3*512+4,Math.floor(k/3)*512+4,504,504,ends[k]+35,2005,ends[k+1]-ends[k]-70,195)
+ }
  for(let v=1950;v<2910;v+=126){let len=Math.min(126,2910-v);c.drawImage(imgs.map,685,420,72,len,1449,v,72,len)}
  if(ready(imgs.p1))c.drawImage(imgs.p1,294,506,72,78,1449,2406,72,78);
  for(let y of [2235,2655])c.drawImage(imgs.map,655,547,131,128,1420,y-64,131,128)
@@ -3368,12 +3386,18 @@ if(i===1&&ready(imgs['s'+sector])){
  const u=n?[0,314,1221,1536]:[0,330,1206,1536],v=[7410,7725,8565,8880];
  for(let k=0;k<3;k++)for(let j=0;j<3;j++)c.drawImage(im,u[k],src[j],u[k+1]-u[k],src[j+1]-src[j],v[k],dst[j],v[k+1]-v[k],dst[j+1]-dst[j]);
  }
+ if(ready(imgs.fix0)){
+ c.drawImage(imgs.fix0,3,3,356,356,8290,0,241,307);
+ c.drawImage(imgs.fix0,365,3,356,356,8600,0,270,307)
+ }
+ if(ready(imgs.yards))c.drawImage(imgs.yards,3,3,506,506,8595,1010,280,319);
  for(let x of [7425,8895]){
  for(let v=0;v<1950;v+=126)c.drawImage(imgs.map,685,420,72,126,x-36,v,72,Math.min(126,1950-v));
- for(let y of [345,615,1365,1635])c.drawImage(imgs.map,655,547,131,128,x-65,y-64,131,128)
+ if(x===7425)for(let y of [345,615,1365,1635])c.drawImage(imgs.map,655,547,131,128,x-65,y-64,131,128)
  }
  for(let x=7410;x<8880;x+=120){let len=Math.min(120,8880-x);c.drawImage(imgs.map,454,571,len,80,x,935,len,80)}
- for(let a of [7425,7725,8565,8895])c.drawImage(imgs.map,655,547,131,128,a-65,911,131,128);
+ for(let a of [7425,7725,8565])c.drawImage(imgs.map,655,547,131,128,a-65,911,131,128);
+ if(ready(imgs.sand))c.drawImage(imgs.sand,0,0,356,975,8250,0,712,1950);
  continue
  }
  if(e[0]!==99){if(visible(e[0],e[1],e[2]?99:6,e[2]?6:65))border(e);continue}
@@ -3465,7 +3489,7 @@ if(ready(imgs.node))for(let a of [99,105,111,117,123,129,135,141,142,247,253,259
  function key(e){if(['KeyM','Minus','Equal','NumpadAdd','NumpadSubtract'].includes(e.code)){e.preventDefault();e.stopImmediatePropagation();if(e.code==='KeyM'){if(!e.repeat)btn[1].onclick()}else zoomBy(['Minus','NumpadSubtract'].includes(e.code)?-1:1);return}let j=['ArrowUp','ArrowLeft','ArrowDown','ArrowRight','KeyW','KeyA','KeyS','KeyD'].indexOf(e.code);if(j<0&&e.key!=='Escape')return;e.stopImmediatePropagation();e.preventDefault();if(j>=0){stop();step(...D[j%4])}else if(overview||look)focus();else if(window.showGlobalDiagnostics||typeof showGlobalDiagnostics==='function')exit()}
  if(typeof showGlobalDiagnostics==='function'){let b=document.createElement('button');b.textContent='×';b.onclick=exit;ui.querySelector('nav').append(b)}
  addEventListener('keydown',key,true);addEventListener('resize',paint);
- for(let [k,url] of Object.entries({l0:"assets/maps/slums/0.webp",l1:"assets/maps/slums/1.webp",l2:"assets/maps/slums/2.webp",l3:"assets/maps/slums/3.webp",station:"assets/maps/frontier/station.webp",p0:"assets/maps/frontier/0.webp",p1:"assets/maps/frontier/1.webp",p2:"assets/maps/frontier/2.webp",p3:"assets/maps/frontier/3.webp",d0:"assets/maps/desert/0.webp",d1:"assets/maps/desert/1.webp",d2:"assets/maps/desert/2.webp",d3:"assets/maps/desert/3.webp",east0:"assets/maps/east/north.webp",east1:"assets/maps/east/south.webp",s0:"assets/maps/science/0.webp",s1:"assets/maps/science/1.webp",s2:"assets/maps/science/2.webp",s3:"assets/maps/science/3.webp",map:window.__elizMap226,"1":"assets/hero_merc_right_1.png","-1":"assets/hero_merc_left_1.png","water": "assets/maps/transitions/border-0.webp", "wall": "assets/maps/transitions/border-2.webp", "node": "assets/maps/transitions/border-12.webp", "atlas": "assets/maps/atlas.png", "canal": "assets/maps/canal231.png"}))load(k,url);
+ for(let [k,url] of Object.entries({sand:'assets/maps/dunes/sand.webp',yards:'assets/maps/dunes/yards.webp',fix0:'assets/maps/slums242/fix0.webp',fix1:'assets/maps/slums242/fix1.webp',l0:"assets/maps/slums242/0.webp",l1:"assets/maps/slums242/1.webp",l2:"assets/maps/slums242/2.webp",l3:"assets/maps/slums242/3.webp",station:"assets/maps/frontier/station.webp",p0:"assets/maps/frontier/0.webp",p1:"assets/maps/frontier/1.webp",p2:"assets/maps/frontier/2.webp",p3:"assets/maps/frontier/3.webp",d0:"assets/maps/desert/0.webp",d1:"assets/maps/desert/1.webp",d2:"assets/maps/desert/2.webp",d3:"assets/maps/desert/3.webp",east0:"assets/maps/east/north.webp",east1:"assets/maps/east/south.webp",s0:"assets/maps/science/0.webp",s1:"assets/maps/science/1.webp",s2:"assets/maps/science/2.webp",s3:"assets/maps/science/3.webp",map:window.__elizMap226,"1":"assets/hero_merc_right_1.png","-1":"assets/hero_merc_left_1.png","water": "assets/maps/transitions/border-0.webp", "wall": "assets/maps/transitions/border-2.webp", "node": "assets/maps/transitions/border-12.webp", "atlas": "assets/maps/atlas.png", "canal": "assets/maps/canal231.png"}))load(k,url);
 }
 const previous=showGlobalDiagnostics;
 showGlobalDiagnostics=function(){previous();const root=document.getElementById('modal').querySelector('textarea')?.parentElement||document.getElementById('mb');
