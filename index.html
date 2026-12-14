@@ -337,7 +337,7 @@ const sharedImageData=['assets/245d1925cee046ca5658435e.webp','assets/2e81b96f08
 const $=id=>document.getElementById(id);
 function insideVirtualJoystick(event){return event.target instanceof Element&&event.target.closest('#pad .joy')}
 for(const type of ['selectstart','contextmenu','dblclick','gesturestart','gesturechange','gestureend'])document.addEventListener(type,event=>{if(insideVirtualJoystick(event))event.preventDefault()},{passive:false});
-const VERSION='2.2.46';
+const VERSION='2.2.47';
 document.title='ELIZARIS '+VERSION;
 $('eliz-version').textContent=VERSION;
 let ref,g,uid,db,online;
@@ -3287,6 +3287,7 @@ if(i===1&&ready(imgs['s'+sector])){
  for(let x of xx.slice(1,-1))for(let b=0;b<1950;b+=126)t.drawImage(art,685,420,72,126,x-36,b,72,126);
  for(let x of xx.slice(1,-1))for(let y of yy.slice(1,-1))t.drawImage(art,655,547,131,128,x-65,y-64,131,128);
  }
+ if(i===3&&ready(imgs.worn))t.drawImage(imgs.worn,0,0,2970,1950);
  if(cache.size>=(overview?9:5))cache.delete(cache.keys().next().value);cache.set(i,t.canvas);return t.canvas
  }
  function border([a,b,h,water,roads]){
@@ -3488,7 +3489,7 @@ if(ready(imgs.node))for(let a of [99,105,111,117,123,129,135,141,142,247,253,259
  function key(e){if(['KeyM','Minus','Equal','NumpadAdd','NumpadSubtract'].includes(e.code)){e.preventDefault();e.stopImmediatePropagation();if(e.code==='KeyM'){if(!e.repeat)btn[1].onclick()}else zoomBy(['Minus','NumpadSubtract'].includes(e.code)?-1:1);return}let j=['ArrowUp','ArrowLeft','ArrowDown','ArrowRight','KeyW','KeyA','KeyS','KeyD'].indexOf(e.code);if(j<0&&e.key!=='Escape')return;e.stopImmediatePropagation();e.preventDefault();if(j>=0){stop();step(...D[j%4])}else if(overview||look)focus();else if(window.showGlobalDiagnostics||typeof showGlobalDiagnostics==='function')exit()}
  if(typeof showGlobalDiagnostics==='function'){let b=document.createElement('button');b.textContent='×';b.onclick=exit;ui.querySelector('nav').append(b)}
  addEventListener('keydown',key,true);addEventListener('resize',paint);
- for(let [k,url] of Object.entries({dd0:'assets/maps/desert246/0.webp',dd1:'assets/maps/desert246/1.webp',dd2:'assets/maps/desert246/2.webp',dd3:'assets/maps/desert246/3.webp',dd4:'assets/maps/desert246/4.webp',dd5:'assets/maps/desert246/5.webp',strip:'assets/maps/layers/strip.webp',fix1:'assets/maps/slums242/fix1.webp',l0:"assets/maps/slums242/0.webp",l1:"assets/maps/slums242/1.webp",l2:"assets/maps/slums242/2.webp",l3:"assets/maps/slums242/3.webp",station:"assets/maps/frontier/station.webp",p0:"assets/maps/frontier/0.webp",p1:"assets/maps/frontier/1.webp",p2:"assets/maps/frontier/2.webp",p3:"assets/maps/frontier/3.webp",east0:"assets/maps/east/north.webp",east1:"assets/maps/east/south.webp",s0:"assets/maps/science/0.webp",s1:"assets/maps/science/1.webp",s2:"assets/maps/science/2.webp",s3:"assets/maps/science/3.webp",map:window.__elizMap226,"1":"assets/hero_merc_right_1.png","-1":"assets/hero_merc_left_1.png","water": "assets/maps/transitions/border-0.webp", "wall": "assets/maps/transitions/border-2.webp", "node": "assets/maps/transitions/border-12.webp", "atlas": "assets/maps/atlas.png", "canal": "assets/maps/canal231.png"}))load(k,url);
+ for(let [k,url] of Object.entries({worn:'assets/maps/slums242/worn.webp',dd0:'assets/maps/desert246/0.webp',dd1:'assets/maps/desert246/1.webp',dd2:'assets/maps/desert246/2.webp',dd3:'assets/maps/desert246/3.webp',dd4:'assets/maps/desert246/4.webp',dd5:'assets/maps/desert246/5.webp',strip:'assets/maps/layers/strip.webp',fix1:'assets/maps/slums242/fix1.webp',l0:"assets/maps/slums242/0.webp",l1:"assets/maps/slums242/1.webp",l2:"assets/maps/slums242/2.webp",l3:"assets/maps/slums242/3.webp",station:"assets/maps/frontier/station.webp",p0:"assets/maps/frontier/0.webp",p1:"assets/maps/frontier/1.webp",p2:"assets/maps/frontier/2.webp",p3:"assets/maps/frontier/3.webp",east0:"assets/maps/east/north.webp",east1:"assets/maps/east/south.webp",s0:"assets/maps/science/0.webp",s1:"assets/maps/science/1.webp",s2:"assets/maps/science/2.webp",s3:"assets/maps/science/3.webp",map:window.__elizMap226,"1":"assets/hero_merc_right_1.png","-1":"assets/hero_merc_left_1.png","water": "assets/maps/transitions/border-0.webp", "wall": "assets/maps/transitions/border-2.webp", "node": "assets/maps/transitions/border-12.webp", "atlas": "assets/maps/atlas.png", "canal": "assets/maps/canal231.png"}))load(k,url);
 }
 const previous=showGlobalDiagnostics;
 showGlobalDiagnostics=function(){previous();const root=document.getElementById('modal').querySelector('textarea')?.parentElement||document.getElementById('mb');
