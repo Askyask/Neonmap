@@ -337,7 +337,7 @@ const sharedImageData=['assets/245d1925cee046ca5658435e.webp','assets/2e81b96f08
 const $=id=>document.getElementById(id);
 function insideVirtualJoystick(event){return event.target instanceof Element&&event.target.closest('#pad .joy')}
 for(const type of ['selectstart','contextmenu','dblclick','gesturestart','gesturechange','gestureend'])document.addEventListener(type,event=>{if(insideVirtualJoystick(event))event.preventDefault()},{passive:false});
-const VERSION='2.2.31';
+const VERSION='2.2.32';
 document.title='ELIZARIS '+VERSION;
 $('eliz-version').textContent=VERSION;
 let ref,g,uid,db,online;
@@ -3130,8 +3130,8 @@ const canal231=(()=>{
  const xy=p=>[(p.x-48)*30+15,p.y===11?351:p.y*30+15];
  const img=new Image();img.onload=()=>{if(g?.started&&zone(g[g.turn]))draw()};img.src='assets/maps/canal231.png';
  function drawZone(cv,p){
- const w=1080,h=Math.round(w*cv.clientHeight/cv.clientWidth);
- cv.width=w;cv.height=h;const z=Math.max(1,h/960),[px,py]=xy(p),ox=Math.min(3090-w/z,Math.max(0,px-w/z/2)),oy=Math.min(960-h/z,Math.max(0,py-h/z/2));
+ const w=localCitySandbox?Math.min(1920,Math.max(480,cv.clientWidth)):1080,h=Math.round(w*cv.clientHeight/cv.clientWidth);
+ cv.width=w;cv.height=h;const z=Math.max(1,w/3090,h/960),[px,py]=xy(p),ox=Math.min(3090-w/z,Math.max(0,px-w/z/2)),oy=Math.min(960-h/z,Math.max(0,py-h/z/2));
  c.save();c.setTransform(z,0,0,z,-ox*z,-oy*z);c.fillStyle='#170e23';c.fillRect(0,0,3090,960);
  if(img.naturalWidth)c.drawImage(img,0,0);
  for(let lane of [351,615])tag(61,lane-32,'← Город');
@@ -3147,7 +3147,7 @@ const canal231=(()=>{
  function tag(a,b,text){c.save();c.font='bold 16px sans-serif';c.textAlign='center';let w=c.measureText(text).width+20;c.fillStyle='#100e20e6';c.fillRect(a-w/2,b-19,w,28);c.fillStyle='#7ef5ff';c.fillText(text,a,b);c.restore()}
  function signs(ox,oy){for(let y of gates)tag(1448-ox,(y+.5)*1024/48-oy-24,'Набережная →')}
  function click(e,p){
- const cv=$('map'),r=cv.getBoundingClientRect(),w=cv.width,h=cv.height,z=Math.max(1,h/960),[px,py]=xy(p);
+ const cv=$('map'),r=cv.getBoundingClientRect(),w=cv.width,h=cv.height,z=Math.max(1,w/3090,h/960),[px,py]=xy(p);
  const ox=Math.min(3090-w/z,Math.max(0,px-w/z/2)),oy=Math.min(960-h/z,Math.max(0,py-h/z/2));
  const a=(e.clientX-r.left)*w/r.width/z+ox-px,b=(e.clientY-r.top)*h/r.height/z+oy-py;
  if(Math.max(Math.abs(a),Math.abs(b))>12)Math.abs(a)>Math.abs(b)?move(Math.sign(a),0):move(0,Math.sign(b))
@@ -3322,4 +3322,39 @@ if(location.search.includes('canal231'))start();
 
 })();
 
+</script><style>
+#exit232{display:none}
+html body.city-sandbox:not(.battle-sandbox) main #screen{
+ position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;
+ display:block!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;
+ margin:0!important;padding:0!important;border:none!important;transform:none!important;overflow:hidden!important;z-index:2147483600!important
+}
+html body.city-sandbox:not(.battle-sandbox) #screen canvas#map{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;
+ max-height:none!important;display:block!important;margin:0!important;padding:0!important;border:0!important;object-fit:fill!important;transform:none!important;touch-action:manipulation
+}
+html body.city-sandbox:not(.battle-sandbox) #screen > :not(#map),
+html body.city-sandbox:not(.battle-sandbox) #pad,
+html body.city-sandbox:not(.battle-sandbox) #pc-control-hint104,
+html body.city-sandbox:not(.battle-sandbox) #pc-city-controls104,
+html body.city-sandbox:not(.battle-sandbox) #fmRadioBoard{display:none!important}
+html body.city-sandbox:not(.battle-sandbox) #exit232{
+ display:block!important;position:fixed;top:max(9px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));
+ z-index:2147483646;background:#120d20ce;color:#fff;border:1px solid #fba1de99;border-radius:9px;
+ font:22px/1 system-ui;width:38px;height:38px;min-width:0;padding:0;cursor:pointer
+}
+</style>
+<script>
+(()=>{
+ const b=document.createElement('button');
+ b.id='exit232';b.type='button';b.textContent='×';b.title='В диагностику (Esc)';b.setAttribute('aria-label',b.title);
+ b.onclick=exitCitySandbox;document.body.append(b);
+ addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&localCitySandbox&&!g?.battle&&!$('modal').open){
+   e.preventDefault();e.stopImmediatePropagation();exitCitySandbox()
+  }
+ },true);
+ const ro=new ResizeObserver(()=>{if(localCitySandbox&&!g?.battle&&$('map').clientWidth)draw()});
+ ro.observe($('screen'));
+})();
 </script>
