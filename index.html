@@ -337,7 +337,7 @@ const sharedImageData=['assets/245d1925cee046ca5658435e.webp','assets/2e81b96f08
 const $=id=>document.getElementById(id);
 function insideVirtualJoystick(event){return event.target instanceof Element&&event.target.closest('#pad .joy')}
 for(const type of ['selectstart','contextmenu','dblclick','gesturestart','gesturechange','gestureend'])document.addEventListener(type,event=>{if(insideVirtualJoystick(event))event.preventDefault()},{passive:false});
-const VERSION='2.2.53';
+const VERSION='2.2.54';
 document.title='ELIZARIS '+VERSION;
 $('eliz-version').textContent=VERSION;
 let ref,g,uid,db,online;
@@ -3281,7 +3281,7 @@ function start(heroType='merc',whole=false,science=false){
  for(let r=4;r<6;r++)for(let j=0;j<8;j++){
  let u=spans[r-4],h=yy[r+1]-yy[r],y=yy[r],x=xx[j],w=xx[j+1]-x;
  let empty=(r===5&&[1,3,6].includes(j))||(r===4&&[2,5].includes(j));
- if(empty){for(let p=0;p<h;p+=68){let d=Math.min(68,h-p);t.save();t.translate(x,y+p+(p%136?d:0));t.scale(1,p%136?-1:1);t.drawImage(im,u[j],779,u[j+1]-u[j],46,w,d);t.restore()}continue}
+ if(empty){for(let p=0;p<h;p+=68){let d=Math.min(68,h-p);t.save();t.translate(x,y+p+(p%136?d:0));t.scale(1,p%136?-1:1);t.drawImage(im,u[j],779,u[j+1]-u[j],46,0,0,w,d);t.restore()}continue}
  t.drawImage(im,u[j],empty?778:r===4?615:818,u[j+1]-u[j],empty?48:r===4?203:206,x,y,w,h)
  }
  function pier(x,y,len,vertical){
@@ -3537,7 +3537,7 @@ if(i===1&&ready(imgs['s'+sector])){
  }
  function paint(){
  if(closed)return;
- if(missing.size){out.textContent='Ошибка карты 2.2.53 · '+[...missing].join(', ');return}
+ if(missing.size){out.textContent='Ошибка карты 2.2.54 · '+[...missing].join(', ');return}
  if(done<total){out.textContent='Карта · '+done+' / '+total;return}
  let w=cv.width=root.clientWidth,h=cv.height=root.clientHeight;
  c.imageSmoothingEnabled=overview||z<.76;
@@ -3703,7 +3703,7 @@ if(visible(148,150,99,31)&&ready(imgs.join1))join248(c,1);corners249(c,visible);
  let hero=typeof frames100!=='undefined'?frames100[kinds100.indexOf(heroType)]?.[0]:imgs[dir];if(!ready(hero))hero=imgs[dir];if(ready(hero)&&!overview){c.save();c.translate(px,py);if(dir<0&&hero!==imgs[dir])c.scale(-1,1);c.drawImage(hero,-27*hero.width/hero.height,-52,54*hero.width/hero.height,54);c.restore()}
  else{c.fillStyle='#ffe063';c.beginPath();c.arc(px,py,5/z,0,7);c.fill()}
  let id=(y<97?0:y<168?3:6)+(x<148?0:x<296?1:2),edge=edges.find(([a,b,h])=>x>=a&&y>=b&&x<a+(h?99:6)&&y<b+(h?6:65));
- const desert=['Дюны','Неоновый тракт','Карьер','Оазис'][(x>=345?1:0)+(y>=32?2:0)];const sci=id===1&&x>=148&&x<247&&y<65; const zone=['Биотех','Космос','Робототехника','Энергетика'][(x>=197?1:0)+(y>=32?2:0)];out.style.setProperty('--h',hues[id]);out.innerHTML=(overview?'Елизарис · 2.2.53':x>=148&&x<247&&y>=65&&y<97?(y<78?'Медицинский квартал':y<84?'Медицинский мост':'Центр · Север'):x>=148&&x<247&&y>=152&&y<179?(y<162?'Центральный вокзал':y<168?'Грузовой переезд':'Порт'):x>=247&&x<296&&y>=97&&y<162?(x<268?'Центр · Восток':x<274?'Заводской КПП':'Промзона'):x>=99&&x<148&&y>=65&&y<97?'Станция у канала':x<99&&y>=65&&y<97?(x<49?'Западный переезд':'Восточный переезд'):x>=99&&x<148&&y>=97&&y<162?(y<129?'Северный КПП':'Южный КПП'):x>=247&&x<296&&y<65?(y<32?'Орбитальная линия':'Солнечный каньон'):x>=296&&y<65?'Пустыня · '+desert:sci?'Научный · '+zone:x>=99&&x<148&&y<65?'Набережная':edge?edge[3]?'Мост':'КПП':names[id])+'<small>'+x+' · '+y+'</small>';btn[1].textContent=overview?'Назад':'Вся карта'
+ const desert=['Дюны','Неоновый тракт','Карьер','Оазис'][(x>=345?1:0)+(y>=32?2:0)];const sci=id===1&&x>=148&&x<247&&y<65; const zone=['Биотех','Космос','Робототехника','Энергетика'][(x>=197?1:0)+(y>=32?2:0)];out.style.setProperty('--h',hues[id]);out.innerHTML=(overview?'Елизарис · 2.2.54':x>=148&&x<247&&y>=65&&y<97?(y<78?'Медицинский квартал':y<84?'Медицинский мост':'Центр · Север'):x>=148&&x<247&&y>=152&&y<179?(y<162?'Центральный вокзал':y<168?'Грузовой переезд':'Порт'):x>=247&&x<296&&y>=97&&y<162?(x<268?'Центр · Восток':x<274?'Заводской КПП':'Промзона'):x>=99&&x<148&&y>=65&&y<97?'Станция у канала':x<99&&y>=65&&y<97?(x<49?'Западный переезд':'Восточный переезд'):x>=99&&x<148&&y>=97&&y<162?(y<129?'Северный КПП':'Южный КПП'):x>=247&&x<296&&y<65?(y<32?'Орбитальная линия':'Солнечный каньон'):x>=296&&y<65?'Пустыня · '+desert:sci?'Научный · '+zone:x>=99&&x<148&&y<65?'Набережная':edge?edge[3]?'Мост':'КПП':names[id])+'<small>'+x+' · '+y+'</small>';btn[1].textContent=overview?'Назад':'Вся карта'
  }
  function stop(){clearInterval(timer);route=[]}
  function focus(s=1,point=null){look=point;if(overview)cache.clear();overview=false;z=s;paint()}
