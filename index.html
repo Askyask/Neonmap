@@ -337,7 +337,7 @@ const sharedImageData=['assets/245d1925cee046ca5658435e.webp','assets/2e81b96f08
 const $=id=>document.getElementById(id);
 function insideVirtualJoystick(event){return event.target instanceof Element&&event.target.closest('#pad .joy')}
 for(const type of ['selectstart','contextmenu','dblclick','gesturestart','gesturechange','gestureend'])document.addEventListener(type,event=>{if(insideVirtualJoystick(event))event.preventDefault()},{passive:false});
-const VERSION='2.2.48';
+const VERSION='2.2.49';
 document.title='ELIZARIS '+VERSION;
 $('eliz-version').textContent=VERSION;
 let ref,g,uid,db,online;
@@ -3210,6 +3210,8 @@ for(let x of [99,109,137,148])for(let y=97;y<162;y++)walk.add([x,y]+'');
 for(let y=65;y<=97;y++)for(let x of [99,109,137,148])walk.add([x,y]+'');
 for(let y of [74,88])for(let x=99;x<=148;x++)walk.add([x,y]+'');
 for(let y of [65,97])for(let x=0;x<=99;x++)walk.add([x,y]+'');
+for(let y=65;y<78;y++)walk.add([257,y]+'');
+for(let y=84;y<97;y++)for(let x of [256,284])walk.add([x,y]+'');
 function start(heroType='merc',whole=false,science=false){
  document.querySelector('#modal')?.close?.();
  const root=document.createElement('div');document.body.append(root);
@@ -3227,7 +3229,7 @@ function start(heroType='merc',whole=false,science=false){
  @media(pointer:fine){aside{display:none}}@media(max-width:410px){nav button:first-of-type{display:none}nav{gap:3px}nav button,output{padding:0 5px}}</style><canvas></canvas><nav><output>Загрузка…</output><button>Переходы</button><button>Вся карта</button><button>Сетка</button></nav><footer><button>−</button><button>+</button><button>К герою</button></footer><aside><i></i><button>▲</button><i></i><button>◀</button><button>▼</button><button>▶</button></aside>`;
  const cv=ui.querySelector('canvas'),c=cv.getContext('2d'),out=ui.querySelector('output'),btn=[...ui.querySelectorAll('button')];
  let look=null,previousZoom=1,x=109,y=11,z=1,ox=0,oy=0,grid=false,overview=whole,closed=false,timer,bridge=0,dir=1,route=[];
- if(['medical','harbor','industry'].includes(science)){
+ if(science==='junction'){x=197;y=165;z=Math.min(root.clientWidth/6060,Math.max(150,root.clientHeight-120)/1100)}else if(['medical','harbor','industry'].includes(science)){
  x=science==='industry'?271:197;y=science==='medical'?80:science==='harbor'?165:129;
  z=Math.min(root.clientWidth/(x===271?1560:3040),Math.max(160,root.clientHeight-130)/(x===271?2020:1090))
  }else if(science==='slums'){x=49;y=129;z=Math.min(root.clientWidth/3030,Math.max(180,root.clientHeight-120)/2050)}else if(science==='station'){x=109;y=81;z=Math.min(root.clientWidth/2300,Math.max(180,root.clientHeight-120)/1530)}else if(science==='rail'||science==='gate'){let rail=science==='rail';x=rail?49:123;y=rail?81:129;z=Math.min(root.clientWidth/(rail?3060:1530),Math.max(140,root.clientHeight-130)/(rail?960:1950))}else if(science==='desert'){x=345;y=32;z=Math.min(root.clientWidth/3090,Math.max(160,root.clientHeight-138)/1950)}else if(science==='east'){x=271;y=11;z=Math.min(1,root.clientWidth/1530,root.clientHeight/1030)}else if(science){x=197;y=32;z=Math.min(root.clientWidth/3030,Math.max(160,root.clientHeight-130)/1950)}
@@ -3281,7 +3283,7 @@ if(i===1&&ready(imgs['s'+sector])){
 }
  const p=pools[i],k=p[Math.floor(rand()*p.length)],l=k%8,m=k>>3;
  if(ready(imgs.atlas)&&((j+r+i)%2===0||(i===1&&j===0&&r===0))){
- const id=(i-1)*3+(j+2*r+Math.floor(j/3)+i+(j===0&&r===0?1:0))%3,im=imgs.atlas,sw=im.width/6,sh=im.height/4;
+ const rawId=(i-1)*3+(j+2*r+Math.floor(j/3)+i+(j===0&&r===0?1:0))%3,id=rawId===20?18+(j%2):rawId,im=imgs.atlas,sw=im.width/6,sh=im.height/4;
  t.drawImage(im,sw*(id%6)+3,sh*Math.floor(id/6)+3,sw-6,sh-6,a,b,w,h);
  }else t.drawImage(art,u[l],v[m],(u[l+1]??2970)-u[l]-(l==7?0:l===3?84:62),(v[m+1]??1950)-v[m]-(m==5?0:m===2?90:65),a,b,w,h);
  }
@@ -3293,12 +3295,88 @@ if(i===1&&ready(imgs['s'+sector])){
  if(i===3&&ready(imgs.worn))t.drawImage(imgs.worn,0,0,2970,1950);
  if(cache.size>=(overview?9:5))cache.delete(cache.keys().next().value);cache.set(i,t.canvas);return t.canvas
  }
+ function freight249(c,left,right){
+ const y=4860;
+ c.save();c.translate(0,y);
+ c.fillStyle='#302030';c.fillRect(left,0,right-left,180);
+ for(let i=left;i<right;i+=6){
+ c.fillStyle=i%5?'#523546':'#6c5045';c.fillRect(i,(i*37)%166+6,4,3);
+ }
+ for(let t of [7,171]){
+ c.fillStyle='#130f22';c.fillRect(left,t-5,right-left,10);
+ c.fillStyle='#ab7356';c.fillRect(left,t,right-left,2);
+ for(let p=left+10;p<right;p+=45){c.fillStyle='#ffb84d';c.fillRect(p,t-2,5,4)}
+ }
+ for(let x of X.map(n=>4455+n*30)){
+ if(x<left||x>right)continue;
+ for(let k=0;k<180;k+=90)c.drawImage(imgs.map,685,420,72,90,x-36,k,72,90);
+ for(let s of [-1,1]){
+ c.fillStyle='#110e1d';c.fillRect(x+s*46-7,14,14,152);
+ for(let j=20;j<168;j+=16){c.fillStyle='#ffc14d';c.fillRect(x+s*46-5,j,10,7)}
+ for(let j of [12,161]){c.fillStyle='#f54149';c.fillRect(x+s*55-3,j,7,7)}
+ }
+ }
+ for(let t of [57,123]){
+ for(let p=left+3;p<right;p+=12){c.fillStyle='#160d18';c.fillRect(p,t-23,9,47);c.fillStyle='#714538';c.fillRect(p,t-22,6,43)}
+ for(let k of [-13,13]){
+ c.fillStyle='#150e1c';c.fillRect(left,t+k-4,right-left,9);
+ c.fillStyle='#826370';c.fillRect(left,t+k-3,right-left,5);
+ c.fillStyle='#d7b7a0';c.fillRect(left,t+k-3,right-left,2)
+ }
+ }
+ for(let x of [3030,3190,3350,3950,4140,7560,7730,8270,8460,8630]){
+ if(x<left||x+151>right)continue;
+ const yy=x<3800||x>8100?32:98;
+ c.fillStyle='#0e0b15';c.fillRect(x-3,yy-3,157,59);
+ c.fillStyle='#8a6354';c.fillRect(x,yy,151,47);
+ for(let i=3;i<148;i+=7){c.fillStyle=x%3?'#82392b':'#275264';c.fillRect(x+i,yy+2,6,43);c.fillStyle='#241925';c.fillRect(x+i,yy+38,5,6)}
+ c.fillStyle='#ffb447';c.fillRect(x+5,yy+43,7,3)
+ }
+ c.restore()
+ }
+ function corners249(c,visible){
+ let im=imgs.corner;
+ if(!ready(im))return;
+ function lot(k,x,y,w,h){
+ const sw=im.width/4,sh=im.height/4;
+ c.drawImage(im,k%4*sw+3,Math.floor(k/4)*sh+3,sw-6,sh-6,x,y,w,h)
+ }
+ function vertical(x,y,h){for(let p=0;p<h;p+=126){let l=Math.min(126,h-p);c.drawImage(imgs.map,685,420,72,l,x-36,y+p,72,l)}}
+ function horizontal(x,y,w){for(let p=0;p<w;p+=120){let l=Math.min(120,w-p);c.drawImage(imgs.map,454,571,l,80,x+p,y-40,l,80)}}
+ function cross(x,y){c.drawImage(imgs.map,655,547,131,128,x-65,y-64,131,128)}
+ if(visible(246,64,51,34)){
+ lot(0,7410,1950,285,390);lot(1,7755,1950,285,390);
+ lot(2,7410,2520,255,390);lot(3,7725,2520,315,390);
+ lot(14,8220,2520,285,390);lot(15,8565,2520,315,390);
+ vertical(7725,1950,390);vertical(7695,2520,390);vertical(8535,2520,390);
+ c.save();c.translate(7410,2340);c.transform(0,1,1,0,0,0);c.drawImage(imgs.water,0,0,180,630,0,0,180,630);c.restore();
+ lot(12,8220,2340,315,180);lot(13,8535,2340,345,180);
+ for(let t of [2340,2508]){c.fillStyle='#75516a';c.fillRect(7410,t,630,12);c.fillStyle='#71d5dc';c.fillRect(7410,t+4,630,2)}
+ c.drawImage(imgs.wall,0,0,180,960,8040,1950,180,960);
+ for(let x of [8080,8180]){c.fillStyle="#161021";c.fillRect(x-6,1950,12,960);c.fillStyle="#9c5638";c.fillRect(x-3,1950,5,960);for(let y=1956;y<2910;y+=40){c.fillStyle="#ff9c30";c.fillRect(x-3,y,6,5)}}
+ c.fillStyle='#874738';c.fillRect(8040,2340,12,180);
+ for(let p=2350;p<2520;p+=22){c.fillStyle='#ffc65a';c.fillRect(8042,p,6,6)}
+ }
+ for(let [a,b,k] of [[2970,4440,4],[7410,8880,8]]){
+ if(!visible(a/30-1,161,51,20))continue;
+ freight249(c,a,b);
+ const mid=a+630,ends=[a,a+270,mid,mid+180,a+1110,b];
+ for(let j=0;j<4;j++){
+ let l=[0,1,3,4][j];
+ lot(k+j,ends[l],5040,ends[l+1]-ends[l],345)
+ }
+ for(let x of [a+285,a+1125])vertical(x,5040,345);
+ c.drawImage(imgs.wall,0,0,180,345,mid,5040,180,345);
+ horizontal(a,5385,1470);
+ for(let x of [a+285,a+1125])cross(x,5385)
+ }
+ }
  function join248(c,axis){
  const sheet=imgs['join'+axis],road=imgs.map;
  if(!ready(sheet))return;
  const tile=(k,x,y,w,h)=>{
  const sw=sheet.width/4,sh=sheet.height/(axis===2?6:4);
- c.drawImage(sheet,k%4*sw+3,Math.floor(k/4)*sh+3,sw-6,sh-(axis===1&&k>=8?36:6),x,y,w,h)
+ c.drawImage(sheet,k%4*sw+3,Math.floor(k/4)*sh+3,sw-6,sh-6,x,y,w,h)
  };
  function hroad(x,y,w){for(let p=0;p<w;p+=120){let a=Math.min(w-p,120);c.drawImage(road,454,571,a,80,x+p,y-40,a,80)}}
  function vroad(x,y,h){for(let p=0;p<h;p+=126){let a=Math.min(h-p,126);c.drawImage(road,685,420,72,a,x-36,y+p,72,a)}}
@@ -3335,7 +3413,7 @@ if(i===1&&ready(imgs['s'+sector])){
  hroad(4440,line,2970);
  for(const x of xx)cross(x,line)
  }
- border([148,base/30,true,true,X])
+ if(port){freight249(c,4440,7410);return} border([148,base/30,true,true,X])
  }else{
  for(let side=0;side<2;side++){
  const start=side?8220:7410,stop=side?8880:8040,x=side?8535:7695;
@@ -3408,7 +3486,7 @@ if(i===1&&ready(imgs['s'+sector])){
  streets.forEach(({a,b},i)=>{if(visible(a,b,99,65))c.drawImage(i?render(i):imgs.map,a*30,b*30,2970,1950)});
  for(let e of edges){
  if(e[0]===148&&e[1]===65&&ready(imgs.join0)){if(visible(148,65,99,32))join248(c,0);continue}
- if(e[0]===148&&e[1]===162&&ready(imgs.join1)){if(visible(148,150,99,31))join248(c,1);continue}
+ if(e[0]===148&&e[1]===162&&ready(imgs.join1))continue
  if(e[0]===247&&e[1]===97&&ready(imgs.join2)){if(visible(247,97,49,65))join248(c,2);continue}
  if(e[1]===65){
  const col=e[0]/148,left=e[0]*30;
@@ -3505,7 +3583,7 @@ if(i===1&&ready(imgs['s'+sector])){
  for(let a of [2970,3285,4125,4440])c.drawImage(imgs.map,655,547,131,128,a-65,911,131,128);
  
  }
- for(let a of [247]){
+ if(!ready(imgs.corner))for(let a of [247]){
  if(!visible(a,65,49,32))continue;
  let left=a*30;
  for(let [side,col] of [[0,a===99?3:5],[1,a===99?4:2]]){
@@ -3538,7 +3616,7 @@ if(visible(0,63,151,36)){
  horizontal(0,2985,2925);
  for(let x of [315,735,1095,1485,1875,2265,2625,2985]){cross(x,1965);cross(x,2925)}
 }
-if(ready(imgs.node))for(let a of [99,105,111,117,123,129,135,141,142,247,253,259,265,271,277,283,289,290])for(let b of [162])c.drawImage(imgs.node,a*30,b*30,180,180);
+if(visible(148,150,99,31)&&ready(imgs.join1))join248(c,1);corners249(c,visible);
  if(grid){c.fillStyle='#38ffe744';for(let p of walk){let [a,b]=p.split(',');c.fillRect(a*30+1,b*30+1,28,28)}}
  if(overview){streets.forEach(({a,b},i)=>{let px=(a+49.5)*30,py=(b+32.5)*30,f=Math.min(165,14/z);c.font='bold '+f+'px system-ui';c.textAlign='center';c.fillStyle='#0c091cec';c.fillRect(px-7*f,py-f,14*f,2*f);c.fillStyle=hues[i];c.fillText(names[i],px,py+.33*f)})}
  for(let [a,b] of route){c.fillStyle='#90fff5';c.fillRect(a*30+12,b*30+12,6,6)}
@@ -3547,7 +3625,7 @@ if(ready(imgs.node))for(let a of [99,105,111,117,123,129,135,141,142,247,253,259
  let hero=typeof frames100!=='undefined'?frames100[kinds100.indexOf(heroType)]?.[0]:imgs[dir];if(!ready(hero))hero=imgs[dir];if(ready(hero)&&!overview){c.save();c.translate(px,py);if(dir<0&&hero!==imgs[dir])c.scale(-1,1);c.drawImage(hero,-27*hero.width/hero.height,-52,54*hero.width/hero.height,54);c.restore()}
  else{c.fillStyle='#ffe063';c.beginPath();c.arc(px,py,5/z,0,7);c.fill()}
  let id=(y<97?0:y<168?3:6)+(x<148?0:x<296?1:2),edge=edges.find(([a,b,h])=>x>=a&&y>=b&&x<a+(h?99:6)&&y<b+(h?6:65));
- const desert=['Дюны','Неоновый тракт','Карьер','Оазис'][(x>=345?1:0)+(y>=32?2:0)];const sci=id===1&&x>=148&&x<247&&y<65; const zone=['Биотех','Космос','Робототехника','Энергетика'][(x>=197?1:0)+(y>=32?2:0)];out.style.setProperty('--h',hues[id]);out.innerHTML=(overview?'Елизарис':x>=148&&x<247&&y>=65&&y<97?(y<78?'Медицинский квартал':y<84?'Медицинский мост':'Центр · Север'):x>=148&&x<247&&y>=152&&y<179?(y<162?'Центр · Причал':y<168?'Портовый мост':'Порт'):x>=247&&x<296&&y>=97&&y<162?(x<268?'Центр · Восток':x<274?'Заводской КПП':'Промзона'):x>=99&&x<148&&y>=65&&y<97?'Станция у канала':x<99&&y>=65&&y<97?(x<49?'Западный переезд':'Восточный переезд'):x>=99&&x<148&&y>=97&&y<162?(y<129?'Северный КПП':'Южный КПП'):x>=247&&x<296&&y<65?(y<32?'Орбитальная линия':'Солнечный каньон'):x>=296&&y<65?'Пустыня · '+desert:sci?'Научный · '+zone:x>=99&&x<148&&y<65?'Набережная':edge?edge[3]?'Мост':'КПП':names[id])+'<small>'+x+' · '+y+'</small>';btn[1].textContent=overview?'Назад':'Вся карта'
+ const desert=['Дюны','Неоновый тракт','Карьер','Оазис'][(x>=345?1:0)+(y>=32?2:0)];const sci=id===1&&x>=148&&x<247&&y<65; const zone=['Биотех','Космос','Робототехника','Энергетика'][(x>=197?1:0)+(y>=32?2:0)];out.style.setProperty('--h',hues[id]);out.innerHTML=(overview?'Елизарис':x>=148&&x<247&&y>=65&&y<97?(y<78?'Медицинский квартал':y<84?'Медицинский мост':'Центр · Север'):x>=148&&x<247&&y>=152&&y<179?(y<162?'Центральный вокзал':y<168?'Грузовой переезд':'Порт'):x>=247&&x<296&&y>=97&&y<162?(x<268?'Центр · Восток':x<274?'Заводской КПП':'Промзона'):x>=99&&x<148&&y>=65&&y<97?'Станция у канала':x<99&&y>=65&&y<97?(x<49?'Западный переезд':'Восточный переезд'):x>=99&&x<148&&y>=97&&y<162?(y<129?'Северный КПП':'Южный КПП'):x>=247&&x<296&&y<65?(y<32?'Орбитальная линия':'Солнечный каньон'):x>=296&&y<65?'Пустыня · '+desert:sci?'Научный · '+zone:x>=99&&x<148&&y<65?'Набережная':edge?edge[3]?'Мост':'КПП':names[id])+'<small>'+x+' · '+y+'</small>';btn[1].textContent=overview?'Назад':'Вся карта'
  }
  function stop(){clearInterval(timer);route=[]}
  function focus(s=1,point=null){look=point;if(overview)cache.clear();overview=false;z=s;paint()}
@@ -3580,11 +3658,11 @@ if(ready(imgs.node))for(let a of [99,105,111,117,123,129,135,141,142,247,253,259
  function key(e){if(['KeyM','Minus','Equal','NumpadAdd','NumpadSubtract'].includes(e.code)){e.preventDefault();e.stopImmediatePropagation();if(e.code==='KeyM'){if(!e.repeat)btn[1].onclick()}else zoomBy(['Minus','NumpadSubtract'].includes(e.code)?-1:1);return}let j=['ArrowUp','ArrowLeft','ArrowDown','ArrowRight','KeyW','KeyA','KeyS','KeyD'].indexOf(e.code);if(j<0&&e.key!=='Escape')return;e.stopImmediatePropagation();e.preventDefault();if(j>=0){stop();step(...D[j%4])}else if(overview||look)focus();else if(window.showGlobalDiagnostics||typeof showGlobalDiagnostics==='function')exit()}
  if(typeof showGlobalDiagnostics==='function'){let b=document.createElement('button');b.textContent='×';b.onclick=exit;ui.querySelector('nav').append(b)}
  addEventListener('keydown',key,true);addEventListener('resize',paint);
- for(let [k,url] of Object.entries({join0:'assets/maps/center248/medical.webp',join1:'assets/maps/center248/port.webp',join2:'assets/maps/center248/factory.webp',worn:'assets/maps/slums242/worn.webp',dd0:'assets/maps/desert246/0.webp',dd1:'assets/maps/desert246/1.webp',dd2:'assets/maps/desert246/2.webp',dd3:'assets/maps/desert246/3.webp',dd4:'assets/maps/desert246/4.webp',dd5:'assets/maps/desert246/5.webp',strip:'assets/maps/layers/strip.webp',fix1:'assets/maps/slums242/fix1.webp',l0:"assets/maps/slums242/0.webp",l1:"assets/maps/slums242/1.webp",l2:"assets/maps/slums242/2.webp",l3:"assets/maps/slums242/3.webp",station:"assets/maps/frontier/station.webp",p0:"assets/maps/frontier/0.webp",p1:"assets/maps/frontier/1.webp",p2:"assets/maps/frontier/2.webp",p3:"assets/maps/frontier/3.webp",east0:"assets/maps/east/north.webp",east1:"assets/maps/east/south.webp",s0:"assets/maps/science/0.webp",s1:"assets/maps/science/1.webp",s2:"assets/maps/science/2.webp",s3:"assets/maps/science/3.webp",map:window.__elizMap226,"1":"assets/hero_merc_right_1.png","-1":"assets/hero_merc_left_1.png","water": "assets/maps/transitions/border-0.webp", "wall": "assets/maps/transitions/border-2.webp", "node": "assets/maps/transitions/border-12.webp", "atlas": "assets/maps/atlas.png", "canal": "assets/maps/canal231.png"}))load(k,url);
+ for(let [k,url] of Object.entries({join0:'assets/maps/center248/medical.webp',corner:'assets/maps/center249/corner.webp',join1:'assets/maps/center249/land.webp',join2:'assets/maps/center248/factory.webp',worn:'assets/maps/slums242/worn.webp',dd0:'assets/maps/desert246/0.webp',dd1:'assets/maps/desert246/1.webp',dd2:'assets/maps/desert246/2.webp',dd3:'assets/maps/desert246/3.webp',dd4:'assets/maps/desert246/4.webp',dd5:'assets/maps/desert246/5.webp',strip:'assets/maps/layers/strip.webp',fix1:'assets/maps/slums242/fix1.webp',l0:"assets/maps/slums242/0.webp",l1:"assets/maps/slums242/1.webp",l2:"assets/maps/slums242/2.webp",l3:"assets/maps/slums242/3.webp",station:"assets/maps/frontier/station.webp",p0:"assets/maps/frontier/0.webp",p1:"assets/maps/frontier/1.webp",p2:"assets/maps/frontier/2.webp",p3:"assets/maps/frontier/3.webp",east0:"assets/maps/east/north.webp",east1:"assets/maps/east/south.webp",s0:"assets/maps/science/0.webp",s1:"assets/maps/science/1.webp",s2:"assets/maps/science/2.webp",s3:"assets/maps/science/3.webp",map:window.__elizMap226,"1":"assets/hero_merc_right_1.png","-1":"assets/hero_merc_left_1.png","water": "assets/maps/transitions/border-0.webp", "wall": "assets/maps/transitions/border-2.webp", "node": "assets/maps/transitions/border-12.webp", "atlas": "assets/maps/atlas.png", "canal": "assets/maps/canal231.png"}))load(k,url);
 }
 const previous=showGlobalDiagnostics;
 showGlobalDiagnostics=function(){previous();const root=document.getElementById('modal').querySelector('textarea')?.parentElement||document.getElementById('mb');
-for(let [name,fn] of [['Центр ↔ Медицинский',()=>start('merc',false,'medical')],['Центр ↔ Порт',()=>start('merc',false,'harbor')],['Центр ↔ Промзона',()=>start('merc',false,'industry')],['Трущобы • 4 панели',()=>start('merc',false,'slums')],['Станция у канала',()=>start('merc',false,'station')],['Железная дорога • 1–2',()=>start('merc',false,'rail')],['КПП в Центр • 3–4',()=>start('merc',false,'gate')],['Пустыня • 4 панели',()=>start('merc',false,'desert')],['Научный → Пустыня',()=>start('merc',false,'east')],['Научный • 4 панели',()=>start('merc',false,true)],['Карта • 9 районов',()=>start('merc',true)],['Набережная • пройти мосты',quick]]){let b=document.createElement('button');b.textContent=name;b.onclick=fn;root.prepend(b)}};
+for(let [name,fn] of [['Южные углы · грузовая линия',()=>start('merc',false,'junction')],['Центр ↔ Медицинский',()=>start('merc',false,'medical')],['Центр ↔ Порт',()=>start('merc',false,'harbor')],['Центр ↔ Промзона',()=>start('merc',false,'industry')],['Трущобы • 4 панели',()=>start('merc',false,'slums')],['Станция у канала',()=>start('merc',false,'station')],['Железная дорога • 1–2',()=>start('merc',false,'rail')],['КПП в Центр • 3–4',()=>start('merc',false,'gate')],['Пустыня • 4 панели',()=>start('merc',false,'desert')],['Научный → Пустыня',()=>start('merc',false,'east')],['Научный • 4 панели',()=>start('merc',false,true)],['Карта • 9 районов',()=>start('merc',true)],['Набережная • пройти мосты',quick]]){let b=document.createElement('button');b.textContent=name;b.onclick=fn;root.prepend(b)}};
 function quick(){start()}
 window.openCity233=start;
 if(location.search.includes('canal231'))start();
