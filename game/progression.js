@@ -210,7 +210,7 @@ function nextTurnG(v) {
     v.day++;
     order.forEach(k => {
       recoverHospital(v[k], v.day);
-      v[k].cash += ownerC(v, k) === k ? Math.floor(income60(v[k]) * cityIncomeI(v)) : 0;
+      v[k].cash += v.cityMap257 === "city56" && window.shelterIncome237 ? Math.floor(window.shelterIncome237(v,k)*cityIncomeI(v)) : ownerC(v, k) === k ? Math.floor(income60(v[k]) * cityIncomeI(v)) : 0;
     });
     respawn(v);
     next = order[0];
