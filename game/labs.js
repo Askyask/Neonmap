@@ -687,7 +687,7 @@ const hero97Images = {},
 Object.keys(heroes).forEach(k => ['left', 'right'].forEach(d => {
   for (let i = 1; i <= 4; i++) {
     let n = 'hero_' + k + '_' + d + '_' + i;
-    lazy266(hero97Images, n, 'assets/' + n + '.png');
+    lazy266(hero97Images, n, k === 'gennady' ? 'game/media/gennady/' + d + '_' + (i-1) + '.png' : 'assets/' + n + '.png');
   }
 }));
 function city97Scale() {

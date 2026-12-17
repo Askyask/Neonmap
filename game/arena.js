@@ -167,7 +167,8 @@ const looksB = {
   hero_mutant: 'human green claw',
   hero_corp: 'human white gun',
   hero_merc: 'human pink rifle',
-  hero_robot: 'robot cyan'
+  hero_robot: 'robot cyan',
+  hero_gennady: 'heavy gray'
 };
 const colorsB = {
   red: '#e74c70',

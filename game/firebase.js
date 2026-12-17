@@ -366,7 +366,8 @@ const heroes = {
   mutant: 'Мутант',
   corp: 'Корпорат',
   merc: 'Наёмник',
-  robot: 'Робот'
+  robot: 'Робот',
+  gennady: 'Голый мужик'
 };
 async function connect() {
   if (!window.cityReady265 || joining || creatingRoom) return;
@@ -437,7 +438,8 @@ const heroPassivesLobby = {
   mutant: 'В начале боя призывает двух крыс.',
   corp: 'Штраф полиции вдвое меньше; покупки в магазине дешевле на 10%.',
   merc: 'Получает на 10% больше опыта с добычи и на 10% больше награды за победу.',
-  robot: 'После атаки есть 20% шанс нанести цели ещё 1 урон.'
+  robot: 'После атаки есть 20% шанс нанести цели ещё 1 урон.',
+  gennady: 'Постоянный клиент: 15% шанс получить +5 шагов при встрече.'
 };
 const heroPortraitLobby = {
   mutant: 'mutant',
@@ -581,6 +583,7 @@ function renderLobby() {
     start.disabled = count !== g.limit;
     start.onclick = () => lobbyChange(v => {
       if (Object.keys(v.members || {}).length !== v.limit) return;
+      window.assignGennadyHome2313?.(v);
       v.started = true;
       return v;
     });

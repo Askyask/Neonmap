@@ -10,7 +10,8 @@ const casino100 = sharedImageData[20];
 const oldDraw100 = draw,
   oldNew100 = newGame;
 const names100 = ['Центр', 'Промзона', 'Трущобы', 'Жилой район'];
-const kinds100 = ['mutant', 'corp', 'merc', 'robot'];
+const kinds100 = ['mutant', 'corp', 'merc', 'robot', 'gennady'];
+frames100.push([0,1,2,3].map(n=>{const im=new Image(); im.src='game/media/gennady/'+n+'.png'; return im;}));
 const oldPlaces100 = {
   ...places
 };

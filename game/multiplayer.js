@@ -239,7 +239,8 @@ function sharedLobby(el) {
   start.onclick = () => lobbyChange(v => {
     v.members = {};
     slots.slice(0, v.limit).forEach(k => v.members[k] = uid);
-    v.started = true;
+    window.assignGennadyHome2313?.(v);
+      v.started = true;
     return v;
   });
   el.append(start);

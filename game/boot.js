@@ -5,7 +5,7 @@ for (const [i, n] of ['style.css', 'game/interface.css','game/bars.css','game/ca
 if (missing230.length) {
   const el = document.getElementById('loadError230');
   el.hidden = false;
-  el.textContent = 'Проверьте файлы 2.3.12 · ' + missing230.join(', ');
+  el.textContent = 'Проверьте файлы 2.3.13 · ' + missing230.join(', ');
 } else if (typeof window.engine265 === 'function' && window.engine265 === newGame && document.getElementById('atlas264')) {
   window.cityReady265 = true;
   if (location.protocol.startsWith('http')) Promise.all(firebaseScripts.map(loadOnlineScript)).catch(() => {});

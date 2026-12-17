@@ -2114,10 +2114,10 @@
         text = supplies56[p.n] + ' +1. В рюкзаке ' + s.bag[p.n] + '.';
       } else if (p.k === 3) {
         const f = Math.random();
-        if (f < .5) {
+        if (f < (heroType === 'gennady' ? .45 : .5)) {
           s.injured++;
           text = 'Один наёмник попал в больницу.';
-        } else if (f < .9) text = 'Вечер прошёл спокойно.';else {
+        } else if (f < (heroType === 'gennady' ? .85 : .9)) text = 'Вечер прошёл спокойно.';else {
           s.steps += 5;
           text = 'Удачная встреча. Ещё 5 шагов.';
         }
@@ -2974,7 +2974,7 @@
   showGlobalDiagnostics = function () {
     previous();
     const root = document.getElementById('modal').querySelector('textarea')?.parentElement || document.getElementById('mb');
-    for (let [name, fn] of [['Южные углы · грузовая линия', () => start('merc', false, 'junction')], ['Центр ↔ Медицинский', () => start('merc', false, 'medical')], ['Центр ↔ Порт', () => start('merc', false, 'harbor')], ['Центр ↔ Промзона', () => start('merc', false, 'industry')], ['Трущобы • 4 панели', () => start('merc', false, 'slums')], ['Станция у канала', () => start('merc', false, 'station')], ['Железная дорога • 1–2', () => start('merc', false, 'rail')], ['КПП в Центр • 3–4', () => start('merc', false, 'gate')], ['Пустыня • 4 панели', () => start('merc', false, 'desert')], ['Научный → Пустыня', () => start('merc', false, 'east')], ['Научный • 4 панели', () => start('merc', false, true)], ['Карта • 9 районов', () => start('merc', true)], ['Набережная • пройти мосты', quick]]) {
+    for (let [name, fn] of [['Южные углы · грузовая линия', () => start('merc', false, 'junction')], ['Центр ↔ Медицинский', () => start('merc', false, 'medical')], ['Центр ↔ Порт', () => start('merc', false, 'harbor')], ['Центр ↔ Промзона', () => start('merc', false, 'industry')], ['Трущобы • 4 панели', () => start('merc', false, 'slums')], ['Геннадий • Трущобы', () => start('gennady', false, 'slums')], ['Станция у канала', () => start('merc', false, 'station')], ['Железная дорога • 1–2', () => start('merc', false, 'rail')], ['КПП в Центр • 3–4', () => start('merc', false, 'gate')], ['Пустыня • 4 панели', () => start('merc', false, 'desert')], ['Научный → Пустыня', () => start('merc', false, 'east')], ['Научный • 4 панели', () => start('merc', false, true)], ['Карта • 9 районов', () => start('merc', true)], ['Набережная • пройти мосты', quick]]) {
       let b = document.createElement('button');
       b.textContent = name;
       b.onclick = fn;
@@ -3257,6 +3257,21 @@
   window.shelterIncome237 = (v,k) => {ensureShelters237(v);return Object.values(v.shelters237).filter(z=>z.holder===k).reduce((n,z)=>n+income60({base:z.buildings}),0);};
   const newGameShelters237 = newGame;
   newGame = function(id) { return ensureShelters237(newGameShelters237(id)); };
+  // Assign the slums at game start only; never move heroes on reconnect.
+  window.assignGennadyHome2313 = v => {
+    if(v.cityMap257 !== 'city56' || v.gennadyHome2313) return v;
+    ensureShelters237(v);
+    const k=slots.find(k=>v.members?.[k] && v[k]?.hero==='gennady');
+    const site=shelterSites237.find(s=>s.id==='west');
+    const old=shelterSites237.find(s=>s.slot===k);
+    if(k && site && old && v.shelters237[site.id].holder==='neutral') {
+      const a=v.shelters237[old.id], b=v.shelters237[site.id];
+      b.holder=k; b.guard=[]; b.buildings={...a.buildings}; b.level=a.level;
+      a.holder='neutral'; a.guard=defaultGuard237(); a.buildings={hq:1,treasury:1}; a.level=1;
+      v[k].cityX=site.x; v[k].cityY=site.y; v[k].citySeen258={}; revealCity258(v[k]);
+    }
+    v.gennadyHome2313=true; return v;
+  };
   window.shelterSites237 = shelterSites237.map(site => ({...site}));
   window.ensureShelters237 = ensureShelters237;
   const serviceDoors234=doors257.filter(d=>services234.symbol[d.service]);
@@ -3401,7 +3416,7 @@
       v.escort257 = v.escort257 || {};
       v.escort257[p.key] = v.day;
       const roll = randomI(v);
-      if (roll < .5) {
+      if (roll < (h.hero === 'gennady' ? .45 : .5)) {
         const r = healthRecords(h),
           ready = r.filter(z => !z.until);
         if (ready.length) {
@@ -3409,7 +3424,7 @@
           setArmyC(h, r);
           v.notice = 'Один наёмник попал в больницу';
         } else v.notice = 'Нет доступных наёмников';
-      } else if (roll < .9) v.notice = 'Вечер прошёл спокойно';else {
+      } else if (roll < (h.hero === 'gennady' ? .85 : .9)) v.notice = 'Вечер прошёл спокойно';else {
         v.moves += 5;
         v.notice = '+5 шагов';
       }
