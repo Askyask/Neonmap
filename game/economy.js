@@ -253,6 +253,7 @@ function mercs() {
   root.append(list);
 }
 function bar() {
+  if (g?.cityMap257 === "city56" && window.bars231) return window.bars231.open();
   if (!g || g.turn !== mySlot || !g.started) return;
   let p = g[g.turn];
   if (!nearBar(p)) {

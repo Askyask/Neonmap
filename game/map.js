@@ -2669,6 +2669,10 @@
     let trafficTimer260 = 0;
     function publishRoom() {
       if (closed || !roomView || !g?.started || !g.cityMap257 || g.battle || g.resultG || localCitySandbox || document.hidden) return;
+      if (document.getElementById("barTV231") || $("modal").classList.contains("bar231")) {
+        if (!trafficTimer260) trafficTimer260=setTimeout(()=>{trafficTimer260=0;publishRoom()},250);
+        return;
+      }
       const target = $('map'),
         ctx = target.getContext('2d');
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -3018,6 +3022,8 @@
   const native257 = p => Number.isInteger(p?.cityX) && Number.isInteger(p?.cityY);
   const atDoor257 = (p, d) => !!d && native257(p) && p.cityX === d.x && p.cityY === d.y;
   const doorsAt257 = p => doors257.filter(d => atDoor257(p, d));
+  window.barDoor231 = p => doorsAt257(p).find(d => d.service === 'bar');
+  window.barDoors231 = doors257.filter(d => d.service === 'bar');
   const oldNearPlace257 = nearPlace,
     oldNearShop257 = nearShop,
     oldNearBar257 = nearBar,
