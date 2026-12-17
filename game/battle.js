@@ -37,7 +37,7 @@ function startBattle(v, key) {
     key,
     instance230: Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'),
     round: 1,
-    energy: 1,
+    energy: p.hero === 'veteran' ? 2 : 1,
     units,
     reserve: reserve.join(','),
     serial: 10,

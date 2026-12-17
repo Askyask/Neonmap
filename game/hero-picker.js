@@ -1,5 +1,8 @@
 const heroConceptArt174 = {
+  industrial: 'game/media/industrial/portrait.webp',
   gennady: 'game/media/gennady/portrait.webp',
+  veteran: 'game/media/veteran/portrait.webp',
+  octopus: 'game/media/octopus/portrait.webp',
   mutant: 'assets/8f2b01e438ee5e6b017b9143.webp',
   corp: 'assets/b6b5b40e01587ffee022342a.webp',
   merc: 'assets/30d0367c6b56feef5a4b701a.webp',

@@ -136,7 +136,7 @@
     if (!roomView) document.querySelector('#modal')?.close?.();
     const root = document.createElement('div');
     document.body.append(root);
-    root.style = roomView ? 'position:fixed;left:-20000px;top:0;width:960px;height:540px;pointer-events:none;visibility:hidden' : 'position:fixed;inset:0;z-index:2147483647;background:#130f21;color:white';
+    root.style = roomView ? 'position:fixed;left:-20000px;top:0;width:960px;height:540px;pointer-events:none;visibility:hidden' : 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;background:#130f21;color:white';
     const ui = root.attachShadow({
       mode: 'open'
     });
@@ -199,6 +199,8 @@
       x = science === 'industry' ? 271 : 197;
       y = science === 'medical' ? 80 : science === 'harbor' ? 165 : 129;
       z = Math.min(root.clientWidth / (x === 271 ? 1560 : 3040), Math.max(160, root.clientHeight - 130) / (x === 271 ? 2020 : 1090));
+    } else if (science === 'forest') {
+      x=339; y=213; z=Math.min(root.clientWidth/3030,Math.max(180,root.clientHeight-120)/1950);
     } else if (science === 'slums') {
       x = 49;
       y = 129;
@@ -224,6 +226,11 @@
       x = 197;
       y = 32;
       z = Math.min(root.clientWidth / 3030, Math.max(160, root.clientHeight - 130) / 1950);
+    }
+    let lastStep2317=-1000;
+    if(!roomView && heroType==='industrial' && !science){
+      const home=shelterSites237.find(s=>s.id==='east');
+      x=home.x;y=home.y;mechanic2317(false,0);
     }
     const imgs = {},
       cache = new Map(),
@@ -1928,7 +1935,7 @@
       return entrances56.find(p => live56(p) && Math.abs(xx - p.cx) < p.w * .455 && yy <= p.cy && yy > p.cy - p.h * .86);
     }
     const overlay = document.createElement('canvas');
-    overlay.style = 'position:absolute;inset:0;pointer-events:none';
+    overlay.style = 'position:absolute;top:0;left:0;pointer-events:none';
     cv.after(overlay);
     const actors = overlay.getContext('2d');
     let running = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
@@ -2185,9 +2192,10 @@
       if (stamp - lastPaint >= 48) {
         clock += Math.min(95, stamp - lastPaint);
         lastPaint = stamp;
-        paintLife(actors, clock, cv.width, cv.height);
+        if(heroType==='industrial' && (stamp-lastStep2317<260 || Math.floor(stamp/230)!==Math.floor((stamp-50)/230))) paint();
+        else paintLife(actors, clock, cv.width, cv.height);
       }
-      rafId = requestAnimationFrame(frame);
+      if (!rafId) rafId = requestAnimationFrame(frame);
     }
     function resume() {
       if (closed || roomView) return;
@@ -2358,6 +2366,7 @@
       } else {
         for (const d of doors257) {
           if (!visible(d.x - 1, d.y - 1, 3, 3)) continue;
+          if (roomView && shelterAt237({cityX:d.x,cityY:d.y})) continue;
           const base = slots.find(k => g?.members?.[k] && homes257[k] === d);
           const col = base ? {
             blue: '#43e6ff',
@@ -2390,12 +2399,12 @@
           const state = g.shelters237?.[site.id];
           const palette = { blue:'#43e6ff', red:'#ff5488', green:'#72ff9c', purple:'#c19aff' };
           const col = state?.holder && state.holder!=='neutral' ? (palette[state.holder] || '#ffe27a') : '#d7a7ff';
-          pointer56(c, site.x * 30 + 15, site.y * 30 + 15, 1.02, col, false);
+          if (site.x!==x || site.y!==y) pointer56(c, site.x * 30 + 15, site.y * 30 + 15, 1.02, col, false);
           c.save(); c.textAlign='center'; c.font='bold 10px system-ui';
           c.lineWidth=3; c.strokeStyle='#110a1d'; c.fillStyle=col;
           const label=(state?.holder && state.holder!=='neutral' ? 'БАЗА' : 'УБЕЖИЩЕ')+' · '+(state?.level||1);
-          c.strokeText(label, site.x*30+15, site.y*30-3);
-          c.fillText(label, site.x*30+15, site.y*30-3);
+          c.strokeText(label, site.x*30+15, site.y*30-39);
+          c.fillText(label, site.x*30+15, site.y*30-39);
           c.restore();
         }
       }
@@ -2413,7 +2422,7 @@
               green: '#72ff9c',
               purple: '#c19aff'
             }[k];
-          let im = typeof frames100 !== 'undefined' ? frames100[kinds100.indexOf(p.hero || 'merc')]?.[0] : null;
+          let im = p.hero==="industrial"?industrialFrame2317(false,0):typeof frames100 !== 'undefined' ? frames100[kinds100.indexOf(p.hero || 'merc')]?.[0] : null;
           c.save();
           c.translate(px, py);
           c.strokeStyle = color;
@@ -2462,7 +2471,7 @@
         c.beginPath();
         c.ellipse(px, py, Math.max(14, 7 / z), Math.max(7, 5 / z), 0, 0, 7);
         c.stroke();
-        let hero = typeof frames100 !== 'undefined' ? frames100[kinds100.indexOf(heroType)]?.[0] : imgs[dir];
+        let hero = heroType==="industrial"?industrialFrame2317(performance.now()-lastStep2317<190,performance.now()-lastStep2317):typeof frames100 !== 'undefined' ? frames100[kinds100.indexOf(heroType)]?.[0] : imgs[dir];
         if (!ready(hero)) hero = imgs[dir];
         if (ready(hero) && !overview) {
           c.save();
@@ -2510,6 +2519,7 @@
       if (walk.has([x + a, y + b] + '')) {
         x += a;
         y += b;
+        lastStep2317=performance.now();
         if (a) dir = a;
       }
       focus(overview ? 1 : z);
@@ -2771,9 +2781,10 @@
         ctx.ellipse(0, 0, 14, 7, 0, 0, 7);
         ctx.stroke();
         const row = frames100[kinds100.indexOf(heroType)] || frames100[0],
-          im = row[f < 1 ? Math.floor(elapsed / 45) % 4 : 0];
+          im = heroType==="industrial"?industrialFrame2317(f<1,Math.max(0,elapsed)):row[f < 1 ? Math.floor(elapsed / 45) % 4 : 0];
         if (ready(im)) {
           if (dir < 0) ctx.scale(-1, 1);
+          if(heroType==="industrial")ctx.imageSmoothingEnabled=true;
           ctx.drawImage(im, -27 * im.width / im.height, -52, 54 * im.width / im.height, 54);
         } else if (ready(imgs.street56)) {
           if (dir < 0) ctx.scale(-1, 1);
@@ -2856,7 +2867,7 @@
   showGlobalDiagnostics = function () {
     previous();
     const root = document.getElementById('modal').querySelector('textarea')?.parentElement || document.getElementById('mb');
-    for (let [name, fn] of [['Южные углы · грузовая линия', () => start('merc', false, 'junction')], ['Центр ↔ Медицинский', () => start('merc', false, 'medical')], ['Центр ↔ Порт', () => start('merc', false, 'harbor')], ['Центр ↔ Промзона', () => start('merc', false, 'industry')], ['Трущобы • 4 панели', () => start('merc', false, 'slums')], ['Геннадий • Трущобы', () => start('gennady', false, 'slums')], ['Станция у канала', () => start('merc', false, 'station')], ['Железная дорога • 1–2', () => start('merc', false, 'rail')], ['КПП в Центр • 3–4', () => start('merc', false, 'gate')], ['Пустыня • 4 панели', () => start('merc', false, 'desert')], ['Научный → Пустыня', () => start('merc', false, 'east')], ['Научный • 4 панели', () => start('merc', false, true)], ['Карта • 9 районов', () => start('merc', true)], ['Набережная • пройти мосты', quick]]) {
+    for (let [name, fn] of [['Южные углы · грузовая линия', () => start('merc', false, 'junction')], ['Центр ↔ Медицинский', () => start('merc', false, 'medical')], ['Центр ↔ Порт', () => start('merc', false, 'harbor')], ['Центр ↔ Промзона', () => start('merc', false, 'industry')], ['Трущобы • 4 панели', () => start('merc', false, 'slums')], ['Геннадий • Трущобы', () => start('gennady', false, 'slums')], ['Осьминог • Порт', () => start('octopus', false, 'harbor')], ['Механик • Промзона', () => start('industrial')], ['Ветеран • Мёртвый лес', () => start('veteran', false, 'forest')], ['Станция у канала', () => start('merc', false, 'station')], ['Железная дорога • 1–2', () => start('merc', false, 'rail')], ['КПП в Центр • 3–4', () => start('merc', false, 'gate')], ['Пустыня • 4 панели', () => start('merc', false, 'desert')], ['Научный → Пустыня', () => start('merc', false, 'east')], ['Научный • 4 панели', () => start('merc', false, true)], ['Карта • 9 районов', () => start('merc', true)], ['Набережная • пройти мосты', quick]]) {
       let b = document.createElement('button');
       b.textContent = name;
       b.onclick = fn;
@@ -3020,14 +3031,14 @@
   // Four corner shelters preserve the existing player starting bases. Four additional
   // shelters are selected from existing door coordinates in the remaining districts.
   const shelterDistricts237 = [
-    { id:'north-west', name:'Северо-западный район', center:[30,11], slot:'blue' },
-    { id:'north', name:'Северный район', center:[200,20] },
-    { id:'north-east', name:'Северо-восточный район', center:[351,20], slot:'green' },
-    { id:'west', name:'Западный район', center:[50,120] },
-    { id:'east', name:'Восточный район', center:[350,120] },
-    { id:'south-west', name:'Юго-западный район', center:[27,213], slot:'purple' },
-    { id:'south', name:'Южный район', center:[200,220] },
-    { id:'south-east', name:'Юго-восточный район', center:[339,213], slot:'red' }
+    { id:'north-west', name:'Заброшенный', center:[30,11], slot:'blue' },
+    { id:'north', name:'Научный', center:[200,20] },
+    { id:'north-east', name:'Пустыня', center:[351,20], slot:'green' },
+    { id:'west', name:'Трущобы', center:[50,120] },
+    { id:'east', name:'Промзона', center:[350,120] },
+    { id:'south-west', name:'Жилой', center:[27,213], slot:'purple' },
+    { id:'south', name:'Порт', center:[200,220] },
+    { id:'south-east', name:'Мёртвый лес', center:[339,213], slot:'red' }
   ];
   const shelterSites237 = [];
   const usedShelterDoors237 = new Set();
@@ -3043,7 +3054,7 @@
   const defaultGuard237 = () => ['bandit','tank','sniper','drone'].map(k=>({k,hp:types[k][2],deaths:0,until:0}));
   const ensureShelters237 = v => {
     if (!v || v.cityMap257 !== 'city56') return v;
-    v.shelters237 ||= {};
+    v.shelters237 = v.shelters237 || {};
     for (const site of shelterSites237) {
       let z = v.shelters237[site.id];
       if (!z) z = v.shelters237[site.id] = {id:site.id,holder:site.slot||null,level:1,guard:[],buildings:{},upgrades:{},createdDay:v.day||1};
@@ -3057,11 +3068,11 @@
       }
       if (v.started && z.holder !== 'neutral' && !v.members?.[z.holder]) { z.holder='neutral'; z.guard=defaultGuard237(); }
       z.guard = Array.isArray(z.guard) ? z.guard : Object.values(z.guard||{});
-      z.buildings ||= {hq:1,treasury:1}; z.upgrades ||= {};
+      z.buildings = z.buildings || {hq:1,treasury:1}; z.upgrades = z.upgrades || {};
       if (!z.manageReady237) { if(site.slot && z.holder===site.slot && v[site.slot]?.base) z.buildings={...v[site.slot].base}; z.manageReady237=true; }
       z.buildings.hq=Math.max(1,Math.min(5,Math.floor(Number(z.buildings.hq)||1)));
       z.buildings.treasury=Math.max(0,Math.min(4,Math.floor(Number(z.buildings.treasury)||0)));
-      if(site.slot && z.holder===site.slot) v[site.slot].base={...z.buildings};
+      if(originalSlot2317(v,site) && z.holder===originalSlot2317(v,site)) v[originalSlot2317(v,site)].base={...z.buildings};
       z.level=Math.max(1,Math.min(5,Number(z.buildings.hq)||1));
     }
     return v;
@@ -3070,7 +3081,7 @@
   const capture237 = (v,id) => {
     const z=v.shelters237[id]; z.holder=v.turn; z.guard=[];
     const site=shelterSites237.find(s=>s.id===id);
-    if(site.slot){v.occupationC ||= {}; if(site.slot===v.turn) delete v.occupationC[site.slot]; else v.occupationC[site.slot]={holder:v.turn,guard:[]};}
+    if(originalSlot2317(v,site)){v.occupationC = v.occupationC || {}; if(originalSlot2317(v,site)===v.turn) delete v.occupationC[originalSlot2317(v,site)]; else v.occupationC[originalSlot2317(v,site)]={holder:v.turn,guard:[]};}
     v.notice='Убежище захвачено: '+z.district;
     checkResultG(v);
   };
@@ -3082,13 +3093,13 @@
     for(const r of z.guard)if(r.until && r.until<=v.day){r.until=0;r.hp=types[r.k][2];}
     const defenders=z.guard.filter(r=>!r.until);
     // An original active owner's army defends its own starting shelter.
-    if(site.slot && z.holder===site.slot && v.members?.[site.slot] && !defenders.length){
-      if(!duel80(v,site.slot)){if(!healthRecords(v[site.slot]).some(r=>!r.until && types[r.k][3]<=3)){capture237(v,id);return true;}v.notice='Нет здоровых стартовых бойцов'; return false;}
+    if(originalSlot2317(v,site) && z.holder===originalSlot2317(v,site) && v.members?.[originalSlot2317(v,site)] && !defenders.length){
+      if(!duel80(v,originalSlot2317(v,site))){if(!healthRecords(v[originalSlot2317(v,site)]).some(r=>!r.until && types[r.k][3]<=3)){capture237(v,id);return true;}v.notice='Нет здоровых стартовых бойцов'; return false;}
       if(v.battle) v.battle.shelter237=id;
       return true;
     }
     if(!defenders.length){capture237(v,id);return true;}
-    const b={key:'shelter_'+id,guardJ:id,shelter237:id,instance230:Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'),round:1,energy:1,units:{},serial:20,log:'Бой за убежище'};
+    const b={key:'shelter_'+id,guardJ:id,shelter237:id,instance230:Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'),round:1,energy:v[v.turn].hero==='veteran'?2:1,units:{},serial:20,log:'Бой за убежище'};
     if(!army80(p,b,'a')){v.notice='Нет здоровых стартовых бойцов';return false;}
     defenders.slice(0,10).forEach((r,n)=>{const key='e'+n,u=unit(r.k,'e',13-Math.floor(n/5)*2,1+n%5*2,key);u.hp=r.hp;u.rosterIndex=z.guard.indexOf(r);b.units[key]=u;});
     v.battle=b;b.hero80=p.hero;Object.values(b.units).forEach(u=>enter(b,u));ratsG(b,'a',b.hero80);advance(v);return true;
@@ -3103,8 +3114,8 @@
     const z=ownedHere237(v,p,id);if(!z)return false;
     const b=z.buildings, r=healthRecords(p), limit=5+5*(b.hq||1);
     if(action==='build'){
-      const def=buildings60[key],n=b[key]||0;if(!def||n>=def[1].length-1||z.builtDay===v.day||p.cash<def[1][n+1])return false;
-      p.cash-=def[1][n+1];b[key]=n+1;z.builtDay=v.day;z.level=b.hq||1;
+      const def=buildings60[key],n=b[key]||0;if(!def||n>=def[1].length-1||z.builtDay===v.day||p.cash<construction2317(p,def[1][n+1]))return false;
+      p.cash-=construction2317(p,def[1][n+1]);b[key]=n+1;z.builtDay=v.day;z.level=b.hq||1;
     }else if(action==='hire'){
       const cost=Math.floor((prices[key]||0)*(p.upgrades?.diplomat ? .95 : 1));
       if(!cost||!types[key]||bosses80.includes(key)||types[key][3]>(b[species60(key)]||0)||r.length>=cap60(p)||p.cash<cost)return false;
@@ -3113,7 +3124,7 @@
     else if(action==='deposit'){if(r.length<=1||!r[index]||r[index].k!==key||r[index].until||z.guard.length>=Math.min(10,limit))return false;z.guard.push(r.splice(index,1)[0]);setArmyC(p,r);}
     else if(action==='withdraw'){if(!z.guard[index]||z.guard[index].k!==key||r.length>=cap60(p))return false;r.push(z.guard.splice(index,1)[0]);setArmyC(p,r);}
     else return false;
-    const site=shelterSites237.find(s=>s.id===id);if(site.slot===v.turn)p.base={...b};
+    const site=shelterSites237.find(s=>s.id===id);if(originalSlot2317(v,site)===v.turn)p.base={...b};
     v.notice='Убежище: '+z.district+' · изменения сохранены';return true;
   };
   const oldBaseMenu237=baseMenu60;
@@ -3124,9 +3135,10 @@
     if(!z){gameToast('Подойдите к своему убежищу');return;}
     panel='';const root=openPanel('Убежище · '+z.district),b=z.buildings;
     const run=(a,k,i)=>act60((v,p)=>manage237(v,p,site.id,a,k,i));
+    if(p.hero==='industrial')line(root,'Золотые руки · скидка 20% уже учтена');
     line(root,'Штаб '+z.level+' / 5 · доход '+income60({base:b})+' / день · кредиты '+p.cash);
     line(root,z.builtDay===g.day?'Строительство сегодня завершено':'Одно улучшение в день на убежище');
-    Object.entries(buildings60).forEach(([k,[name,costs]])=>{const n=b[k]||0;line(root,name+' · '+n,n<costs.length-1&&z.builtDay!==g.day?'Улучшить '+costs[n+1]+' ¢':null,()=>run('build',k));});
+    Object.entries(buildings60).forEach(([k,[name,costs]])=>{const n=b[k]||0;line(root,name+' · '+n,n<costs.length-1&&z.builtDay!==g.day?'Улучшить '+construction2317(p,costs[n+1])+' ¢':null,()=>run('build',k));});
     line(root,'Лечение отряда','Бесплатно',()=>run('heal'));
     Object.keys(prices).filter(k=>!bosses80.includes(k)&&types[k][3]<=(b[species60(k)]||0)).forEach(k=>line(root,types[k][0]+' · '+Math.floor(prices[k]*(p.upgrades?.diplomat ? .95 : 1))+' ¢','Нанять',()=>run('hire',k)));
     line(root,'Гарнизон '+z.guard.length+' / 10 · отряд '+getRoster(p).length+' / '+cap60(p));
@@ -3139,21 +3151,33 @@
   window.shelterIncome237 = (v,k) => {ensureShelters237(v);return Object.values(v.shelters237).filter(z=>z.holder===k).reduce((n,z)=>n+income60({base:z.buildings}),0);};
   const newGameShelters237 = newGame;
   newGame = function(id) { return ensureShelters237(newGameShelters237(id)); };
-  // Assign the slums at game start only; never move heroes on reconnect.
+  const district2317 = {mutant:'north-west',robot:'north',merc:'north-east',gennady:'west',industrial:'east',corp:'south-west',octopus:'south',veteran:'south-east'};
+  // Resolve all claims before assigning duplicate picks to spare homes.
   window.assignGennadyHome2313 = v => {
-    if(v.cityMap257 !== 'city56' || v.gennadyHome2313) return v;
+    if(v.cityMap257!=='city56'||v.started||v.gennadyHome2313)return v;
     ensureShelters237(v);
-    const k=slots.find(k=>v.members?.[k] && v[k]?.hero==='gennady');
-    const site=shelterSites237.find(s=>s.id==='west');
-    const old=shelterSites237.find(s=>s.slot===k);
-    if(k && site && old && v.shelters237[site.id].holder==='neutral') {
-      const a=v.shelters237[old.id], b=v.shelters237[site.id];
-      b.holder=k; b.guard=[]; b.buildings={...a.buildings}; b.level=a.level;
-      a.holder='neutral'; a.guard=defaultGuard237(); a.buildings={hq:1,treasury:1}; a.level=1;
-      v[k].cityX=site.x; v[k].cityY=site.y; v[k].citySeen258={}; revealCity258(v[k]);
+    const keys=slots.filter(k=>v.members?.[k]),free=new Set(shelterSites237.map(s=>s.id)),homes={};
+    for(const k of keys){
+      const id=district2317[v[k].hero];
+      if(free.delete(id)) homes[k]=id;
     }
-    v.gennadyHome2313=true; return v;
+    for(const k of keys) if(!homes[k]){
+      homes[k]=free.values().next().value;free.delete(homes[k]);
+    }
+    v.homes2317=homes;
+    for(const site of shelterSites237){
+      const z=v.shelters237[site.id], k=keys.find(t=>homes[t]===site.id);
+      z.holder=k||'neutral';z.guard=k?[]:defaultGuard237();
+      z.buildings=k?{...base60(v[k])}:{hq:1,treasury:1};z.level=z.buildings.hq||1;
+      if(k){
+        const p=v[k];p.cityX=site.x;p.cityY=site.y;p.citySeen258={};revealCity258(p);
+      }
+    }
+    v.gennadyHome2313=true;return v;
   };
+  function originalSlot2317(v,site){
+    return v.homes2317 ? slots.find(k=>v.homes2317[k]===site.id) : site.slot;
+  }
   window.shelterSites237 = shelterSites237.map(site => ({...site}));
   window.ensureShelters237 = ensureShelters237;
   const serviceDoors234=doors257.filter(d=>services234.symbol[d.service]);
@@ -3175,7 +3199,7 @@
   nearPlace = (p, k) => native257(p) ? k === 'hideout' ? !!shelterAt237(p) : doorsAt257(p).some(d => d.service === k) : oldNearPlace257(p, k);
   nearShop = p => native257(p) ? (nearPlace(p, 'shop') || nearPlace(p, 'premium')) : oldNearShop257(p);
   nearBar = p => native257(p) ? nearPlace(p, 'bar') : oldNearBar257(p);
-  nearC = (p, k) => native257(p) ? atDoor257(p, homes257[k]) : oldNearC257(p, k);
+  nearC = (p, k) => native257(p) ? atDoor257(p, g?.homes2317?shelterSites237.find(s=>s.id===g.homes2317[k]):homes257[k]) : oldNearC257(p, k);
   home60 = (v, p) => v.cityMap257 === 'city56' ? !!ownedHere237(v,p,shelterAt237(p)?.id) : oldHome257(v, p);
   nearby80A = (v, k) => v.cityMap257 === 'city56' ? slots.filter(h => h !== k && v.members?.[h] && (v[h].lives ?? 10) > 0 && Math.abs(v[k].cityX - v[h].cityX) + Math.abs(v[k].cityY - v[h].cityY) <= 1) : oldNearby257(v, k);
   build60 = (v, p, k) => v.cityMap257 === 'city56' && !home60(v, p) ? false : oldBuild257(v, p, k);

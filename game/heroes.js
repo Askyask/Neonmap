@@ -238,7 +238,7 @@ function base60(p) {
   });
 }
 function cap60(p) {
-  return 5 + 5 * base60(p).hq;
+  return 5 + 5 * base60(p).hq + (p.hero === 'octopus' ? 2 : 0);
 }
 function home60(v, p) {
   let a = {
@@ -252,12 +252,15 @@ function home60(v, p) {
 function species60(k) {
   return humanNotes[k] ? 'humans' : mutantNotes[k] ? 'mutants' : robotNotes[k] ? 'robots' : cyberNotes[k] ? 'cyborgs' : 'beasts';
 }
+function construction2317(p,cost) {
+  return p.hero==='industrial' ? Math.round(cost*0.8) : cost;
+}
 function build60(v, p, k) {
   let b = base60(p),
     n = b[k] || 0,
     def = buildings60[k];
   if (!def || n >= def[1].length - 1 || p.builtDay === v.day) return false;
-  let cost = def[1][n + 1];
+  let cost = construction2317(p,def[1][n + 1]);
   if (p.cash < cost) return false;
   p.cash -= cost;
   b[k] = n + 1;
@@ -288,12 +291,12 @@ function baseMenu60() {
   let stage = Math.min(stages.length - 1, Math.max(0, (b.hq || 1) - 1));
   line(root, '◆ ' + stages[stage] + ' · штаб ' + (b.hq || 1) + ' / 5');
   line(root, 'Кредиты ' + p.cash + ' | Вместимость ' + cap60(p) + ' | Доход ' + income60(p) + ' / день');
-  line(root, 'До следующего уровня штаба: ' + ((b.hq || 1) < 5 ? buildings60.hq[1][(b.hq || 1) + 1] + ' ¢' : 'максимальный уровень'));
+  line(root, 'До следующего уровня штаба: ' + ((b.hq || 1) < 5 ? construction2317(p,buildings60.hq[1][(b.hq || 1) + 1]) + ' ¢' : 'максимальный уровень'));
   line(root, p.builtDay === g.day ? 'Строительство сегодня завершено' : 'Одно улучшение в день');
   Object.keys(buildings60).forEach(k => {
     let [name, costs] = buildings60[k],
       n = b[k] || 0;
-    line(root, name + ' · ' + n, n < costs.length - 1 ? 'Улучшить ' + costs[n + 1] + ' ¢' : null, () => act60((v, p) => build60(v, p, k)));
+    line(root, name + ' · ' + n, n < costs.length - 1 ? 'Улучшить ' + construction2317(p,costs[n + 1]) + ' ¢' : null, () => act60((v, p) => build60(v, p, k)));
   });
   if (home60(g, p)) {
     line(root, 'Лечение отряда', 'Бесплатно', () => act60((v, p) => {

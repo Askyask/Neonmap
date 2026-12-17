@@ -682,12 +682,42 @@ function city97Open() {
   explore(g.blue);
   draw();
 }
+// Decode one atlas on demand. Keep only the small render frames after extraction.
+const mechanic2317 = (() => {
+  let frames;
+  return (walking, n, left=false) => {
+    if (!frames) {
+      frames=Array.from({length:16},()=>new Image());
+      const sheet=new Image();
+      sheet.onload=()=>{
+        const c=document.createElement('canvas');
+        c.width=96;c.height=128;
+        const ctx=c.getContext('2d');
+        frames.forEach((im,i)=>{
+          const col=i%4, walk=i%8>=4;
+          ctx.setTransform(i>=8?-1:1,0,0,1,i>=8?96:0,0);
+          ctx.clearRect(0,0,96,128);
+          const x=walk?[0,192,393,585][col]:192*col;
+          ctx.drawImage(sheet,x,walk?256:0,Math.min(192,768-x),256,0,0,Math.min(192,768-x)/2,128);
+          im.src=c.toDataURL();
+        });
+        sheet.onload=null;
+      };
+      sheet.src='game/media/industrial/sheet.webp';
+    }
+    return frames[(left?8:0)+(walking?4:0)+(n%4)];
+  };
+})();
+function industrialFrame2317(walking,elapsed) {
+  return mechanic2317(walking,walking?Math.floor(elapsed/45):Math.floor(performance.now()/230));
+}
 const hero97Images = {},
   hero97Motion = {};
 Object.keys(heroes).forEach(k => ['left', 'right'].forEach(d => {
   for (let i = 1; i <= 4; i++) {
     let n = 'hero_' + k + '_' + d + '_' + i;
-    lazy266(hero97Images, n, k === 'gennady' ? 'game/media/gennady/' + d + '_' + (i-1) + '.png' : 'assets/' + n + '.png');
+    if(k==='industrial')continue;
+    lazy266(hero97Images, n, ['gennady','octopus','veteran'].includes(k) ? 'game/media/' + k + '/' + d + '_' + (i-1) + '.png' : 'assets/' + n + '.png');
   }
 }));
 function city97Scale() {
@@ -738,7 +768,7 @@ function hero97D(t, q, a, b, now) {
   let elapsed = now - m.start,
     remain = elapsed < 480 ? 1 - elapsed / 480 : 0,
     frame = elapsed < 480 ? 1 + Math.floor(elapsed / 120) : 1,
-    im = hero97Images['hero_' + q.hero + '_' + m.dir + '_' + frame],
+    im = q.hero==='industrial'?mechanic2317(elapsed<480,elapsed<480?frame-1:Math.floor(now/230),m.dir==='left'):hero97Images['hero_' + q.hero + '_' + m.dir + '_' + frame],
     active = t === g.turn,
     scale = city97Scale(),
     foot = b + 86,

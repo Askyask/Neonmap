@@ -25,8 +25,8 @@ function duel80(v, target) {
   let b = {
     pvp: target,
     round: 1,
-    energy: 1,
-    enemyEnergy: 1,
+    energy: v[v.turn].hero === 'veteran' ? 2 : 1,
+    enemyEnergy: v[target].hero === 'veteran' ? 2 : 1,
     units: {},
     serial: 20,
     log: 'Поединок игроков'

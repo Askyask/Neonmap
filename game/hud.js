@@ -184,7 +184,7 @@ function hud204(doc) {
   const names = ['ДЕНЬ', 'КРЕДИТЫ', 'УРОВЕНЬ', 'ШАГИ'];
   const vals = [bits[1]?.replace(/день/i, '').trim(), bits[3]?.replace('¢', '').trim(), bits[4]?.replace(/ур\./i, '').trim(), bits[5]?.replace(/шагов/i, '').trim()];
   const icons = ["<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#ffe5f6\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><rect x=\"5\" y=\"7\" width=\"22\" height=\"21\" rx=\"2\" fill=\"#b52a79\"/><path d=\"M5 13h22M10 4v7M22 4v7M10 18h3m5 0h3m-11 5h3m5 0h3\"/></svg>", "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#ffe5f6\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><ellipse cx=\"16\" cy=\"8\" rx=\"10\" ry=\"4\" fill=\"#ffd34e\"/><path d=\"M6 8v15c0 6 20 6 20 0V8M6 15c0 6 20 6 20 0M6 21c0 6 20 6 20 0\" fill=\"#a96a12\"/></svg>", "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#ffe5f6\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M16 3l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z\" fill=\"#19a8d2\"/></svg>", "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"#ffe5f6\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M18 2L5 19h10l-1 11 13-18H17z\" fill=\"#ffcf35\"/></svg>"];
-  hud.replaceChildren();
+  hud.textContent = '';
   if (bits.length !== 6) {
     hud.textContent = raw;
     doc.getElementById('turnPanel211')?.remove();

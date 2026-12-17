@@ -859,3 +859,9 @@ html body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direc
 
 
 :root{--style1-230:1}
+
+#lobby .hero-pick-art174 img[src*="/industrial/"]{width:100%!important;height:100%!important;left:0!important;top:0!important;object-fit:cover;object-position:50% 19%}
+#lobby .hero-pick-art174 img[src*="/veteran/"],
+#lobby .hero-pick-art174 img[src*="/octopus/"],
+#lobby .hero-pick-art174 img[src*="/gennady/"]{left:0!important;top:0!important;width:100%!important;height:100%!important;object-fit:cover;object-position:50% 12%}
+#lobby .hero-pick-art174 img[src*="/octopus/"]{object-position:50% 40%}

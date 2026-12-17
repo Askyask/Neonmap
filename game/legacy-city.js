@@ -10,8 +10,11 @@ const casino100 = sharedImageData[20];
 const oldDraw100 = draw,
   oldNew100 = newGame;
 const names100 = ['Центр', 'Промзона', 'Трущобы', 'Жилой район'];
-const kinds100 = ['mutant', 'corp', 'merc', 'robot', 'gennady'];
+const kinds100 = ['mutant', 'corp', 'merc', 'robot', 'gennady', 'octopus', 'veteran','industrial'];
 frames100.push([0,1,2,3].map(n=>{const im=new Image(); im.src='game/media/gennady/'+n+'.png'; return im;}));
+frames100.push([0,1,2,3].map(n=>{const im=new Image(); im.src='game/media/octopus/'+n+'.png'; return im;}));
+frames100.push([0,1,2,3].map(n=>{const im=new Image(); im.src='game/media/veteran/'+n+'.png'; return im;}));
+frames100.push([0,1,2,3].reduce((row,n)=>Object.defineProperty(row,n,{get(){return mechanic2317(false,n)}}),[]));
 const oldPlaces100 = {
   ...places
 };
@@ -219,7 +222,7 @@ function draw100() {
       b = py - oy;
     }
     let row = frames100[kinds100.indexOf(q.hero)] || frames100[0],
-      im = row[t === g.turn && f < 1 ? Math.floor((now - m.t) / 70) % 4 : 0];
+      im = q.hero==="industrial"?industrialFrame2317(t===g.turn && f<1,Math.max(0,now-m.t)):row[t === g.turn && f < 1 ? Math.floor((now - m.t) / 70) % 4 : 0];
     c.strokeStyle = t === g.turn ? '#55efff' : '#ff6caa';
     c.lineWidth = 2;
     c.beginPath();
@@ -768,7 +771,7 @@ function draw102() {
       c.restore();
     }
     let row = frames100[kinds100.indexOf(q.hero)] || frames100[0],
-      im = row[t === g.turn && f < 1 ? Math.floor((now - m.t) / 70) % 4 : 0];
+      im = q.hero==="industrial"?industrialFrame2317(t===g.turn && f<1,Math.max(0,now-m.t)):row[t === g.turn && f < 1 ? Math.floor((now - m.t) / 70) % 4 : 0];
     c.strokeStyle = t === g.turn ? '#55efff' : '#ff6caa';
     c.lineWidth = 2;
     c.beginPath();

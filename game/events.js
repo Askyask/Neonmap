@@ -186,7 +186,7 @@ function guardBattleJ(v, h, o) {
     instance230: Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'),
     guardJ: h,
     round: 1,
-    energy: 1,
+    energy: v[v.turn].hero === 'veteran' ? 2 : 1,
     units: {},
     serial: 20,
     log: 'Бой с гарнизоном'
