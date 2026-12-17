@@ -83,3 +83,23 @@ battleRender = function () {
 playElizIntro();
 ;
 window.modules230.add("intro");
+
+// One local loading overlay per committed taxi trip; no route animation or extra writes.
+(() => {
+ const el=document.createElement('div');el.id='taxiLoader236';el.hidden=true;el.setAttribute('role','status');
+ el.innerHTML='<div><span class="eliz-car"><i class="eliz-road"></i><span class="taxiCab236"></span></span><strong>NEON TAXI</strong><small>ПОЕЗДКА</small></div>';document.body.append(el);
+ let last=null,timer=0;
+ function reset(){clearTimeout(timer);last=null;el.hidden=true;window.taxi236Active=false;}
+ window.resetTaxi236=reset;
+ window.syncTaxi236=v=>{
+   if(!v?.started){reset();return;}
+   const trip=v.taxiRide236,seq=trip?.seq||0;
+   if(last===null){last=seq;return;}
+   if(seq===last)return;last=seq;
+   if(!trip||v.battle||v.resultG)return;
+   if(mySlot && mySlot!==trip.slot && !document.body.classList.contains('pc-direct'))return;
+   clearTimeout(timer);el.hidden=false;window.taxi236Active=true;
+   el.querySelector('small').textContent='ПОЕЗДКА · −'+trip.cost+' ¢';
+   timer=setTimeout(()=>{el.hidden=true;window.taxi236Active=false;draw();},1500);
+ };
+})();

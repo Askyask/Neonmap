@@ -2383,6 +2383,21 @@
           }
         }
       }
+      if (roomView && g?.cityMap257 === 'city56') {
+        ensureShelters237(g);
+        for (const site of shelterSites237) {
+          if (!visible(site.x - 1, site.y - 1, 3, 3)) continue;
+          const state = g.shelters237?.[site.id];
+          const palette = { blue:'#43e6ff', red:'#ff5488', green:'#72ff9c', purple:'#c19aff' };
+          const col = state?.holder ? (palette[state.holder] || '#ffe27a') : '#d7a7ff';
+          pointer56(c, site.x * 30 + 15, site.y * 30 + 15, 1.02, col, false);
+          c.save(); c.textAlign='center'; c.font='bold 10px system-ui';
+          c.lineWidth=3; c.strokeStyle='#110a1d'; c.fillStyle=col;
+          c.strokeText(state?.holder ? 'БАЗА' : 'УБЕЖИЩЕ', site.x*30+15, site.y*30-3);
+          c.fillText(state?.holder ? 'БАЗА' : 'УБЕЖИЩЕ', site.x*30+15, site.y*30-3);
+          c.restore();
+        }
+      }
       if (roomView && g?.members) {
         for (const k of slots) {
           if (k === g.turn || !g.members[k] || (g[k].lives ?? 10) <= 0) continue;
@@ -3000,6 +3015,53 @@
     homes257[k]=doors257.find(d=>d.x===x && d.y===y);
   }
   doors257.forEach(services234.assign);
+  // 2.3.7: eight persistent district shelters; the central district is intentionally excluded.
+  // Four corner shelters preserve the existing player starting bases. Four additional
+  // shelters are selected from existing door coordinates in the remaining districts.
+  const shelterDistricts237 = [
+    { id:'north-west', name:'Северо-западный район', center:[30,11], slot:'blue' },
+    { id:'north', name:'Северный район', center:[200,20] },
+    { id:'north-east', name:'Северо-восточный район', center:[351,20], slot:'green' },
+    { id:'west', name:'Западный район', center:[50,120] },
+    { id:'east', name:'Восточный район', center:[350,120] },
+    { id:'south-west', name:'Юго-западный район', center:[27,213], slot:'purple' },
+    { id:'south', name:'Южный район', center:[200,220] },
+    { id:'south-east', name:'Юго-восточный район', center:[339,213], slot:'red' }
+  ];
+  const shelterSites237 = [];
+  const usedShelterDoors237 = new Set();
+  for (const district of shelterDistricts237) {
+    let door = district.slot
+      ? homes257[district.slot]
+      : doors257.filter(d => d.service === 'closed' && !usedShelterDoors237.has(d.i))
+          .sort((a,b) => ((a.x-district.center[0])**2+(a.y-district.center[1])**2) - ((b.x-district.center[0])**2+(b.y-district.center[1])**2))[0];
+    if (!door) continue;
+    usedShelterDoors237.add(door.i);
+    shelterSites237.push({ id:district.id, district:district.name, x:door.x, y:door.y, slot:district.slot || null });
+  }
+  const ensureShelters237 = v => {
+    if (!v || v.cityMap257 !== 'city56') return v;
+    v.shelters237 = v.shelters237 || {};
+    for (const site of shelterSites237) {
+      const prior = v.shelters237[site.id];
+      if (!prior) v.shelters237[site.id] = {
+        id:site.id, district:site.district, x:site.x, y:site.y,
+        holder:site.slot || null, level:site.slot && v[site.slot]?.base?.hq ? v[site.slot].base.hq : 1,
+        guard:[], buildings:{}, upgrades:{}, createdDay:v.day || 1
+      };
+      else {
+        prior.x = site.x; prior.y = site.y; prior.district = site.district;
+        prior.guard = Array.isArray(prior.guard) ? prior.guard : [];
+        prior.buildings = prior.buildings || {}; prior.upgrades = prior.upgrades || {};
+        prior.level = Math.max(1, Math.min(5, Number(prior.level) || 1));
+      }
+    }
+    return v;
+  };
+  const newGameShelters237 = newGame;
+  newGame = function(id) { return ensureShelters237(newGameShelters237(id)); };
+  window.shelterSites237 = shelterSites237.map(site => ({...site}));
+  window.ensureShelters237 = ensureShelters237;
   const serviceDoors234=doors257.filter(d=>services234.symbol[d.service]);
   window.serviceDoors234=serviceDoors234;
   const native257 = p => Number.isInteger(p?.cityX) && Number.isInteger(p?.cityY);
@@ -3210,7 +3272,8 @@
     p.cityX = t.x;
     p.cityY = t.y;
     revealCity258(p);
-    v.notice = 'Такси: −' + cost + ' ¢';
+    v.taxiRide236 = {seq: (v.taxiRide236?.seq || 0) + 1, slot: v.turn, x: t.x, y: t.y, cost};
+    delete v.notice;
     return true;
   }
   const oldTaxi257 = taxiMenu;
@@ -3232,20 +3295,31 @@
       }));
       return;
     }
-    const distances = taxiDistances257(p),
-      dest = document.createElement('select');
-    for (const t of taxiStops257) {
-      const d = distances.get(t.x + ',' + t.y);
-      if (t === taxiNear257(p) || !Number.isFinite(d)) continue;
-      const o = document.createElement('option');
-      o.value = t.id;
-      o.textContent = t.x + ' · ' + t.y + ' — ' + d * 25 + ' ¢';
-      dest.append(o);
+    const distances = taxiDistances257(p);
+    const options = taxiStops257.filter(t => t !== taxiNear257(p) && distances.has(t.x + ',' + t.y));
+    const layout = document.createElement('div'); layout.className = 'taxi236';
+    const map = document.createElement('canvas'); map.width = 420; map.height = 250; map.setAttribute('aria-label','Схема стоянок такси');
+    const list = document.createElement('div'); list.className = 'taxi236-list';
+    const info = document.createElement('p'); info.textContent = 'Выберите стоянку';
+    const go = document.createElement('button'); go.textContent = 'Поехать'; go.disabled = true;
+    layout.append(map,list,info,go); root.append(layout);
+    const ctx = map.getContext('2d'), sx = 390/W, sy = 220/H;
+    const point = t => [15+t.x*sx,15+t.y*sy];
+    let selected = null; const buttons = new Map();
+    const occupied = t => slots.some(k => k !== g.turn && g.members?.[k] && (g[k].lives ?? 10)>0 && g[k].cityX===t.x && g[k].cityY===t.y);
+    const price = t => distances.get(t.x+','+t.y)*25;
+    function paint(){
+      ctx.fillStyle='#10101d';ctx.fillRect(0,0,420,250);
+      ctx.strokeStyle='#41364f';ctx.lineWidth=1;
+      for(let i=1;i<3;i++){ctx.beginPath();ctx.moveTo(15+i*390/3,15);ctx.lineTo(15+i*390/3,235);ctx.stroke();ctx.beginPath();ctx.moveTo(15,15+i*220/3);ctx.lineTo(405,15+i*220/3);ctx.stroke();}
+      for(const t of [taxiNear257(p),...options]){const [x,y]=point(t);ctx.beginPath();ctx.arc(x,y,t===selected?7:5,0,Math.PI*2);ctx.fillStyle=t===taxiNear257(p)?'#62eaff':t===selected?'#fff0a0':occupied(t)?'#776777':'#e8ac47';ctx.fill();ctx.font='10px monospace';ctx.fillText(String(t.id+1),x+7,y-5);}
     }
-    root.append(dest);
-    line(root, 'Поездка без расхода шагов', 'Поехать', () => {
-      if (dest.value !== '') act60(v => taxiTrip257(v, Number(dest.value)));
-    });
+    function choose(t){selected=t;for(const [id,button] of buttons)button.classList.toggle('selected',id===t.id);info.textContent=(names[t.sector]||'Стоянка')+' · '+price(t)+' ¢'+(occupied(t)?' · занята':p.cash<price(t)?' · недостаточно кредитов':'');go.disabled=occupied(t)||p.cash<price(t);paint();}
+    for(const t of options){const button=document.createElement('button');button.textContent=(t.id+1)+' · '+(names[t.sector]||'Стоянка')+' — '+price(t)+' ¢';button.onclick=()=>choose(t);buttons.set(t.id,button);list.append(button);}
+    map.onclick=e=>{const r=map.getBoundingClientRect(),x=(e.clientX-r.left)*420/r.width,y=(e.clientY-r.top)*250/r.height;let best=null,d=15;for(const t of options){const [a,b]=point(t),n=Math.hypot(a-x,b-y);if(n<d){d=n;best=t;}}if(best)choose(best);};
+    go.onclick=()=>{if(!selected||go.disabled)return;const id=selected.id;go.disabled=true;act60(v=>taxiTrip257(v,id));};
+    paint();
+
   };
   function resolvePolice257(v, kind) {
     const p = v[v.turn];
