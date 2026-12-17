@@ -20,7 +20,7 @@ window.bars231 = (() => {
     return !!(m && d && m.slot===v.turn && m.day===v.day && m.i===d.i);
   }
   function scene(d) {
-    const i=styles[d.code] ?? 0, [name,host,color,line]=themes[i];
+    const i=d.style ?? styles[d.code] ?? 0, [name,host,color,line]=themes[i];
     const el=document.createElement('section');
     el.className='barScene231 b'+i;
     el.style.setProperty('--neon',color);

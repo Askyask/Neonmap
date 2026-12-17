@@ -61,7 +61,7 @@ if (!Element.prototype.replaceChildren) Object.defineProperty(Element.prototype,
     this.append(...nodes);
   }
 });
-const VERSION = '2.3.3';
+const VERSION = '2.3.4';
 document.title = 'ELIZARIS ' + VERSION;
 $('eliz-version').textContent = VERSION;
 ;

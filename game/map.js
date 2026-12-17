@@ -1689,7 +1689,8 @@
     });
     const entrances56 = layout56.doors.map(([u, v, px, py, code, cx, cy, w, h], i) => {
       let story = stories[code] || [];
-      let title = story[0] || buildings56[code[0]]?.split('|')[+code.slice(1)] || 'Служебный вход';
+      const assigned=doors257.find(d=>d.i===i);
+      let title = assigned?.title || story[0] || buildings56[code[0]]?.split('|')[+code.slice(1)] || 'Служебный вход';
       return {
         u,
         v,
@@ -1702,7 +1703,7 @@
         h,
         title,
         code,
-        note: story[1] || '',
+        note: assigned ? assigned.note : story[1] || '',
         id: 1000 + i,
         key: id56(u, v)
       };
@@ -2363,8 +2364,17 @@
             red: '#ff5488',
             green: '#72ff9c',
             purple: '#c19aff'
-          }[ownerC(g, base)] : ink56[5];
+          }[ownerC(g, base)] : (services234.symbol[d.service]?.[0] || ink56[5]);
           pointer56(c, d.x * 30 + 15, d.y * 30 + 15, .85, col, false);
+          if (!base && services234.symbol[d.service]) {
+            c.save();
+            c.textAlign='center';c.font='bold 14px system-ui';
+            c.lineWidth=3;c.strokeStyle='#110a1d';c.fillStyle=col;
+            const mark=services234.symbol[d.service][1];
+            c.strokeText(mark,d.x*30+15,d.y*30-1);
+            c.fillText(mark,d.x*30+15,d.y*30-1);
+            c.restore();
+          }
           if (base) {
             c.fillStyle = col;
             c.font = 'bold 11px system-ui';
@@ -2973,35 +2983,8 @@
     M: 'Больница|Аптека|Центр реабилитации|Томография|Санавиация|Медицинский корпус|Клиника|Скорая помощь|Отель «Коралл»|Пассаж|Бизнес-центр|Фонтан|Концертный зал|Ресторан|Бутик|Метро',
     T: '||||||Дом лесника|Наблюдательная вышка|Фургон связи||Сторожка||||||||Уличная кухня|Торговый ряд|Киоск|Заброшенная мастерская'
   };
-  const services257 = {
-    N3: 'casino',
-    N6: 'bar',
-    N9: 'bar',
-    N13: 'shop',
-    N18: 'hospital',
-    S3: 'blackmarket',
-    S8: 'hospital',
-    S10: 'shop',
-    S12: 'bar',
-    S22: 'bar',
-    H4: 'shop',
-    H10: 'shop',
-    H20: 'hospital',
-    D5: 'bar',
-    D20: 'shop',
-    P1: 'shop',
-    P2: 'bar',
-    P3: 'shop',
-    M0: 'hospital',
-    M1: 'shop',
-    M2: 'hospital',
-    M5: 'hospital',
-    M6: 'hospital',
-    M7: 'hospital',
-    T19: 'shop',
-    A15: 'dungeon',
-    M15: 'dungeon'
-  };
+  // Only dungeon markers are shared by artwork code. Services use individual addresses.
+  const services257 = { A15:'dungeon', M15:'dungeon' };
   const doors257 = layout56.doors.map(([x, y, px, py, code], i) => ({
     x,
     y,
@@ -3011,14 +2994,14 @@
     note: roomStories257[code]?.[1] || '',
     service: services257[code] || 'closed'
   })).filter(d => cityValid257(d.x, d.y));
-  // Existing buildings designated as faction bases, one per player, nearest their spawn.
+  // Preserve the actual 2.3.3 base addresses regardless of shop/bar assignments.
   const homes257 = {};
-  for (const k of slots) {
-    const [x, y] = spawn257[k];
-    const candidates = doors257.filter(d => d.service === 'closed' && !Object.values(homes257).includes(d));
-    candidates.sort((a, b) => Math.abs(a.x - x) + Math.abs(a.y - y) - Math.abs(b.x - x) - Math.abs(b.y - y) || a.i - b.i);
-    homes257[k] = candidates[0];
+  for (const [k,[x,y]] of Object.entries({blue:[30,11],red:[339,213],green:[351,20],purple:[27,213]})){
+    homes257[k]=doors257.find(d=>d.x===x && d.y===y);
   }
+  doors257.forEach(services234.assign);
+  const serviceDoors234=doors257.filter(d=>services234.symbol[d.service]);
+  window.serviceDoors234=serviceDoors234;
   const native257 = p => Number.isInteger(p?.cityX) && Number.isInteger(p?.cityY);
   const atDoor257 = (p, d) => !!d && native257(p) && p.cityX === d.x && p.cityY === d.y;
   const doorsAt257 = p => doors257.filter(d => atDoor257(p, d));
@@ -3034,7 +3017,7 @@
     oldNearby257 = nearby80A,
     oldBuild257 = build60;
   nearPlace = (p, k) => native257(p) ? k === 'hideout' ? Object.values(homes257).some(d => atDoor257(p, d)) : doorsAt257(p).some(d => d.service === k) : oldNearPlace257(p, k);
-  nearShop = p => native257(p) ? nearPlace(p, 'shop') : oldNearShop257(p);
+  nearShop = p => native257(p) ? (nearPlace(p, 'shop') || nearPlace(p, 'premium')) : oldNearShop257(p);
   nearBar = p => native257(p) ? nearPlace(p, 'bar') : oldNearBar257(p);
   nearC = (p, k) => native257(p) ? atDoor257(p, homes257[k]) : oldNearC257(p, k);
   home60 = (v, p) => v.cityMap257 === 'city56' ? slots.some(k => v.members?.[k] && ownerC(v, k) === v.turn && nearC(p, k)) : oldHome257(v, p);
@@ -3355,6 +3338,7 @@
       casino: casinoMenu,
       bar,
       shop,
+      premium: shop,
       blackmarket: marketMenu,
       hospital: hospitalMenu
     };
@@ -3470,6 +3454,22 @@
       return cityValid257(p.cityX, p.cityY);
     }));
     t('Входы проходимы', true, () => doors257.every(d => cityValid257(d.x, d.y)));
+    const districtOf234=d=>streets.findIndex(({a,b})=>d.x>=a&&d.x<a+99&&d.y>=b&&d.y<b+65);
+    t('По одной больнице, магазину и бару в каждом районе',true,()=>
+      streets.length===9 && streets.every((_,i)=>['hospital','shop','bar'].every(k=>
+        serviceDoors234.filter(d=>districtOf234(d)===i&&d.service===k).length===1)));
+    t('Казино, премиум и чёрный рынок только в Центре',true,()=>
+      ['casino','premium','blackmarket'].every(k=>{
+        const locations=serviceDoors234.filter(d=>d.service===k);
+        return locations.length===1 && districtOf234(locations[0])===4;
+      }));
+    t('Адреса заведений уникальны и не занимают базы',true,()=>
+      new Set(serviceDoors234.map(d=>d.x+','+d.y)).size===30&&
+      slots.every(k=>homes257[k]?.service==='closed'));
+    t('В обычных магазинах нет премиальных покупок',true,()=>
+      serviceDoors234.filter(d=>d.service==='shop'||d.service==='premium').every(d=>
+        Object.keys(goods).filter(k=>goods[k].buy).every(k=>
+          services234.offers({cityX:d.x,cityY:d.y},k)===((goods[k].buy>=300)===(d.service==='premium')))));
     t('Убежище доступно', true, () => {
       let v = fresh();
       place(v, homes257.blue);

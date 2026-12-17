@@ -165,6 +165,7 @@ function installNavigation230({
       item = streetAt257.get(id),
       door = doors257.find(d => d.x === x && d.y === y);
     if (blocked.has(id)) return ['Игрок', '#ff7586', '×'];
+    if (door && services234.symbol[door.service]) return [door.title,...services234.symbol[door.service]];
     if (item && streetLive257(g, item)) return [['Такси', 'Событие', 'Банда', 'Встреча', 'Ресурс'][item.k], ['#ffc752', '#89ddff', '#ff5367', '#ff80c8', '#8dfcb1'][item.k], ['Т', '?', '!', '♥', '◆'][item.k]];
     if (door) return [door.title, '#c1aaff', '⌂'];
     return null;

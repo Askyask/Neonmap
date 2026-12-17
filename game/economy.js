@@ -180,11 +180,11 @@ function shop() {
     return;
   }
   panel = 'shop';
-  let root = openPanel('Магазин — ' + (p.cash ?? 2000) + ' ¢');
+  let root = openPanel((Number.isInteger(p.cityX) && nearPlace(p,'premium') ? 'Магазин «Премиум» — ' : 'Магазин — ') + (p.cash ?? 2000) + ' ¢');
   for (let k of Object.keys(goods)) {
     let i = goods[k],
       n = (p.bag || {})[k] || 0;
-    if (i.buy) line(root, i.name + ' — ' + Math.floor(i.buy * (p.upgrades?.discount ? .95 : 1) * (p.hero === 'corp' ? .9 : 1) * cityPriceI(g)) + ' ¢', 'Купить', () => trade(k, true));
+    if (i.buy && services234.offers(p,k)) line(root, i.name + ' — ' + Math.floor(i.buy * (p.upgrades?.discount ? .95 : 1) * (p.hero === 'corp' ? .9 : 1) * cityPriceI(g)) + ' ¢', 'Купить', () => trade(k, true));
     if (n) line(root, i.name + ' ×' + n + ' — ' + i.sell + ' ¢', 'Продать', () => trade(k, false));
   }
 }
@@ -192,7 +192,7 @@ function trade(k, buy) {
   update(v => {
     let p = v[v.turn],
       i = goods[k];
-    if (!nearShop(p) || !i) return;
+    if (!nearShop(p) || !i || (buy && !services234.offers(p,k))) return;
     p.cash = p.cash ?? 2000;
     p.bag = p.bag || {};
     let cost = Math.floor((i.buy || 0) * (p.upgrades?.discount ? .95 : 1) * (p.hero === 'corp' ? .9 : 1) * cityPriceI(v));
