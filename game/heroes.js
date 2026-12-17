@@ -84,6 +84,7 @@ function cityAction(fn) {
   });
 }
 function casinoMenu() {
+  if (g?.cityMap257 === "city56" && window.club232) return window.club232.open();
   if (!g || g.turn !== mySlot) return;
   panel = '';
   let root = openPanel('Казино — игровые кредиты');
@@ -142,6 +143,7 @@ function marketMenu() {
   });
 }
 function hospitalMenu() {
+  if (g?.cityMap257 === "city56" && window.clinic233) return window.clinic233.open();
   if (!g || g.turn !== mySlot) return;
   panel = '';
   let root = openPanel('Госпиталь');

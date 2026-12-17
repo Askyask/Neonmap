@@ -118,6 +118,8 @@ function phone() {
 let activeSession230 = null;
 function detachRoom230() {
   window.bars231?.reset();
+  window.club232?.reset();
+  window.clinic233?.reset();
   const old = activeSession230;
   activeSession230 = null;
   cancelAI230();
@@ -145,6 +147,8 @@ function listen() {
   observeRoom230(snap => {
     g = snap.val();
     window.bars231?.sync(g);
+    window.club232?.sync(g);
+    window.clinic233?.sync(g);
     if (!g) {
       cancelAI230();
       return;
