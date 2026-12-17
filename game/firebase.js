@@ -120,6 +120,7 @@ function detachRoom230() {
   window.bars231?.reset();
   window.club232?.reset();
   window.clinic233?.reset();
+  window.shops235?.reset();
   const old = activeSession230;
   activeSession230 = null;
   cancelAI230();
@@ -149,6 +150,7 @@ function listen() {
     window.bars231?.sync(g);
     window.club232?.sync(g);
     window.clinic233?.sync(g);
+    window.shops235?.sync(g);
     if (!g) {
       cancelAI230();
       return;

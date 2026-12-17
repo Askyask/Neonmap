@@ -119,6 +119,7 @@ function casinoMenu() {
   });
 }
 function marketMenu() {
+  if (g?.cityMap257 === "city56" && window.shops235) return window.shops235.open();
   if (!g || g.turn !== mySlot) return;
   panel = '';
   let root = openPanel('Чёрный рынок');

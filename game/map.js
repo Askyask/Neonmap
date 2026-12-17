@@ -2679,7 +2679,7 @@
     let trafficTimer260 = 0;
     function publishRoom() {
       if (closed || !roomView || !g?.started || !g.cityMap257 || g.battle || g.resultG || localCitySandbox || document.hidden) return;
-      if ($("clinicTV233") || $("modal").classList.contains("clinic233") || document.getElementById("tv232") || $("modal").classList.contains("club232") || document.getElementById("barTV231") || $("modal").classList.contains("bar231")) {
+      if ($("storeTV235") || $("modal").classList.contains("store235") || $("clinicTV233") || $("modal").classList.contains("clinic233") || document.getElementById("tv232") || $("modal").classList.contains("club232") || document.getElementById("barTV231") || $("modal").classList.contains("bar231")) {
         if (!trafficTimer260) trafficTimer260=setTimeout(()=>{trafficTimer260=0;publishRoom()},250);
         return;
       }

@@ -172,6 +172,7 @@ function inventory() {
   if (!Object.values(p.bag || {}).some(n => n > 0)) line(root, 'Пусто');
 }
 function shop() {
+  if (g?.cityMap257 === "city56" && window.shops235) return window.shops235.open();
   if (!g || g.turn !== mySlot || !g.started) return;
   let p = g[g.turn];
   if (!nearShop(p)) {
