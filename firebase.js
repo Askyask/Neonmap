@@ -1,0 +1,602 @@
+let ref, g, uid, db, online;
+const firebaseScripts = ["https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js", "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js", "https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"];
+const qrScript = "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
+const loadedScripts = new Map();
+function loadOnlineScript(src) {
+  if (!loadedScripts.has(src)) {
+    const script = document.createElement('script');
+    script.async = false;
+    script.src = src;
+    const loaded = new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(Error('Сервер загрузки недоступен. Повторите попытку.')), 12000);
+      script.onload = () => {
+        clearTimeout(timer);
+        resolve();
+      };
+      script.onerror = () => reject(Error('Не удалось загрузить подключение. Попробуйте ещё раз.'));
+    }).catch(error => {
+      loadedScripts.delete(src);
+      script.remove();
+      throw error;
+    });
+    loadedScripts.set(src, loaded);
+    document.head.append(script);
+  }
+  return loadedScripts.get(src);
+}
+function getOnline() {
+  if (!online) {
+    $('status').textContent = 'Подключение…';
+    online = (async () => {
+      await Promise.all(firebaseScripts.map(loadOnlineScript));
+      if (!firebase.apps.length) firebase.initializeApp({
+        apiKey: 'AIzaSyAxsIqVrLZ-DLeob3dC3dXabrlh5U7JJWs',
+        authDomain: 'neonmap-7df05.firebaseapp.com',
+        projectId: 'neonmap-7df05',
+        databaseURL: 'https://neonmap-7df05-default-rtdb.asia-southeast1.firebasedatabase.app',
+        appId: '1:164244936620:web:53e0e1394634cd91314c09'
+      });
+      db = firebase.database();
+      const result = await timed265(firebase.auth().signInAnonymously(), 'Авторизация');
+      uid = result.user.uid;
+      $('status').textContent = '';
+    })().catch(error => {
+      $('status').textContent = error.message;
+      online = null;
+      throw error;
+    });
+  }
+  return online;
+}
+function elizContinue() {
+  phone();
+  try {
+    const last = localStorage.getItem('neonLastRoom');
+    if (last && /^[a-f0-9]{32}$/.test(last)) {
+      $('code').value = last;
+      connect();
+      return;
+    }
+  } catch (error) {}
+  $('code').focus();
+}
+let observedGameDay = null,
+  observedTurn = null,
+  observedMoves = null,
+  dayFadeTimer = null,
+  toastTimer = null,
+  stepsTimer = null;
+function gameToast(message) {
+  let el = $('game-toast');
+  if (!el) return;
+  el.textContent = message;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+}
+function showStepsEnded() {
+  let el = $('steps-ended');
+  if (!el) return;
+  el.classList.add('show');
+  clearTimeout(stepsTimer);
+  stepsTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+function observeDayAndSteps(v) {
+  if (!v || !v.started) {
+    observedGameDay = null;
+    observedTurn = null;
+    observedMoves = null;
+    return;
+  }
+  if (observedGameDay === null) {
+    observedGameDay = v.day;
+    observedTurn = v.turn;
+    observedMoves = v.moves;
+    return;
+  }
+  if (v.day !== observedGameDay) {
+    observedGameDay = v.day;
+    $('day-transition-label').textContent = 'ДЕНЬ ' + v.day;
+    $('day-transition').classList.add('show');
+    clearTimeout(dayFadeTimer);
+    dayFadeTimer = setTimeout(() => $('day-transition').classList.remove('show'), 2500);
+  }
+  if (v.turn === observedTurn && Number(observedMoves) > 0 && Number(v.moves) === 0) showStepsEnded();
+  observedTurn = v.turn;
+  observedMoves = v.moves;
+}
+function show(a, b) {
+  panel = '';
+  $('mt').textContent = a;
+  $('mb').textContent = b;
+  if (!$('modal').open) $('modal').showModal();
+}
+function phone() {
+  $('join').hidden = false;
+}
+// Only one observer owns a room. An old snapshot must never drive a new session.
+let activeSession230 = null;
+function detachRoom230() {
+  window.bars231?.reset();
+  window.club232?.reset();
+  window.clinic233?.reset();
+  window.shops235?.reset();
+  window.shelters2318?.reset();
+  window.resetTaxi236?.();
+  const old = activeSession230;
+  activeSession230 = null;
+  cancelAI230();
+  if (old) old.target.off('value', old.receive);
+}
+function observeRoom230(receive) {
+  if (!ref) return;
+  detachRoom230();
+  const session = {
+    target: ref
+  };
+  activeSession230 = session;
+  const current = () => session === activeSession230 && ref === session.target;
+  session.receive = snap => {
+    if (current()) receive(snap);
+  };
+  session.target.on('value', session.receive, error => {
+    if (current()) {
+      detachRoom230();
+      alert(error.message);
+    }
+  });
+}
+function listen() {
+  observeRoom230(snap => {
+    g = snap.val();
+    window.syncTaxi236?.(g);
+    window.bars231?.sync(g);
+    window.club232?.sync(g);
+    window.clinic233?.sync(g);
+    window.shops235?.sync(g);
+    window.shelters2318?.sync(g);
+    if (!g) {
+      cancelAI230();
+      return;
+    }
+    scheduleBattleAI(g);
+    observeDayAndSteps(g);
+    let nextBattleKey = g.battle ? g.battle.key + '|' + (g.battle.pvp || '') : '';
+    if (nextBattleKey && nextBattleKey !== battleLoadingKey) {
+      battleLoadingKey = nextBattleKey;
+      let token = ++battleLoadingToken;
+      showBattleLoader('ЗАГРУЗКА АРЕНЫ');
+      waitForBattleStart(g.battle, token);
+    } else if (!nextBattleKey) {
+      if (battleLoadingKey && g.cityMap257) for (const n of Object.keys(hdBFrames)) {
+        hdBFrames[n].removeAttribute('src');
+        delete hdBFrames[n];
+      }
+      battleLoadingKey = '';
+      if (!$('home').classList.contains('eliz-play')) hideBattleLoader();
+    }
+    fmSync();
+    g.members = g.members || {};
+    if (mySlot && g.started && g.controllerMode === 'single') {
+      let next = sharedSlot(g);
+      if (next !== mySlot) {
+        if ($('modal').open) $('modal').close();
+        panel = '';
+        selectedReserve = -1;
+        mySlot = next;
+      }
+    }
+    renderLobby();
+    if (!g.started) return;
+    $('pair').style.display = 'none';
+    $('info').textContent = g.resultG ? resultTextG(g) : 'День ' + g.day + ' • ' + labels[g.turn];
+    if (mySlot) {
+      let p = g[mySlot];
+      $('stats').textContent = g.resultG ? resultTextG(g) : labels[mySlot] + ' | День ' + g.day + ' | ' + (g.turn === mySlot ? 'ВАШ ХОД' : 'Ход: ' + labels[g.turn]) + ' | ' + p.cash + ' ¢ | Ур. ' + level(p) + ' | ' + (g.turn === mySlot ? g.moves : 0) + ' шагов';
+      if (g.turn !== mySlot && $('modal').open) $('modal').close();
+      if (g.turn === mySlot && $('modal').open) {
+        if (panel === 'shop') shop();else if (panel === 'inventory') inventory();else if (panel === 'mercs') mercs();else if (panel === 'bar') bar();
+      }
+      battleRender();
+      uiRoster96();
+      if (!g.battle && g.offerC && g.offerC.to === mySlot && g.controllerMode !== 'single' && !$('modal').open) tradeReplyC();
+      if (g.turn === mySlot && p.police && !g.battle && !$('modal').open) policeMenu60();
+      if (g.turn === mySlot && g.notice && g.notice !== lastNotice) {
+        lastNotice = g.notice;
+        if (/шаг/i.test(g.notice)) gameToast(g.notice);else alert(g.notice);
+      }
+      if (!g.notice) lastNotice = '';
+    }
+    draw();
+  });
+}
+let joining = false;
+let creatingRoom = false;
+let localBattleSandbox = false,
+  localCitySandbox = false,
+  sandboxReturn = null,
+  citySandboxReturn = null,
+  sandboxTeams = ['bandit', 'tank', 'sniper', 'rat', 'boss', 'clown', 'scientist', 'brute'];
+let battleLoadingKey = '',
+  battleLoadingToken = 0;
+function showBattleLoader(label) {
+  $('battle-loader-label').textContent = label;
+  $('battle-loader').hidden = true;
+}
+function hideBattleLoader() {
+  $('battle-loader').hidden = true;
+}
+function preloadBattleStarts(b) {
+  hd97Load();
+  let imgs = Object.values(hd97Images);
+  for (const u of Object.values(b.units || {})) {
+    const anim = hdBAnim[u.k],
+      first = anim?.idle?.[0];
+    if (anim && !mySlot) for (const n of anim.idle || []) {
+      if (!hdBFrames[n]) {
+        const im = hdBFrames[n] = new Image();
+        im.src = hdBExtra[n] || 'assets/hd97-frame-' + n + '.png';
+      }
+    }
+    if (first) {
+      if (!hdBFrames[first]) {
+        let im = new Image();
+        hdBFrames[first] = im;
+        im.src = hdBExtra[first] || 'assets/hd97-frame-' + first + '.png';
+      }
+      imgs.push(hdBFrames[first]);
+    } else if (hd97Images[u.k]) imgs.push(hd97Images[u.k]);
+  }
+  return imgs;
+}
+function waitForBattleStart(b, token) {
+  const imgs = preloadBattleStarts(b);
+  const pending = imgs.filter(im => !im.complete);
+  if (!pending.length) {
+    if (token === battleLoadingToken) hideBattleLoader();
+    return;
+  }
+  let settled = false;
+  const finish = () => {
+    if (settled) return;
+    settled = true;
+    if (token === battleLoadingToken) hideBattleLoader();
+  };
+  const timer = setTimeout(finish, 6500);
+  Promise.all(pending.map(im => new Promise(resolve => {
+    if (im.complete) {
+      resolve();
+      return;
+    }
+    im.addEventListener('load', resolve, {
+      once: true
+    });
+    im.addEventListener('error', resolve, {
+      once: true
+    });
+  }))).then(() => {
+    clearTimeout(timer);
+    finish();
+  });
+}
+async function tv() {
+  if (!window.cityReady265 || creatingRoom || joining) return;
+  document.body.classList.add('tv-display');
+  const controllerPad = $('pad');
+  controllerPad.hidden = true;
+  controllerPad.setAttribute('aria-hidden', 'true');
+  controllerPad.style.setProperty('display', 'none', 'important');
+  controllerPad.style.setProperty('visibility', 'hidden', 'important');
+  controllerPad.style.setProperty('opacity', '0', 'important');
+  controllerPad.style.setProperty('pointer-events', 'none', 'important');
+  $('lobby').hidden = true;
+  creatingRoom = true;
+  stage265('Подключение к серверу…');
+  fmUnlock();
+  try {
+    await getOnline();
+    let id = Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, '0')).join('');
+    const initial = window.engine265(id);
+    if (initial.cityMap257 !== 'city56' || !Number.isInteger(initial.blue.cityX)) throw Error('Город не загружен. Обновите страницу.');
+    stage265('Получаем код комнаты…');
+    let short;
+    let offset = (await timed265(db.ref('.info/serverTimeOffset').once('value'), 'Время сервера', 6000)).val() || 0;
+    for (let i = 0; i < 12; i++) {
+      let code = String(100000 + crypto.getRandomValues(new Uint32Array(1))[0] % 900000);
+      let r = await timed265(db.ref('roomCodes/' + code).transaction(v => !v || v.expiresAt < Date.now() + offset ? {
+        room: id,
+        owner: uid,
+        expiresAt: Date.now() + offset + 23 * 3600000
+      } : undefined), 'Код комнаты');
+      if (r.committed) {
+        short = code;
+        break;
+      }
+    }
+    if (!short) throw Error('Не удалось создать код. Попробуйте снова.');
+    const created = db.ref('games20/' + id);
+    initial.members = {};
+    initial.started = false;
+    initial.limit = 2;
+    initial.mode = 'free';
+    initial.controllerMode = $('controllerMode').value;
+    stage265('Сохраняем комнату…');
+    await timed265(created.set(initial), 'Создание комнаты');
+    detachRoom230();
+    ref = created;
+    mySlot = null;
+    $('home').style.display = 'none';
+    $('screen').style.display = 'block';
+    $('room').textContent = 'Код: ' + short;
+    $('short').textContent = short;
+    let url = new URL(location.href);
+    url.search = '';
+    url.hash = '';
+    url.searchParams.set('room', id);
+    listen();
+    draw();
+    const qr = $('qr');
+    qr.textContent = 'Готовим QR…';
+    qr.style.color = 'black';
+    timed265(loadOnlineScript(qrScript), 'QR', 8000).then(() => {
+      if ($('short').textContent !== short) return;
+      qr.textContent = '';
+      new QRCode(qr, {
+        text: url.href,
+        width: 180,
+        height: 180
+      });
+    }).catch(() => {
+      qr.textContent = 'Введите код вручную';
+    });
+  } catch (e) {
+    alert(e.message);
+  } finally {
+    creatingRoom = false;
+    stage265('');
+  }
+}
+const slots = ['blue', 'red', 'green', 'purple'],
+  labels = {
+    blue: 'Синий',
+    red: 'Красный',
+    green: 'Зелёный',
+    purple: 'Фиолетовый'
+  };
+let mySlot = null;
+const heroes = {
+  mutant: 'Мутант',
+  corp: 'Корпорат',
+  merc: 'Наёмник',
+  robot: 'Робот',
+  gennady: 'Голый мужик',
+  octopus: 'Осьминог',
+  industrial: 'Механик',
+  veteran: 'Ветеран'
+};
+async function connect() {
+  if (!window.cityReady265 || joining || creatingRoom) return;
+  joining = true;
+  stage265('Подключение к серверу…');
+  try {
+    await getOnline();
+    let id = $('code').value.replace(/\s/g, '').toLowerCase();
+    if (/^\d{6}$/.test(id)) {
+      let v = (await timed265(db.ref('roomCodes/' + id).once('value'), 'Поиск комнаты')).val();
+      if (!v || v.expiresAt <= Date.now()) throw Error('Код не найден или истёк');
+      id = v.room;
+    }
+    if (!/^[a-f0-9]{32}$/.test(id)) throw Error('Неверный код');
+    let target = db.ref('games20/' + id);
+    stage265("Вход в комнату…");
+    let r = await timed265(target.transaction(v => {
+      if (!v) {
+        v = window.engine265(id);
+        v.members = {};
+        v.started = false;
+        v.limit = 2;
+        v.mode = 'free';
+      }
+      v.members = v.members || {};
+      let existing = slots.find(k => v.members && v.members[k] === uid);
+      if (existing) return v;
+      if (v.started) return;
+      if (v.controllerMode === 'single' && Object.keys(v.members || {}).length) return;
+      let k = slots.find(k => !v.members[k]);
+      if (!k) return;
+      v.members[k] = uid;
+      if (!v.host) v.host = uid;
+      v[k].hero = 'merc';
+      return v;
+    }), 'Вход в комнату');
+    if (!r.committed) throw Error('Комната заполнена или игра началась');
+    mySlot = slots.find(k => r.snapshot.val().members[k] === uid);
+    detachRoom230();
+    ref = target;
+    try {
+      localStorage.setItem('neonLastRoom', id);
+    } catch (e) {}
+    $('home').style.display = 'none';
+    document.body.classList.remove('tv-display');
+    $('pad').hidden = false;
+    $('pad').removeAttribute('aria-hidden');
+    $('pad').style.removeProperty('display');
+    $('pad').style.removeProperty('visibility');
+    $('pad').style.removeProperty('opacity');
+    $('pad').style.removeProperty('pointer-events');
+    $('pad').style.display = 'flex';
+    listen();
+  } catch (e) {
+    alert(e.message);
+  } finally {
+    joining = false;
+    stage265('');
+  }
+}
+function lobbyChange(fn) {
+  ref.transaction(v => {
+    if (!v || v.started || !v.members || v.members[mySlot] !== uid) return;
+    return fn(v);
+  }).catch(e => alert(e.message));
+}
+const heroPassivesLobby = {
+  mutant: 'В начале боя призывает двух крыс.',
+  corp: 'Штраф полиции вдвое меньше; покупки в магазине дешевле на 10%.',
+  merc: 'Получает на 10% больше опыта с добычи и на 10% больше награды за победу.',
+  robot: 'После атаки есть 20% шанс нанести цели ещё 1 урон.',
+  gennady: 'Постоянный клиент: 15% шанс получить +5 шагов при встрече.',
+  octopus: 'Восемь рук: +2 места в армии.',
+  industrial: 'Золотые руки · Промзона. Строительство и улучшения убежищ на 20% дешевле.',
+  veteran: 'Старая школа: +1 энергия в начале боя (максимум 10).'
+};
+const heroPortraitLobby = {
+  mutant: 'mutant',
+  corp: 'cybershot',
+  merc: 'bandit',
+  robot: 'warcyber'
+};
+let lobbySeatG = 0;
+function lobbySelect(parent, label, value, options, onchange) {
+  let wrap = document.createElement('label');
+  wrap.className = 'lobby-select';
+  let text = document.createElement('span');
+  text.textContent = label;
+  let select = document.createElement('select');
+  select.setAttribute('aria-label', label);
+  options.forEach(o => {
+    let opt = document.createElement('option');
+    opt.value = o.value;
+    opt.textContent = o.label;
+    opt.disabled = !!o.disabled;
+    select.append(opt);
+  });
+  select.value = String(value);
+  select.onchange = () => onchange(select.value);
+  wrap.append(text, select);
+  parent.append(wrap);
+  return select;
+}
+function lobbyHeroCards(parent, slot) {
+  let grid = document.createElement('div');
+  grid.className = 'hero-picker-grid';
+  Object.keys(heroes).forEach(key => {
+    let card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'hero-pick-card' + (g[slot]?.hero === key ? ' selected' : '');
+    card.setAttribute('aria-pressed', String(g[slot]?.hero === key));
+    let src = art96 && art96[heroPortraitLobby[key]];
+    if (src) {
+      let img = document.createElement('img');
+      img.src = src;
+      img.alt = '';
+      img.className = 'hero-pick-image';
+      card.append(img);
+    }
+    let copy = document.createElement('span');
+    copy.className = 'hero-pick-copy';
+    let name = document.createElement('strong');
+    name.textContent = heroes[key];
+    let passive = document.createElement('small');
+    passive.textContent = heroPassivesLobby[key];
+    copy.append(name, passive);
+    let marker = document.createElement('i');
+    marker.textContent = g[slot]?.hero === key ? 'ВЫБРАН' : 'ВЫБРАТЬ';
+    card.append(copy, marker);
+    card.onclick = () => lobbyChange(v => {
+      v[slot].hero = key;
+      return v;
+    });
+    grid.append(card);
+  });
+  parent.append(grid);
+}
+function lobbyPlayerCount(parent, onChange) {
+  let currentCount = Object.keys(g.members || {}).length;
+  return lobbySelect(parent, 'Игроков в партии', g.limit, [1, 2, 3, 4].map(n => ({
+    value: n,
+    label: n + ' ' + (n === 1 ? 'игрок' : n < 5 ? 'игрока' : 'игроков'),
+    disabled: n < currentCount
+  })), v => onChange(Number(v)));
+}
+function lobbyMode(parent, onChange) {
+  return lobbySelect(parent, 'Режим игры', g.mode, [{
+    value: 'free',
+    label: 'Свободная игра'
+  }, {
+    value: 'versus',
+    label: 'Противостояние'
+  }], onChange);
+}
+function renderLobby() {
+  $('pad').style.display = mySlot && g && g.started ? 'flex' : 'none';
+  let el = $('lobby');
+  /* TV is only the shared display: keep the QR/map visible there. Lobby controls belong to a connected phone. */
+  if (!g || g.started || !mySlot) {
+    el.hidden = true;
+    el.replaceChildren();
+    return;
+  }
+  el.hidden = false;
+  el.classList.add('lobby-redesign');
+  el.replaceChildren();
+  let count = Object.keys(g.members || {}).length,
+    host = (g.host || g.owner) === uid;
+  let head = document.createElement('header');
+  head.className = 'lobby-header';
+  let title = document.createElement('strong');
+  title.textContent = 'СОЗДАНИЕ ОТРЯДА';
+  let summary = document.createElement('span');
+  summary.textContent = 'КОМНАТА · ' + count + ' / ' + g.limit;
+  head.append(title, summary);
+  el.append(head);
+  let joined = document.createElement('div');
+  joined.className = 'lobby-members';
+  slots.filter(k => g.members && g.members[k]).forEach(k => {
+    let badge = document.createElement('span');
+    badge.textContent = labels[k] + ' · ' + heroes[g[k].hero];
+    joined.append(badge);
+  });
+  el.append(joined);
+  if (!mySlot) return;
+  if (g.controllerMode === 'single') {
+    sharedLobby(el);
+    return;
+  }
+  let settings = document.createElement('section');
+  settings.className = 'lobby-settings';
+  if (host) lobbyPlayerCount(settings, n => lobbyChange(v => {
+    v.limit = n;
+    return v;
+  }));else {
+    let countLabel = document.createElement('div');
+    countLabel.className = 'lobby-setting-readonly';
+    countLabel.textContent = 'Игроков в партии · ' + g.limit;
+    settings.append(countLabel);
+  }
+  if (host) lobbyMode(settings, m => lobbyChange(v => {
+    v.mode = m;
+    return v;
+  }));
+  el.append(settings);
+  let pickHead = document.createElement('div');
+  pickHead.className = 'lobby-section-title';
+  pickHead.textContent = 'ВЫБЕРИ ГЕРОЯ';
+  el.append(pickHead);
+  lobbyHeroCards(el, mySlot);
+  if (host) {
+    let start = document.createElement('button');
+    start.type = 'button';
+    start.className = 'lobby-start';
+    start.textContent = count === g.limit ? 'НАЧАТЬ ИГРУ' : 'ЖДЁМ ИГРОКОВ · ' + count + '/' + g.limit;
+    start.disabled = count !== g.limit;
+    start.onclick = () => lobbyChange(v => {
+      if (Object.keys(v.members || {}).length !== v.limit) return;
+      window.assignGennadyHome2313?.(v);
+      v.started = true;
+      return v;
+    });
+    el.append(start);
+  }
+}
+;
+window.modules230.add("firebase");

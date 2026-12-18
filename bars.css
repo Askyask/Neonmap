@@ -1,0 +1,42 @@
+:root{--style2-230:1}
+#barTV231,body #modal.bar231{position:fixed!important;top:0!important;left:0!important;bottom:0!important;right:0!important;transform:none!important;margin:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;border:0!important;padding:0!important;border-radius:0!important;background:#090911!important;overflow:hidden!important;z-index:2147483646}
+body #modal.bar231 #mt{display:none!important}
+body #modal.bar231 #mb{display:grid!important;grid-template-columns:58% 42%;height:100%!important;width:100%!important;max-height:none!important;overflow:hidden!important;margin:0!important;padding:0!important;background:none!important;gap:0!important;text-align:left}
+.barScene231,.barMenu231{min-height:0;min-width:0;position:relative;isolation:isolate;color:white;overflow:hidden;font:500 clamp(15px,1.5vw,32px)/1.3 Arial,sans-serif;letter-spacing:0;text-align:left;text-transform:none}
+.barArt231{position:absolute;top:0;left:0;bottom:0;right:0;overflow:hidden;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#423347,#080810 73%);z-index:-2}
+.barArt231 i{position:relative;width:100%;height:100%;display:block;background:url(media/bars.png) 0% 0% / 200% 200% no-repeat}
+.b1 .barArt231 i{background-position:100% 0%}
+.b2 .barArt231 i{background-position:0 100%}
+.b3 .barArt231 i{background-position:100% 100%}
+.barArt231 i:after{content:'';position:absolute;top:0;left:0;bottom:0;right:0;background:radial-gradient(ellipse 18% 25% at 50% 31%,#ff60005c,transparent);animation:barLight 4s infinite alternate ease-in-out}
+.b1 .barArt231 i:after{background:radial-gradient(ellipse 21% 24% at 28% 20%,#ff00996e,transparent)}
+.b2 .barArt231 i:after{background:radial-gradient(ellipse 17% 27% at 35% 28%,#db25ff75,transparent)}
+.b3 .barArt231 i:after{background:radial-gradient(ellipse 25% 28% at 39% 15%,#01dbff75,transparent)}
+@keyframes barLight{0%,46%,52%{opacity:.13}45%,51%,100%{opacity:.97}}
+@media(prefers-reduced-motion:reduce){.barArt231 i:after{animation:none}}
+.barScene231:before{content:'';position:absolute;top:0;left:0;bottom:0;right:0;z-index:-1;background:linear-gradient(135deg,#05040df7,transparent 37%),linear-gradient(0deg,#07040efc,transparent 36%)}
+.barScene231 header,.barScene231 footer{position:absolute;left:5%;width:84%;text-shadow:0 2px 6px #000}
+.barScene231 header{top:6%}
+.barScene231 header small,.barScene231 footer b{display:block;letter-spacing:.15em;font-weight:800;color:var(--neon);text-transform:uppercase;font-size:.85em}
+.barScene231 header strong{display:block;font:bold italic 2.3em/1.1 Georgia,serif;color:#fff6ec;text-shadow:0 0 .32em var(--neon),0 3px 5px black}
+.barScene231 footer{bottom:6%;border-left:.16em solid var(--neon);padding:.5em 1em;background:linear-gradient(90deg,#08050dea,transparent);max-width:29em}
+.barScene231 footer div{margin-top:.3em}
+#barTV231{font-size:2.1vw}
+#barTV231 .barArt231 i{width:min(100vw,177.6vh);height:min(56.25vw,100vh)}
+#modal.bar231 .barArt231 i{width:100%;height:min(32.62vw,100vh);flex:none}
+#modal.bar231 .barMenu231{display:flex;flex-direction:column;border-left:1px solid var(--neon);background:linear-gradient(135deg,#22162c,#0e0b19 65%);padding:1em;padding-right:max(1em,env(safe-area-inset-right));box-sizing:border-box}
+#modal.bar231 .barHead231{display:flex;justify-content:space-between;align-items:center;min-height:42px;padding-right:46px}
+#modal.bar231 .barBalance231,#modal.bar231 .barRow231 b{color:var(--neon);white-space:nowrap}
+#modal.bar231 nav{display:flex;gap:.5em;margin:.5em 0}
+#modal.bar231 #mb button{font:700 1em/1.2 Arial,sans-serif!important;letter-spacing:0!important;text-transform:none!important;display:block;width:100%;height:auto!important;min-height:42px;color:white!important;background:#241c31!important;border:1px solid #55435e!important;border-radius:.4em!important;box-shadow:none!important;clip-path:none!important;margin:0 0 .4em;padding:.55em!important;text-shadow:none!important;cursor:pointer}
+#modal.bar231 #mb button[aria-pressed=true],#modal.bar231 #mb button:enabled:hover,#modal.bar231 #mb button:focus-visible{border-color:var(--neon)!important;color:var(--neon)!important}
+#modal.bar231 #mb button:disabled{opacity:.55}
+#modal.bar231 .barList231{overflow:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:0;flex:1;scrollbar-color:var(--neon) transparent;padding-bottom:env(safe-area-inset-bottom)}
+#modal.bar231 #mb .barRow231{display:flex;align-items:center;gap:.75em;text-align:left}
+#modal.bar231 .barRow231 img{height:2.6em;width:2.6em;object-fit:contain}
+#modal.bar231 .barRow231 span{flex:1}
+#modal.bar231 .barRow231 small{display:block;font:500 .8em/1.5 Arial;color:#dacbe6;white-space:pre}
+#modal.bar231 .barList231 h3{color:var(--neon);font-size:1.35em;margin:.5em 0}
+#modal.bar231 .barList231 p{font:inherit;color:#efe8ff;margin:.6em 0}
+@media(max-height:500px){#modal.bar231 .barMenu231{padding-top:4px;padding-bottom:4px}#modal.bar231 .barScene231 header strong{font-size:1.8em}#modal.bar231 nav{margin:.25em 0}#modal.bar231 .barScene231 footer{bottom:3%}}
+@media(orientation:portrait){body #modal.bar231 #mb{grid-template-columns:100%;grid-template-rows:min(56vw,37vh) 1fr}#modal.bar231 .barArt231 i{height:100%;width:min(100vw,65.78vh)}#modal.bar231 .barMenu231{border:0;border-top:1px solid var(--neon);padding-top:0}#modal.bar231 .barHead231{padding-right:0}#modal.bar231 .barScene231{font-size:14px}#modal.bar231 .barScene231 footer{bottom:0}#modal.bar231 .barScene231 header strong{font-size:1.6em}}
