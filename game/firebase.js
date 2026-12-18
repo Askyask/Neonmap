@@ -192,6 +192,7 @@ function listen() {
         mySlot = next;
       }
     }
+    window.invites2330?.syncPair(g);
     window.chat2328?.sync(g);
     const escortLoading = window.escort2328?.sync(g);
     renderLobby();
@@ -385,6 +386,70 @@ const heroes = {
   industrial: 'Механик',
   veteran: 'Ветеран'
 };
+// Keep a room subscription alive while claiming a seat. RTDB transactions can
+// otherwise see a cold null cache even after a successful one-time read.
+function joinInfo2331(v, who) {
+  if (!v || !v.blue || v.cityMap257 !== 'city56') return {error:'Комната не найдена. Попросите новое приглашение.'};
+  const members=v.members || {};
+  const occupied=slots.filter(k=>!!members[k]);
+  const existing=slots.find(k=>members[k]===who);
+  if(existing)return {seat:existing,existing:true};
+  const limit=Math.max(1,Math.min(slots.length,Number(v.limit)||2));
+  if(v.started)return {error:'Игра уже началась. Новые игроки могут войти только до старта; экран по приглашению доступен.'};
+  if(v.controllerMode==='single' && occupied.length)return {error:'В комнате уже подключён один контроллер. Хозяин может включить «Несколько контроллеров» до старта.'};
+  if(occupied.length>=limit)return {error:'Комната заполнена ('+occupied.length+'/'+limit+'). Хозяин может увеличить количество игроков до старта.'};
+  const seat=slots.find(k=>!members[k] && !!v[k]);
+  return seat?{seat,existing:false}:{error:'В комнате нет свободных игровых мест.'};
+}
+async function claimRoomSeat2331(target, who) {
+  let latest, firstResolve, firstReject, attached=false;
+  const first=new Promise((resolve,reject)=>{firstResolve=resolve;firstReject=reject;});
+  const receive=snap=>{latest=snap.val();firstResolve(latest);};
+  try{
+    // A value observer keeps a complete local snapshot alive throughout the
+    // transaction, including retries. It is removed even if joining fails.
+    attached=true;
+    target.on('value',receive,firstReject);
+    let initial=await timed265(first,'Поиск комнаты');
+    if(!initial)initial=(await timed265(target.once('value'),'Обновление комнаты')).val();
+    const initialCheck=joinInfo2331(initial,who);
+    if(initialCheck.error)throw Error(initialCheck.error);
+    for(let attempt=0;attempt<3;attempt++){
+      let absent=false, rejection='';
+      const result=await timed265(target.transaction(v=>{
+        absent=!v;
+        if(!v)return; // Never recreate a missing room or delete its state.
+        const info=joinInfo2331(v,who);
+        rejection=info.error||'';
+        if(rejection)return;
+        if(info.existing)return v;
+        v.members=v.members || {};
+        v.members[info.seat]=who;
+        if(!v.host)v.host=who;
+        v[info.seat].hero='merc';
+        return v;
+      },undefined,false),'Вход в комнату');
+      const actual=result.snapshot?.val();
+      const actualSeat=slots.find(k=>actual?.members?.[k]===who);
+      if(result.committed && actualSeat)return {state:actual,seat:actualSeat};
+      // No speculative state may be used to claim a seat. If the transaction
+      // started on a cold cache, re-read from the active subscription and retry.
+      if(absent || (!result.committed && !rejection)){
+        const fresh=(await timed265(target.once('value'),'Обновление комнаты')).val();
+        latest=fresh;
+        const check=joinInfo2331(fresh,who);
+        if(check.error)throw Error(check.error);
+        if(attempt<2)continue;
+        throw Error('Не удалось подтвердить вход. Обновите страницу и повторите подключение.');
+      }
+      const check=joinInfo2331(actual || latest,who);
+      throw Error(check.error || rejection || 'Не удалось подтвердить вход. Повторите подключение.');
+    }
+    throw Error('Не удалось подтвердить вход. Повторите подключение.');
+  }finally{
+    if(attached)target.off('value',receive);
+  }
+}
 async function connect() {
   if (!window.cityReady265 || joining || creatingRoom) return;
   joining = true;
@@ -394,30 +459,19 @@ async function connect() {
     let id = $('code').value.replace(/\s/g, '').toLowerCase();
     if (/^\d{6}$/.test(id)) {
       let v = (await timed265(db.ref('roomCodes/' + id).once('value'), 'Поиск комнаты')).val();
-      if (!v || v.expiresAt <= Date.now()) throw Error('Код не найден или истёк');
+      if (!v) throw Error('Код не найден или истёк');
+      // Use the database clock for short codes, not a potentially wrong device clock.
+      if(v.expiresAt <= Date.now()){
+        let offset=0;try{offset=Number((await timed265(db.ref('.info/serverTimeOffset').once('value'),'Время сервера',6000)).val())||0;}catch(e){}
+        if(v.expiresAt <= Date.now()+offset)throw Error('Код не найден или истёк');
+      }
       id = v.room;
     }
     if (!/^[a-f0-9]{32}$/.test(id)) throw Error('Неверный код');
     let target = db.ref('games20/' + id);
     stage265("Вход в комнату…");
-    const found = (await timed265(target.once('value'), 'Поиск комнаты')).val();
-    if (!found) throw Error('Комната не найдена. Попросите новое приглашение.');
-    let r = await timed265(target.transaction(v => {
-      if (!v) return;
-      v.members = v.members || {};
-      let existing = slots.find(k => v.members && v.members[k] === uid);
-      if (existing) return v;
-      if (v.started || Object.keys(v.members).length >= (Number(v.limit) || 2)) return;
-      if (v.controllerMode === 'single' && Object.keys(v.members || {}).length) return;
-      let k = slots.find(k => !v.members[k]);
-      if (!k) return;
-      v.members[k] = uid;
-      if (!v.host) v.host = uid;
-      v[k].hero = 'merc';
-      return v;
-    }), 'Вход в комнату');
-    if (!r.committed) throw Error('Комната заполнена или игра началась');
-    mySlot = slots.find(k => r.snapshot.val().members[k] === uid);
+    const joined=await claimRoomSeat2331(target,uid);
+    mySlot=joined.seat;
     detachRoom230();
     ref = target;
     try {
@@ -433,8 +487,11 @@ async function connect() {
     $('pad').style.removeProperty('pointer-events');
     $('pad').style.display = 'flex';
     listen();
+    return true;
   } catch (e) {
+    $('status').textContent=e.message;
     alert(e.message);
+    return false;
   } finally {
     joining = false;
     stage265('');

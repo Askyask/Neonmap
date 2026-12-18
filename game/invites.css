@@ -8,3 +8,5 @@
 .invite2330-switch,.invite2330-controller{display:block;border:1px solid #4faeb9;border-radius:5px;padding:9px 12px;text-decoration:none;text-align:center;color:#bcefff;background:#192f42;font:700 14px Arial,sans-serif}
 #invite2330-pair{width:min(370px,90%);margin:12px auto}
 .invite2330-copy{position:fixed;left:-10000px;top:0;width:1px;height:1px;opacity:0}
+
+.invite2331-seats{color:#a9e3ed;font:700 13px Arial,sans-serif;text-align:center}

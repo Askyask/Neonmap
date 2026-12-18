@@ -28,8 +28,8 @@ tv = async function () {
     if (!$('screen').style.display || $('screen').style.display === 'none' || !ref) return;
     controllerMode.value = oldMode;
     $('code').value = $('short').textContent.trim();
-    await connect();
-    if (!mySlot || !ref) return;
+    const joined=await connect();
+    if (!joined || !mySlot || !ref) return;
     if (oldMode === 'single') await ref.transaction(v => {
       if (!v || v.started) return v;
       v.controllerMode = 'single';
@@ -59,13 +59,14 @@ renderLobby = function () {
 };
 const connectOriginal173 = connect;
 connect = async function () {
-  await connectOriginal173();
-  if (deviceMode104 === 'pc' && mySlot && ref) {
+  const joined=await connectOriginal173();
+  if (joined && deviceMode104 === 'pc' && mySlot && ref) {
     document.body.classList.add('pc-direct');
     $('pair').style.display = 'none';
     renderLobby();
     draw();
   }
+  return joined;
 };
 const pcHint173 = document.getElementById('pc-control-hint104');
 if (pcHint173) {

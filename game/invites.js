@@ -76,8 +76,19 @@
     const block=invitationBlock();block.id='invite2330-pair';
     const controllerLink=el('a','invite2330-controller','Играть на этом устройстве');
     controllerLink.href=roomUrl(id,false);
+    const occupancy=el('div','invite2331-seats');occupancy.id='invite2331-seats';
+    occupancy.setAttribute('role','status');
     const help=el('small','invite2330-help','Для второго экрана отправьте приглашение. Для игры с телефона отсканируйте QR-код.');
-    block.append(controllerLink,help);pair.append(block);
+    block.append(occupancy,controllerLink,help);pair.append(block);
+  }
+  function syncPair(v) {
+    const node=$('invite2331-seats');
+    if(!node || !v)return;
+    const count=slots.filter(k=>!!v.members?.[k]).length;
+    const limit=v.controllerMode==='single'?1:Math.max(1,Math.min(slots.length,Number(v.limit)||2));
+    node.textContent=v.started?'ИГРА ИДЁТ':(v.controllerMode==='single'?'Контроллеры: ':'Игроки: ')+count+' / '+limit;
+    const button=$('invite2330-pair')?.querySelector('.invite2330-controller');
+    if(button)button.textContent=v.controllerMode==='single'&&count?'Подключить свой контроллер повторно':'Играть на этом устройстве';
   }
   function qrFor(id,target) {
     const url=roomUrl(id,false);
@@ -127,6 +138,6 @@
       return false;
     }finally{joining=false;stage265('');}
   }
-  window.invites2330={watch,roomUrl,roomId,appendLobby,pairUI,isRemoteDisplay:()=>!!remoteTarget&&ref===remoteTarget&&!mySlot};
+  window.invites2330={watch,roomUrl,roomId,appendLobby,pairUI,syncPair,isRemoteDisplay:()=>!!remoteTarget&&ref===remoteTarget&&!mySlot};
   window.modules230.add('invites');
 })();
