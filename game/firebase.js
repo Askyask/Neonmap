@@ -124,6 +124,7 @@ function detachRoom230() {
   window.shelters2318?.reset();
   window.barks2326?.reset();
   window.resetTaxi236?.();
+  window.resetEscort328?.();
   const old = activeSession230;
   activeSession230 = null;
   cancelAI230();
@@ -151,6 +152,7 @@ function listen() {
   observeRoom230(snap => {
     g = snap.val();
     window.syncTaxi236?.(g);
+    window.syncEscort328?.(g);
     window.bars231?.sync(g);
     window.club232?.sync(g);
     window.clinic233?.sync(g);
