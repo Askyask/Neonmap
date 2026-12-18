@@ -59,6 +59,12 @@ function playElizIntro() {
     controls.inert = false;
   }
   whenCity265(() => {
+    if (incomingInvite2330 !== null) {
+      loader.hidden = true;
+      finish();
+      window.invites2330?.watch(incomingInvite2330);
+      return;
+    }
     if (incoming && /^[a-f0-9]{32}$/.test(incoming)) {
       loader.hidden = true;
       finish();
@@ -102,11 +108,4 @@ window.modules230.add("intro");
    el.querySelector('small').textContent='ПОЕЗДКА · −'+trip.cost+' ¢';
    timer=setTimeout(()=>{el.hidden=true;window.taxi236Active=false;draw();},1500);
  };
-})();
-
-// Local comic interstitial, no additional room writes.
-(()=>{
- const el=document.createElement('div');el.id='escortLoader328';el.hidden=true;el.innerHTML='<div><span class="bed328">♥</span><strong>МИНУТКА ОТДЫХА</strong></div>';document.body.append(el);
- let last=null,timer=0;window.resetEscort328=()=>{clearTimeout(timer);last=null;el.hidden=true;};
- window.syncEscort328=v=>{if(!v?.started){window.resetEscort328();return;}const trip=v.escortRide328,seq=trip?.seq||0;if(last===null){last=seq;return;}if(last===seq)return;last=seq;if(!trip||v.battle||v.resultG)return;if(mySlot&&mySlot!==trip.slot&&!document.body.classList.contains('pc-direct'))return;clearTimeout(timer);el.hidden=false;timer=setTimeout(()=>{el.hidden=true;draw();},2400);};
 })();

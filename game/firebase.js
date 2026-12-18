@@ -165,7 +165,7 @@ function listen() {
       cancelAI230();
       return;
     }
-    scheduleBattleAI(g);
+    if (window.invites2330?.isRemoteDisplay()) cancelAI230();else scheduleBattleAI(g);
     observeDayAndSteps(g);
     let nextBattleKey = g.battle ? g.battle.key + '|' + (g.battle.pvp || '') : '';
     if (nextBattleKey && nextBattleKey !== battleLoadingKey) {
@@ -324,6 +324,7 @@ async function tv() {
     if (!short) throw Error('Не удалось создать код. Попробуйте снова.');
     const created = db.ref('games20/' + id);
     initial.members = {};
+    initial.roomCode2330 = short;
     initial.started = false;
     initial.limit = 2;
     initial.mode = 'free';
@@ -337,6 +338,8 @@ async function tv() {
     $('screen').style.display = 'block';
     $('room').textContent = 'Код: ' + short;
     $('short').textContent = short;
+    $('pair').style.display = 'block';
+    window.invites2330?.pairUI(id);
     let url = new URL(location.href);
     url.search = '';
     url.hash = '';
@@ -397,18 +400,14 @@ async function connect() {
     if (!/^[a-f0-9]{32}$/.test(id)) throw Error('Неверный код');
     let target = db.ref('games20/' + id);
     stage265("Вход в комнату…");
+    const found = (await timed265(target.once('value'), 'Поиск комнаты')).val();
+    if (!found) throw Error('Комната не найдена. Попросите новое приглашение.');
     let r = await timed265(target.transaction(v => {
-      if (!v) {
-        v = window.engine265(id);
-        v.members = {};
-        v.started = false;
-        v.limit = 2;
-        v.mode = 'free';
-      }
+      if (!v) return;
       v.members = v.members || {};
       let existing = slots.find(k => v.members && v.members[k] === uid);
       if (existing) return v;
-      if (v.started) return;
+      if (v.started || Object.keys(v.members).length >= (Number(v.limit) || 2)) return;
       if (v.controllerMode === 'single' && Object.keys(v.members || {}).length) return;
       let k = slots.find(k => !v.members[k]);
       if (!k) return;
@@ -568,6 +567,7 @@ function renderLobby() {
   if (!mySlot) return;
   if (g.controllerMode === 'single') {
     sharedLobby(el);
+    window.invites2330?.appendLobby(el);
     return;
   }
   let settings = document.createElement('section');
@@ -591,6 +591,7 @@ function renderLobby() {
   pickHead.textContent = 'ВЫБЕРИ ГЕРОЯ';
   el.append(pickHead);
   lobbyHeroCards(el, mySlot);
+  window.invites2330?.appendLobby(el);
   if (host) {
     let start = document.createElement('button');
     start.type = 'button';

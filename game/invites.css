@@ -1,0 +1,10 @@
+:root{--style9-230:1}
+.invite2330{display:grid;gap:6px;min-width:0;margin:9px 0;padding:9px;border:1px solid #477b88;border-radius:8px;background:#0d2334e8;color:#e2f7ff}
+.invite2330 .invite2330-button{width:100%;min-height:42px;padding:8px 12px;border:1px solid #69d9ed;border-radius:6px;color:#c3faff;background:linear-gradient(135deg,#174a5f,#173149);font:800 15px Arial,sans-serif;box-shadow:0 2px 12px #30c4e324;text-transform:uppercase;letter-spacing:.04em}
+.invite2330 .invite2330-status[hidden]{display:none!important}
+.invite2330-status{font:12px/1.4 Arial,sans-serif;color:#9ceccf}
+.invite2330-link{box-sizing:border-box;width:100%;min-width:0;padding:8px;font:14px Arial,sans-serif;color:#e1faff;border:1px solid #6cb8c9;background:#0d1927;border-radius:5px}
+.invite2330-help{font:12px/1.45 Arial,sans-serif;color:#b5c5d3}
+.invite2330-switch,.invite2330-controller{display:block;border:1px solid #4faeb9;border-radius:5px;padding:9px 12px;text-decoration:none;text-align:center;color:#bcefff;background:#192f42;font:700 14px Arial,sans-serif}
+#invite2330-pair{width:min(370px,90%);margin:12px auto}
+.invite2330-copy{position:fixed;left:-10000px;top:0;width:1px;height:1px;opacity:0}

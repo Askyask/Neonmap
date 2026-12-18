@@ -22,7 +22,7 @@ tv = async function () {
   ref = null;
   const controllerMode = $('controllerMode'),
     oldMode = controllerMode.value;
-  controllerMode.value = 'single';
+  controllerMode.value = oldMode;
   try {
     await tvRoomOriginal173();
     if (!$('screen').style.display || $('screen').style.display === 'none' || !ref) return;
@@ -30,7 +30,7 @@ tv = async function () {
     $('code').value = $('short').textContent.trim();
     await connect();
     if (!mySlot || !ref) return;
-    await ref.transaction(v => {
+    if (oldMode === 'single') await ref.transaction(v => {
       if (!v || v.started) return v;
       v.controllerMode = 'single';
       v.limit = 1;

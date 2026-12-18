@@ -39,6 +39,7 @@ function drawBattle(w, h) {
   (Array.isArray(b.events) ? b.events : []).slice(-3).forEach((e, i) => c.fillText(e, 12, h - 42 + i * 14));
 }
 const incoming = new URLSearchParams(location.search).get('room');
+const incomingInvite2330 = new URLSearchParams(location.search).get('invite');
 function avenueA(n) {
   return n % 12 === 1 || n % 12 === 2;
 }
