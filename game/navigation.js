@@ -378,7 +378,7 @@ function installNavigation230({
     home();
   };
   document.addEventListener('keydown', e => {
-    if (opened && e.key === 'Escape') {
+    if (!window.chat2328?.isOpen() && opened && e.key === 'Escape') {
       e.preventDefault();
       close();
     }

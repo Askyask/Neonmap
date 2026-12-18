@@ -113,7 +113,7 @@ battleRender = function () {
   });
 };
 window.addEventListener('keydown', e => {
-  if (deviceMode104 !== 'pc' || !g?.battle || $('modal').open || sharedSlot(g) !== mySlot) return;
+  if (window.escort2328?.isActive() || window.chat2328?.isOpen() || deviceMode104 !== 'pc' || !g?.battle || $('modal').open || sharedSlot(g) !== mySlot) return;
   const k = e.key.toLowerCase(),
     dirs = {
       arrowup: [0, -1],

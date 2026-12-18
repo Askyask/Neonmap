@@ -4,6 +4,24 @@ function randomI(v) {
   return v.rngI / 4294967296;
 }
 const cityKindsI = ['Неоновый фестиваль: магазин −20%', 'Экономический кризис: доход −30%', 'Технологическая выставка: магазин −10%'];
+// Synchronized news journal. Order shares the chat sequence but records are
+// separate, so older chat clients cannot erase city notices with a chat send.
+const cityNewsInfo2329 = [
+  {title:'Неоновый фестиваль', effect:'Покупки в магазинах дешевле на 20%.'},
+  {title:'Экономический кризис', effect:'Доход убежищ сокращён на 30%.'},
+  {title:'Технологическая выставка', effect:'Покупки в магазинах дешевле на 10%.'}
+];
+function cityNewsAppend2329(v, event, phase) {
+  if(!cityNewsInfo2329[event?.kind] || !Number.isInteger(event.kind)) return;
+  const records = Object.values(v.cityNews2329 || {}).filter(m =>
+    m && Number.isSafeInteger(m.id) && m.id > 0).sort((a,b)=>a.id-b.id).slice(-19);
+  const chat = v.chat2328 || {};
+  const lastMessage = Object.values(chat.messages || {}).reduce((n,m)=>Math.max(n,Number.isSafeInteger(m?.id)?m.id:0),0);
+  const id = Math.max(Number.isSafeInteger(chat.seq)?chat.seq:0,lastMessage,records[records.length-1]?.id || 0)+1;
+  if(!Number.isSafeInteger(id))return;
+  v.cityNews2329 = records.concat({id,kind:event.kind,phase,day:v.day,until:event.until});
+  v.chat2328 = {...chat,seq:id};
+}
 function cityPriceI(v) {
   return v.cityI?.kind === 0 ? .8 : v.cityI?.kind === 2 ? .9 : 1;
 }
@@ -68,6 +86,7 @@ collect = function (v, p) {
 };
 function cityDayI(v) {
   if (v.cityI && v.day >= v.cityI.until) {
+    cityNewsAppend2329(v,v.cityI,'end');
     delete v.cityI;
     v.nextCityI = v.day + 5 + Math.floor(randomI(v) * 6);
   }
@@ -76,7 +95,7 @@ function cityDayI(v) {
       kind: Math.floor(randomI(v) * 3),
       until: v.day + 1 + Math.floor(randomI(v) * 3)
     };
-    v.notice = cityKindsI[v.cityI.kind];
+    cityNewsAppend2329(v,v.cityI,'start');
   }
   Object.keys(v.eventsI || {}).forEach(k => {
     let z = v.eventsI[k];

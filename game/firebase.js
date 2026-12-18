@@ -123,8 +123,9 @@ function detachRoom230() {
   window.shops235?.reset();
   window.shelters2318?.reset();
   window.barks2326?.reset();
+  window.chat2328?.reset();
+  window.escort2328?.reset();
   window.resetTaxi236?.();
-  window.resetEscort328?.();
   const old = activeSession230;
   activeSession230 = null;
   cancelAI230();
@@ -152,7 +153,6 @@ function listen() {
   observeRoom230(snap => {
     g = snap.val();
     window.syncTaxi236?.(g);
-    window.syncEscort328?.(g);
     window.bars231?.sync(g);
     window.club232?.sync(g);
     window.clinic233?.sync(g);
@@ -160,6 +160,8 @@ function listen() {
     window.shelters2318?.sync(g);
     window.barks2326?.sync(g);
     if (!g) {
+      window.chat2328?.reset();
+      window.escort2328?.reset();
       cancelAI230();
       return;
     }
@@ -190,6 +192,8 @@ function listen() {
         mySlot = next;
       }
     }
+    window.chat2328?.sync(g);
+    const escortLoading = window.escort2328?.sync(g);
     renderLobby();
     if (!g.started) return;
     $('pair').style.display = 'none';
@@ -204,10 +208,10 @@ function listen() {
       battleRender();
       uiRoster96();
       if (!g.battle && g.offerC && g.offerC.to === mySlot && g.controllerMode !== 'single' && !$('modal').open) tradeReplyC();
-      if (g.turn === mySlot && p.police && !g.battle && !$('modal').open) policeMenu60();
+      if (g.turn === mySlot && p.police && !g.battle && !$('modal').open && !escortLoading) policeMenu60();
       if (g.turn === mySlot && g.notice && g.notice !== lastNotice) {
         lastNotice = g.notice;
-        if (/шаг/i.test(g.notice)) gameToast(g.notice);else alert(g.notice);
+        if (!escortLoading) { if (/шаг/i.test(g.notice)) gameToast(g.notice);else alert(g.notice); }
       }
       if (!g.notice) lastNotice = '';
     }

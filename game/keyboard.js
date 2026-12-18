@@ -1,5 +1,5 @@
 window.addEventListener('keydown', e => {
-  if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (window.escort2328?.isActive() || window.chat2328?.isOpen() || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
   const target = e.target;
   if (target instanceof HTMLElement && target.closest('input,textarea,select,[contenteditable="true"]')) return;
   const k = e.key.toLowerCase(),
