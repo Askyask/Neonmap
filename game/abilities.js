@@ -15,7 +15,7 @@ function human(u) {
 }
 function summon(b, u, k, n) {
   for (let i = 0; i < n; i++) {
-    if (alive(b, u.side).length >= 10) break;
+    if (alive(b, u.side).length >= (b.police100 && u.side === 'e' && k === 'policeofficer' ? 15 : 10)) break;
     let cells = [];
     for (let y = 0; y < 11; y++) for (let x = 0; x < 15; x++) if (free(b, x, y)) cells.push({
       x,

@@ -1,0 +1,9 @@
+:root{--style7-230:1}
+#bark2326{position:fixed;z-index:2147483647;left:clamp(14px,3vw,54px);bottom:clamp(72px,12vh,150px);width:min(530px,48vw);max-width:calc(100vw - 28px);display:flex;align-items:center;gap:12px;padding:8px 14px 8px 8px;box-sizing:border-box;background:linear-gradient(105deg,#201426f2,#0c101eea);border:1px solid #8d557f;border-left:4px solid #ff70d4;border-radius:8px;box-shadow:0 5px 18px #0009;color:#f9f0fa;pointer-events:none;user-select:none;font:600 clamp(16px,2vw,25px)/1.28 Arial,sans-serif;animation:barkAppear2326 .18s ease-out}
+#bark2326 img{width:clamp(56px,7.1vw,105px);height:clamp(56px,7.1vw,105px);border-radius:4px;object-fit:cover;object-position:center;flex:none;background:#2c2036}
+#bark2326 div{min-width:0;display:flex;flex-direction:column;gap:5px}
+#bark2326 strong{font-size:.67em;letter-spacing:.075em;color:#ff9cd9;text-transform:uppercase}
+#bark2326 span{overflow-wrap:anywhere}
+@keyframes barkAppear2326{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#bark2326{animation:none}}
+@media(max-width:600px){#bark2326{width:calc(100vw - 28px);bottom:9vh;font-size:16px}}

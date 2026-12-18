@@ -277,8 +277,8 @@ taxiMenu = function () {
 const enc100 = encounter92;
 encounter92 = function (key, q) {
   return q?.police100 ? {
-    army: ['shieldbearer', 'sniper', 'bandit', 'bandit'],
-    positions: [[13, 3], [13, 5], [12, 7], [13, 8]],
+    army: Array(6).fill('policeofficer'),
+    positions: [[13, 1], [13, 3], [13, 5], [13, 7], [13, 9], [14, 5]],
     name: 'Патруль'
   } : enc100(key, q);
 };

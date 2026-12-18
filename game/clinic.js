@@ -80,7 +80,7 @@ window.clinic233=(()=>{
       const state=await commit(s,v=>{
         if(v.clinicVisit233?.id===id&&v.clinicVisit233.seq>=seq)return false;
         v.clinicVisit233={id,slot,day,i,tab,seq};
-        delete v.visit232;delete v.barVisit231;
+        delete v.visit232;delete v.barVisit231;delete v.shelterVisit2318;
       },first);
       if(current!==s||seq!==s.seq)return;
       if(!state)throw Error();

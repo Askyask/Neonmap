@@ -3133,6 +3133,7 @@
     if(!mySlot||g.turn!==mySlot||g.battle)return;
     const p=g[mySlot],site=shelterAt237(p),z=site&&ownedHere237(g,p,site.id);
     if(!z){gameToast('Подойдите к своему убежищу');return;}
+    if(window.shelters2318?.supports(site.id))return window.shelters2318.open(site.id);
     panel='';const root=openPanel('Убежище · '+z.district),b=z.buildings;
     const run=(a,k,i)=>act60((v,p)=>manage237(v,p,site.id,a,k,i));
     if(p.hero==='industrial')line(root,'Золотые руки · скидка 20% уже учтена');
@@ -3180,6 +3181,8 @@
   }
   window.shelterSites237 = shelterSites237.map(site => ({...site}));
   window.ensureShelters237 = ensureShelters237;
+  // New presentation calls the same authoritative management logic as the original menu.
+  window.shelterManage2318 = manage237;
   const serviceDoors234=doors257.filter(d=>services234.symbol[d.service]);
   window.serviceDoors234=serviceDoors234;
   const native257 = p => Number.isInteger(p?.cityX) && Number.isInteger(p?.cityY);
@@ -3495,6 +3498,8 @@
       $('modal').close();
       oldUpdate60(v => resolvePolice257(v, kind));
     };
+    line(root, 'Патруль: 6 полицейских · АТК 4 · HP 8');
+    line(root, 'Подкрепление: 10% при гибели вызвать двоих (до 15 на поле)');
     line(root, 'Штраф ' + fine + ' ¢', 'Оплатить', () => action('fine'));
     line(root, 'Взятка ' + Math.ceil(fine * .7) + ' ¢ · задержание на 3 дня', 'Оплатить', () => action('bribe'));
     line(root, 'Потерять 100 XP', 'Согласиться', () => action('xp'));

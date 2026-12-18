@@ -100,7 +100,7 @@ window.shops235=(()=>{
     try{
       const v=await commit(s,v=>{
         v.shopVisit235={id,slot,i,day,seq};
-        delete v.barVisit231;delete v.visit232;delete v.clinicVisit233;
+        delete v.barVisit231;delete v.visit232;delete v.clinicVisit233;delete v.shelterVisit2318;
       },first);
       if(active!==s||seq!==s.seq)return;
       if(!v)throw Error();

@@ -43,6 +43,7 @@ function startBattle(v, key) {
     serial: 10,
     log: 'Бой начался'
   };
+  if (v.gangs?.[key]?.police100) v.battle.police100 = true;
   chosen.forEach((n, i) => {
     units['a' + i].rosterIndex = n;
     units['a' + i].hp = records[n].hp;

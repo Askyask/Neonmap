@@ -197,7 +197,7 @@ window.club232 = (() => {
     $('mb').replaceChildren(s.el,f);refresh(s,g[s.slot]);
     if(!modal.open)modal.showModal();
     try{
-      const state=await write(s,v=>{v.visit232={id:s.id,slot:s.slot,day:s.day,i:s.i,pulse:0};delete v.barVisit231},true);
+      const state=await write(s,v=>{v.visit232={id:s.id,slot:s.slot,day:s.day,i:s.i,pulse:0};delete v.barVisit231;delete v.shelterVisit2318},true);
       if(s!==player)return;
       if(!state)throw Error();
       s.ready=true;refresh(s,state[s.slot]);

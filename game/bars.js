@@ -75,6 +75,7 @@ window.bars231 = (() => {
     update(v=>{
       if(!matches(v,s) || (pulse>1 && v.barVisit231?.id!==id))return v;
       v.barVisit231={id,i,day,slot,pulse};
+      delete v.shelterVisit2318;
       return v;
     });
   }

@@ -121,6 +121,8 @@ function detachRoom230() {
   window.club232?.reset();
   window.clinic233?.reset();
   window.shops235?.reset();
+  window.shelters2318?.reset();
+  window.barks2326?.reset();
   window.resetTaxi236?.();
   const old = activeSession230;
   activeSession230 = null;
@@ -153,6 +155,8 @@ function listen() {
     window.club232?.sync(g);
     window.clinic233?.sync(g);
     window.shops235?.sync(g);
+    window.shelters2318?.sync(g);
+    window.barks2326?.sync(g);
     if (!g) {
       cancelAI230();
       return;
