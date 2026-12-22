@@ -138,7 +138,14 @@ function duelAction80(action, x, y, index, form) {
     if (!b?.pvp || v.members?.[mySlot] !== uid) return;
     let side = mySlot === v.turn ? 'a' : mySlot === b.pvp ? 'e' : null,
       u = b.units[b.active];
-    if (!side || u?.side !== side) return;
+    if (!side) return;
+    if (b.babyPendingId) {
+      const baby=b.units[b.babyPendingId], target=b.units[index];
+      if(action!=='babyBanish'||baby?.side!==side||!target||!babyBanish(b,baby.id,target.id))return;
+      while(!b.babyPendingId&&b.babyQueue?.length){const next=b.babyQueue.shift();if(b.units[next]?.hp>0)b.babyPendingId=next;}
+      advance(v);return v;
+    }
+    if (u?.side !== side) return;
     if (action === 'retreat') {
       finish(v, side === 'e');
       return v;
@@ -211,6 +218,7 @@ function sharedLobby(el) {
   controls.className = 'lobby-settings';
   lobbyPlayerCount(controls, n => lobbyChange(v => {
     v.limit = n;
+    window.bots2338?.uniqueHumans(v);
     return v;
   }));
   let activeSlots = slots.slice(0, g.limit);
@@ -226,6 +234,7 @@ function sharedLobby(el) {
     v.mode = m;
     return v;
   }));
+  window.bots2338?.lobby(controls,true);
   el.append(controls);
   let slot = activeSlots[lobbySeatG] || 'blue';
   let label = document.createElement('div');
@@ -240,8 +249,9 @@ function sharedLobby(el) {
   start.onclick = () => lobbyChange(v => {
     v.members = {};
     slots.slice(0, v.limit).forEach(k => v.members[k] = uid);
+    window.bots2338?.prepare(v);
     window.assignGennadyHome2313?.(v);
-      v.started = true;
+    v.started = true;
     return v;
   });
   el.append(start);
@@ -431,7 +441,7 @@ function tradeMenuC(target) {
   });
 }
 function validTradeC(v, o) {
-  if (!o || !nearby80A(v, o.from).includes(o.to)) return false;
+  if (!o || isBot2338(v,o.from) || isBot2338(v,o.to) || !nearby80A(v, o.from).includes(o.to)) return false;
   let a = v[o.from],
     b = v[o.to];
   if (![o.pay, o.ask].every(n => Number.isSafeInteger(n) && n >= 0) || a.cash < o.pay || b.cash < o.ask) return false;

@@ -114,7 +114,7 @@ const isSalvage2335=k=>['scrap','chip','rare'].includes(k);
 // failed backpack checks can reroll a successful/failed implant bonus.
 function lootRoll2335(v,p,key){
   let h=2166136261;
-  const slot=slots.find(k=>v[k]===p)||p.hero||'';
+  const slot=gameSlots2338(v).find(k=>v[k]===p)||p.hero||'';
   for(const ch of [v.seedF||0,v.day,slot,key,'luck2335'].join('|')){h=Math.imul(h^ch.charCodeAt(0),16777619);}
   h^=h>>>16;h=Math.imul(h,0x7feb352d);h^=h>>>15;h=Math.imul(h,0x846ca68b);h^=h>>>16;
   return (h>>>0)/4294967296;

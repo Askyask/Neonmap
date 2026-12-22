@@ -33,7 +33,7 @@ newGame = function (id) {
   return v;
 };
 function bossOwnedF(v, k) {
-  return slots.some(h => getRoster(v[h]).includes(k)) || Object.values(v.occupationC || {}).some(o => (o.guard || []).some(r => r.k === k));
+  return gameSlots2338(v).some(h => getRoster(v[h]).includes(k)) || Object.values(v.shelters237||{}).some(z=>(z.guard||[]).some(r=>r.k===k)) || Object.values(v.occupationC || {}).some(o => (o.guard || []).some(r => r.k === k));
 }
 function bossClaimF(v, k, h) {
   let z = v.bossF?.[k];
@@ -185,7 +185,7 @@ function ratsG(b, side, hero) {
   if (u) summon(b, u, 'rat', 2);
 }
 function activeG(v) {
-  return slots.filter(k => v.members?.[k] && (v[k].lives ?? 10) > 0);
+  return gameSlots2338(v).filter(k => v.members?.[k] && (v[k].lives ?? 10) > 0);
 }
 function resultTextG(v) {
   return v.resultG.winner ? 'ПОБЕДА: ' + labels[v.resultG.winner] : 'ПАРТИЯ ЗАВЕРШЕНА';
@@ -204,8 +204,8 @@ function checkResultG(v) {
 function nextTurnG(v) {
   if (checkResultG(v)) return;
   let order = activeG(v),
-    i = slots.indexOf(v.turn),
-    next = order.find(k => slots.indexOf(k) > i);
+    i = allSlots2338.indexOf(v.turn),
+    next = order.find(k => allSlots2338.indexOf(k) > i);
   if (!next) {
     v.day++;
     order.forEach(k => {

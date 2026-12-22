@@ -34,7 +34,9 @@ function lobbyHeroCards(parent, slot) {
     const marker = document.createElement('i');
     marker.textContent = g[slot]?.hero === key ? 'ВЫБРАН' : 'ВЫБРАТЬ';
     card.append(copy, marker);
+    if(globalThis.bots2338?.heroTaken(g,slot,key)){card.disabled=true;marker.textContent='ЗАНЯТ';}
     card.onclick = () => lobbyChange(v => {
+      if(globalThis.bots2338?.heroTaken(v,slot,key))return;
       v[slot].hero = key;
       return v;
     });

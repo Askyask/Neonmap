@@ -107,7 +107,7 @@ function installNavigation230({
     hero = g[slot];
     seen = hero.citySeen258 || {};
     blocked = new Set();
-    for (const k of slots) if (g.members?.[k] && k !== slot && (g[k].lives ?? 10) > 0) {
+    for (const k of gameSlots2338(g)) if (g.members?.[k] && k !== slot && (g[k].lives ?? 10) > 0) {
       let p = g[k];
       if (Math.hypot(p.cityX - hero.cityX, p.cityY - hero.cityY) <= 5) blocked.add(key(p.cityX, p.cityY));
     }

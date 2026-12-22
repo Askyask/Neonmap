@@ -39,7 +39,7 @@ function scheduleBattleAI(state) {
       if (++job.tries <= 3 && stepKey230(g?.battle) === key) job.timer = setTimeout(run, 560 * job.tries);else job230 = null;
     }
   }
-  job.timer = setTimeout(run, 560);
+  job.timer = setTimeout(run, isBot2338(state,state?.turn)?135:560);
 }
 function queueBattleAI(b) {
   if (!b || b.pvp || b.sandbox) return false;

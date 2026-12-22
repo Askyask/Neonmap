@@ -2409,7 +2409,7 @@
         for (const site of shelterSites237) {
           if (!visible(site.x - 1, site.y - 1, 3, 3)) continue;
           const state = g.shelters237?.[site.id];
-          const palette = { blue:'#43e6ff', red:'#ff5488', green:'#72ff9c', purple:'#c19aff' };
+          const palette = Object.fromEntries(allSlots2338.map(k=>[k,color2338(k)]));
           const col = state?.holder && state.holder!=='neutral' ? (palette[state.holder] || '#ffe27a') : '#d7a7ff';
           if (site.x!==x || site.y!==y) pointer56(c, site.x * 30 + 15, site.y * 30 + 15, 1.02, col, false);
           c.save(); c.textAlign='center'; c.font='bold 10px system-ui';
@@ -2421,19 +2421,14 @@
         }
       }
       if (roomView && g?.members) {
-        for (const k of slots) {
+        for (const k of gameSlots2338(g)) {
           if (k === g.turn || !g.members[k] || (g[k].lives ?? 10) <= 0) continue;
           const p = g[k],
             q = position257(p, k);
           if (Math.max(Math.abs(q.x - x), Math.abs(q.y - y)) > sight2335(g[g.turn]) || !visible(q.x - 1, q.y - 2, 3, 3)) continue;
           const px = q.x * 30 + 15,
             py = q.y * 30 + 21,
-            color = {
-              blue: '#43e6ff',
-              red: '#ff5488',
-              green: '#72ff9c',
-              purple: '#c19aff'
-            }[k];
+            color = color2338(k);
           let im = p.hero==="industrial"?industrialFrame2317(false,0):typeof frames100 !== 'undefined' ? frames100[kinds100.indexOf(p.hero || 'merc')]?.[0] : null;
           c.save();
           c.translate(px, py);
@@ -2921,7 +2916,7 @@
     return cityValid257(p.cityX, p.cityY) ? {
       x: p.cityX,
       y: p.cityY
-    } : nearest257(...spawn257[slot]);
+    } : nearest257(...(spawn257[slot]||spawn257.blue));
   }
   function revealCity258(p) {
     p.citySeen258 = p.citySeen258 || {};
@@ -2947,7 +2942,7 @@
     const q = position257(p, v.turn),
       x = q.x + dx,
       y = q.y + dy;
-    if (!cityValid257(x, y) || slots.some(k => {
+    if (!cityValid257(x, y) || gameSlots2338(v).some(k => {
       if (k === v.turn || !v.members?.[k] || (v[k].lives ?? 10) <= 0) return false;
       const r = position257(v[k], k);
       return r.x === x && r.y === y;
@@ -3107,7 +3102,7 @@
     for(const r of z.guard)if(r.until && r.until<=v.day){r.until=0;r.hp=types[r.k][2];}
     const defenders=z.guard.filter(r=>!r.until);
     // An original active owner's army defends its own starting shelter.
-    if(originalSlot2317(v,site) && z.holder===originalSlot2317(v,site) && v.members?.[originalSlot2317(v,site)] && !defenders.length){
+    if(originalSlot2317(v,site) && z.holder===originalSlot2317(v,site) && v.members?.[originalSlot2317(v,site)] && (v[originalSlot2317(v,site)]?.lives??10)>0 && !defenders.length){
       if(!duel80(v,originalSlot2317(v,site))){if(!healthRecords(v[originalSlot2317(v,site)]).some(r=>!r.until && types[r.k][3]<=3)){capture237(v,id);return true;}v.notice='Нет здоровых стартовых бойцов'; return false;}
       if(v.battle) v.battle.shelter237=id;
       return true;
@@ -3171,7 +3166,7 @@
   window.assignGennadyHome2313 = v => {
     if(v.cityMap257!=='city56'||v.started||v.gennadyHome2313)return v;
     ensureShelters237(v);
-    const keys=slots.filter(k=>v.members?.[k]),free=new Set(shelterSites237.map(s=>s.id)),homes={};
+    const keys=gameSlots2338(v).filter(k=>v.members?.[k]),free=new Set(shelterSites237.map(s=>s.id)),homes={};
     for(const k of keys){
       const id=district2317[v[k].hero];
       if(free.delete(id)) homes[k]=id;
@@ -3191,7 +3186,7 @@
     v.gennadyHome2313=true;return v;
   };
   function originalSlot2317(v,site){
-    return v.homes2317 ? slots.find(k=>v.homes2317[k]===site.id) : site.slot;
+    return v.homes2317 ? gameSlots2338(v).find(k=>v.homes2317[k]===site.id) : site.slot;
   }
   window.shelterSites237 = shelterSites237.map(site => ({...site}));
   window.ensureShelters237 = ensureShelters237;
@@ -3218,7 +3213,7 @@
   nearBar = p => native257(p) ? nearPlace(p, 'bar') : oldNearBar257(p);
   nearC = (p, k) => native257(p) ? atDoor257(p, g?.homes2317?shelterSites237.find(s=>s.id===g.homes2317[k]):homes257[k]) : oldNearC257(p, k);
   home60 = (v, p) => v.cityMap257 === 'city56' ? !!ownedHere237(v,p,shelterAt237(p)?.id) : oldHome257(v, p);
-  nearby80A = (v, k) => v.cityMap257 === 'city56' ? slots.filter(h => h !== k && v.members?.[h] && (v[h].lives ?? 10) > 0 && Math.abs(v[k].cityX - v[h].cityX) + Math.abs(v[k].cityY - v[h].cityY) <= 1) : oldNearby257(v, k);
+  nearby80A = (v, k) => v.cityMap257 === 'city56' ? gameSlots2338(v).filter(h => h !== k && v.members?.[h] && (v[h].lives ?? 10) > 0 && Math.abs(v[k].cityX - v[h].cityX) + Math.abs(v[k].cityY - v[h].cityY) <= 1) : oldNearby257(v, k);
   build60 = (v, p, k) => v.cityMap257 === 'city56' && !home60(v, p) ? false : oldBuild257(v, p, k);
   // Stage 4: shared street encounters, using the exact sandbox POI layout.
   const street257 = layout56.poi.map(([x, y, k, n, q, vertical, sector], id) => ({
@@ -3238,7 +3233,7 @@
   const oldBossPlace257 = bossPlaceF;
   bossPlaceF = function (v, k) {
     if (v.cityMap257 !== 'city56') return oldBossPlace257(v, k);
-    const cells = street257.filter(p => p.k === 2 && !v.gangs?.[p.key]?.bossF && !slots.some(h => v[h].cityX === p.x && v[h].cityY === p.y));
+    const cells = street257.filter(p => p.k === 2 && !v.gangs?.[p.key]?.bossF && !gameSlots2338(v).some(h => v[h].cityX === p.x && v[h].cityY === p.y));
     if (!cells.length) return false;
     const z = v.bossF[k],
       p = cells[(v.day * 97 + bosses80.indexOf(k) * 37 + (z.cycle || 0) * 71 + (v.seedF || 0) >>> 0) % cells.length];
@@ -3425,7 +3420,7 @@
     if (!p.taxi || p.police || v.battle || !taxiNear257(p) || !t || taxiNear257(p) === t) return false;
     const d = taxiDistances257(p).get(t.x + ',' + t.y),
       cost = d * 25;
-    if (!Number.isFinite(cost) || p.cash < cost || slots.some(k => k !== v.turn && v.members?.[k] && (v[k].lives ?? 10) > 0 && v[k].cityX === t.x && v[k].cityY === t.y)) return false;
+    if (!Number.isFinite(cost) || p.cash < cost || gameSlots2338(v).some(k => k !== v.turn && v.members?.[k] && (v[k].lives ?? 10) > 0 && v[k].cityX === t.x && v[k].cityY === t.y)) return false;
     p.cash -= cost;
     p.cityX = t.x;
     p.cityY = t.y;
@@ -3464,7 +3459,7 @@
     const ctx = map.getContext('2d'), sx = 390/W, sy = 220/H;
     const point = t => [15+t.x*sx,15+t.y*sy];
     let selected = null; const buttons = new Map();
-    const occupied = t => slots.some(k => k !== g.turn && g.members?.[k] && (g[k].lives ?? 10)>0 && g[k].cityX===t.x && g[k].cityY===t.y);
+    const occupied = t => gameSlots2338(g).some(k => k !== g.turn && g.members?.[k] && (g[k].lives ?? 10)>0 && g[k].cityX===t.x && g[k].cityY===t.y);
     const price = t => distances.get(t.x+','+t.y)*25;
     function paint(){
       ctx.fillStyle='#10101d';ctx.fillRect(0,0,420,250);
@@ -3547,10 +3542,10 @@
     }
     for (const k of nearby80A(g, mySlot)) {
       count++;
-      line(root, labels[k], 'Напасть', () => act60(v => {
+      line(root, playerLabel2338(g,k), 'Напасть', () => act60(v => {
         if (nearby80A(v, v.turn).includes(k)) duel80(v, k);
       }));
-      line(root, labels[k], 'Торговля', () => tradeMenuC(k));
+      if(!isBot2338(g,k))line(root, labels[k], 'Торговля', () => tradeMenuC(k));
     }
     if (g.offerC?.to === mySlot) {
       count++;
@@ -3627,7 +3622,7 @@
       roomRenderer257 = start(p.hero, false, false, true);
       roomKey257 = null;
     }
-    const key = [g.turn, w, h, JSON.stringify(g.occupationC || {}), JSON.stringify(g.shelters237 || {}), g.day, JSON.stringify(g.loot || {}), JSON.stringify(g.gangs || {}), JSON.stringify(g.eventsI || {}), JSON.stringify(g.escort257 || {}), ...slots.map(k => {
+    const key = [g.turn, w, h, JSON.stringify(g.occupationC || {}), JSON.stringify(g.shelters237 || {}), g.day, JSON.stringify(g.loot || {}), JSON.stringify(g.gangs || {}), JSON.stringify(g.eventsI || {}), JSON.stringify(g.escort257 || {}), ...gameSlots2338(g).map(k => {
       const q = g[k];
       return [g.members?.[k], q?.cityX, q?.cityY, q?.cityDir, q?.hero, q?.lives, q?.police, sight2335(q), JSON.stringify(q?.trophies2336||{}), Object.keys(q?.citySeen258 || {}).length].join(',');
     })].join(':');
@@ -3758,6 +3753,8 @@
     });
     return r;
   };
+  window.botCityAPI2338={W,H,valid:cityValid257,move:advanceCity257,streetAt:streetAt257,streets:street257,live:streetLive257,act:streetAction257,
+    shelterAt:shelterAt237,manage:manage237,siege:siege237,police:resolvePolice257};
   window.engine265 = newGame;
   if (location.search.includes('canal231')) start('merc', false, 'station');else if (new URLSearchParams(location.search).has('city')) start();
 })();

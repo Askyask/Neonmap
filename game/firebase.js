@@ -129,6 +129,7 @@ function detachRoom230() {
   const old = activeSession230;
   activeSession230 = null;
   cancelAI230();
+  window.bots2338?.cancel();
   if (old) old.target.off('value', old.receive);
 }
 function observeRoom230(receive) {
@@ -163,9 +164,10 @@ function listen() {
       window.chat2328?.reset();
       window.escort2328?.reset();
       cancelAI230();
+      window.bots2338?.cancel();
       return;
     }
-    if (window.invites2330?.isRemoteDisplay()) cancelAI230();else scheduleBattleAI(g);
+    if (window.invites2330?.isRemoteDisplay()) {cancelAI230();window.bots2338?.cancel();}else {scheduleBattleAI(g);window.bots2338?.schedule(g);}
     observeDayAndSteps(g);
     let nextBattleKey = g.battle ? g.battle.key + '|' + (g.battle.pvp || '') : '';
     if (nextBattleKey && nextBattleKey !== battleLoadingKey) {
@@ -185,7 +187,7 @@ function listen() {
     g.members = g.members || {};
     if (mySlot && g.started && g.controllerMode === 'single') {
       let next = sharedSlot(g);
-      if (next !== mySlot) {
+      if (!isBot2338(g,next) && next !== mySlot) {
         if ($('modal').open) $('modal').close();
         panel = '';
         selectedReserve = -1;
@@ -198,10 +200,10 @@ function listen() {
     renderLobby();
     if (!g.started) return;
     $('pair').style.display = 'none';
-    $('info').textContent = g.resultG ? resultTextG(g) : 'День ' + g.day + ' • ' + labels[g.turn];
+    $('info').textContent = g.resultG ? resultTextG(g) : 'День ' + g.day + ' • ' + playerLabel2338(g,g.turn);
     if (mySlot) {
       let p = g[mySlot];
-      $('stats').textContent = g.resultG ? resultTextG(g) : labels[mySlot] + ' | День ' + g.day + ' | ' + (g.turn === mySlot ? 'ВАШ ХОД' : 'Ход: ' + labels[g.turn]) + ' | ' + p.cash + ' ¢ | Ур. ' + level(p) + ' | ' + (g.turn === mySlot ? g.moves : 0) + ' шагов';
+      $('stats').textContent = g.resultG ? resultTextG(g) : labels[mySlot] + ' | День ' + g.day + ' | ' + (g.turn === mySlot ? 'ВАШ ХОД' : 'Ход: ' + playerLabel2338(g,g.turn)) + ' | ' + p.cash + ' ¢ | Ур. ' + level(p) + ' | ' + (g.turn === mySlot ? g.moves : 0) + ' шагов';
       if (g.turn !== mySlot && $('modal').open) $('modal').close();
       if (g.turn === mySlot && $('modal').open) {
         if (panel === 'shop') shop();else if (panel === 'inventory') inventory();else if (panel === 'mercs') mercs();else if (panel === 'bar') bar();
@@ -334,6 +336,7 @@ async function tv(config2332) {
     initial.mode = 'free';
     initial.owner = uid;
     initial.controllerMode = chosenMode2332;
+    initial.botMode2338 = 'normal';
     stage265('Сохраняем комнату…');
     await timed265(created.set(initial), 'Создание комнаты');
     detachRoom230();
@@ -378,8 +381,16 @@ const slots = ['blue', 'red', 'green', 'purple'],
     blue: 'Синий',
     red: 'Красный',
     green: 'Зелёный',
-    purple: 'Фиолетовый'
+    purple: 'Фиолетовый', orange:'Оранжевый', cyan:'Бирюзовый', gold:'Золотой', pink:'Розовый'
   };
+const extraSlots2338=['orange','cyan','gold','pink'];
+const allSlots2338=[...slots,...extraSlots2338];
+const gameSlots2338=v=>allSlots2338.filter(k=>!!v?.[k]);
+const isBot2338=(v,k)=>!!(k&&v?.bots2338?.[k]&&v.members?.[k]==='bot:'+k);
+const botMode2338=v=>['easy','normal','hard'].includes(v?.botMode2338)?v.botMode2338:'off';
+const color2338=k=>({blue:'#43e6ff',red:'#ff5488',green:'#72ff9c',purple:'#c19aff',orange:'#ff9a51',cyan:'#55e8ca',gold:'#ffe079',pink:'#ff85b7'})[k]||'#ffffff';
+const playerLabel2338=(v,k)=>(labels[k]||'Игрок')+(isBot2338(v,k)?' · БОТ':'');
+
 let mySlot = null;
 const heroes = {
   mutant: 'Мутант',
@@ -432,6 +443,7 @@ async function claimRoomSeat2331(target, who) {
         v.members[info.seat]=who;
         if(!v.host)v.host=who;
         v[info.seat].hero='merc';
+        window.bots2338?.uniqueHumans(v);
         return v;
       },undefined,false),'Вход в комнату');
       const actual=result.snapshot?.val();
@@ -571,7 +583,10 @@ function lobbyHeroCards(parent, slot) {
     let marker = document.createElement('i');
     marker.textContent = g[slot]?.hero === key ? 'ВЫБРАН' : 'ВЫБРАТЬ';
     card.append(copy, marker);
+    const unavailable=window.bots2338?.heroTaken(g,slot,key);
+    if(unavailable){card.disabled=true;card.title='Герой уже выбран';marker.textContent='ЗАНЯТ';}
     card.onclick = () => lobbyChange(v => {
+      if(window.bots2338?.heroTaken(v,slot,key))return;
       v[slot].hero = key;
       return v;
     });
@@ -647,6 +662,7 @@ function renderLobby() {
     v.mode = m;
     return v;
   }));
+  window.bots2338?.lobby(settings,host);
   el.append(settings);
   let pickHead = document.createElement('div');
   pickHead.className = 'lobby-section-title';
@@ -662,6 +678,7 @@ function renderLobby() {
     start.disabled = count !== g.limit;
     start.onclick = () => lobbyChange(v => {
       if (Object.keys(v.members || {}).length !== v.limit) return;
+      window.bots2338?.prepare(v);
       window.assignGennadyHome2313?.(v);
       v.started = true;
       return v;
