@@ -2,7 +2,7 @@
 window.club232 = (() => {
   const order=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
   const names=['Красное','Чёрное','Зеро'], tau=2*Math.PI, step=tau/37;
-  const color=n=>n===0?2:order.indexOf(n)%2?0:1;
+  const color=casinoColor2337;
   const modal=$('modal'), id=()=>crypto.getRandomValues(new Uint32Array(3)).join('-');
   const door=v=>v?.cityMap257==='city56' && v.started && !v.resultG && !v.battle && v[v.turn] && !v[v.turn].police &&
     casinoDoors232.find(d=>d.x===v[v.turn].cityX && d.y===v[v.turn].cityY);
@@ -55,7 +55,7 @@ window.club232 = (() => {
     const start=performance.now(),dur=matchMedia('(prefers-reduced-motion: reduce)').matches?150:3750;
     const from=s.angle,initial=s.orbit,base=s.radius;
     const end=tau*4-step*order.indexOf(a.n),finish=-tau*5;
-    s.caption.textContent=names[a.pick]+' · '+a.stake+' ¢ — Ставки сделаны.';
+    s.caption.textContent=names[a.pick]+' · '+a.stake+' ¢'+(a.boosted?' · Чип использован':'')+' — Ставки сделаны.';
     let last=-100;
     function tick(now){
       const t=Math.min(1,Math.max(0,(now-start)/dur));
@@ -73,7 +73,7 @@ window.club232 = (() => {
       if(t===1){
         clearTimeout(s.fallback);
         s.angle=-step*order.indexOf(a.n);s.orbit=0;
-        s.caption.textContent=a.n+' · '+names[color(a.n)]+'   '+(a.delta>0?' +':' ')+a.delta+' ¢';
+        s.caption.textContent=a.n+' · '+names[color(a.n)]+'   '+(a.delta>0?' +':' ')+a.delta+' ¢'+(a.boosted?' · Чип использован':'');
         done?.();
       }
     }
@@ -123,12 +123,17 @@ window.club232 = (() => {
   }
   function refresh(s,p){
     s.cash.textContent=p.cash+' ¢';
-    const stake=Number(s.amount.value);
+    const stake=Number(s.amount.value),chips=bagCount2333(p,'casinochip'),canChip=casinoCanChip2337(p,s.pick,stake);
+    if(!s.busy&&!canChip)s.useChip=false;
     s.form.querySelector('.odds232').textContent=s.busy?'Ставки закрыты':Number.isSafeInteger(stake)&&stake>=100&&stake<=p.cash?
-      names[s.pick]+'  ·  При победе +'+stake*(s.pick===2?35:1)+' ¢':'Минимальная ставка 100 ¢';
+      names[s.pick]+'  ·  При победе +'+stake*(s.pick===2?35:1)+' ¢'+(s.useChip&&canChip?' · Шанс '+((18/37+CASINO_CHIP_BONUS2337)*100).toFixed(1)+'%':''):'Минимальная ставка 100 ¢';
     s.play.disabled=s.busy || !s.ready || !Number.isSafeInteger(stake)||stake<100||stake>p.cash;
     s.play.textContent=s.busy?'Вращение…':!s.ready?'Подключение…':stake>p.cash?'Мало кредитов':!Number.isSafeInteger(stake)||stake<100?'Минимум 100 ¢':'Вращать';
     s.form.querySelectorAll('button:not(.play232), input').forEach(el=>el.disabled=s.busy||!s.ready);
+    s.chipToggle.disabled=s.busy||!s.ready||!canChip;
+    s.chipToggle.setAttribute('aria-pressed',String(!!s.useChip&&canChip));
+    s.chipToggle.textContent='Счастливый чип ×'+chips+(s.useChip&&canChip?' · Включён':' · +5 п.п.');
+    s.chipHint.textContent=!chips?'Нет чипов':s.pick===2?'Зеро без чипа':stake>CASINO_CHIP_CAP2337?'Чип действует до 2 000 ¢':s.useChip?'Один чип будет списан при подтверждении ставки.':'Используется на одну ставку до 2 000 ¢';
     s.items.replaceChildren();
     for(const [k,item] of Object.entries(goods)){
       if(!p.bag?.[k]||!Number.isFinite(item.sell))continue;
@@ -141,8 +146,9 @@ window.club232 = (() => {
   }
   async function deal(s,k){
     if(player!==s||s.busy||!s.ready)return;
-    const pick=s.pick,stake=Number(s.amount.value),n=Math.floor(Math.random()*37);
-    const spin={id:id(),stake,pick,n,delta:pick===color(n)?stake*(pick===2?35:1):-stake};
+    const pick=s.pick,stake=Number(s.amount.value),boosted=!k&&!!s.useChip;
+    // Fix the outcome before the transaction. Retries cannot reroll the wheel.
+    const spin=k?null:makeCasinoSpin2337(pick,stake,boosted,id());
     s.busy=true;refresh(s,g[s.slot]);
     try{
       const v=await write(s,(v,p)=>{
@@ -150,8 +156,8 @@ window.club232 = (() => {
           if(!(p.bag?.[k]>0) || !Number.isFinite(goods[k]?.sell))return false;
           p.bag[k]--;p.cash+=goods[k].sell;
         }else{
-          if(!Number.isSafeInteger(stake)||stake<100||stake>p.cash||!Number.isSafeInteger(p.cash+spin.delta))return false;
-          p.cash+=spin.delta;v.visit232.spin=spin;
+          if(v.visit232.spin?.id===spin.id||!applyCasinoSpin2337(p,spin))return false;
+          v.visit232.spin=spin;
         }
         delete v.notice;releaseJ(v);
       });
@@ -159,14 +165,14 @@ window.club232 = (() => {
       if(!v)throw Error();
       const complete=()=>{if(player===s){s.busy=false;refresh(s,v[s.slot])}};
       if(k){s.caption.textContent='Продано · +'+goods[k].sell+' ¢';complete()}
-      else animate(s,spin,()=>{
+      else {s.useChip=false;animate(s,spin,()=>{
         const chip=document.createElement('span');
         chip.textContent=spin.n;
         chip.className='chip232 c'+color(spin.n);
         s.history.prepend(chip);
         if(s.history.childElementCount>7)s.history.lastChild.remove();
         complete();
-      });
+      });}
     }catch(e){
       if(player===s){s.busy=false;s.caption.textContent='Операция не подтверждена. Проверьте баланс.';refresh(s,g[s.slot])}
     }
@@ -174,12 +180,14 @@ window.club232 = (() => {
   async function open(){
     const d=door(g);
     if(!d || g.turn!==mySlot || player)return;
-    const s=player=Object.assign(scene(),{slot:mySlot,id:id(),day:g.day,i:d.i,target:ref,sandbox:localCitySandbox,pick:0});
+    const s=player=Object.assign(scene(),{slot:mySlot,id:id(),day:g.day,i:d.i,target:ref,sandbox:localCitySandbox,pick:0,useChip:false});
     panel='casino232';modal.classList.add('club232');$('mt').textContent='Казино';
     const f=s.form=document.createElement('div');f.className='desk232';
-    f.innerHTML='<header>РУЛЕТКА <b></b></header><nav><button>Ставки</button><button>Продажа</button></nav><div class="bets232"><div class="options232"><button>Красное<small>1 к 1</small></button><button>Чёрное<small>1 к 1</small></button><button>Зеро<small>35 к 1</small></button></div><div class="amount232"><button aria-label="Уменьшить на 100">−</button><input aria-label="Ставка в кредитах" type="number" step="1" min="100" inputmode="numeric" value="100"><button aria-label="Увеличить на 100">+</button></div><button class="play232">Вращать</button><div class="odds232"></div><div class="tail232"><strong>ЗА ЭТИМ СТОЛОМ</strong><div class="history232"></div></div></div><div class="items232" hidden></div>';
+    f.innerHTML='<header>РУЛЕТКА <b></b></header><nav><button>Ставки</button><button>Продажа</button></nav><div class="bets232"><div class="options232"><button>Красное<small>1 к 1</small></button><button>Чёрное<small>1 к 1</small></button><button>Зеро<small>35 к 1</small></button></div><div class="amount232"><button aria-label="Уменьшить на 100">−</button><input aria-label="Ставка в кредитах" type="number" step="1" min="100" inputmode="numeric" value="100"><button aria-label="Увеличить на 100">+</button></div><div class="bonus2337"><button class="usechip2337" type="button" aria-pressed="false">Счастливый чип</button><small class="chiphint2337"></small></div><button class="play232">Вращать</button><div class="odds232"></div><div class="tail232"><strong>ЗА ЭТИМ СТОЛОМ</strong><div class="history232"></div></div></div><div class="items232" hidden></div>';
     const get=q=>f.querySelector(q);
     s.history=get('.history232');s.cash=get('header b');s.amount=get('input');s.play=get('.play232');s.items=get('.items232');
+    s.chipToggle=get('.usechip2337');s.chipHint=get('.chiphint2337');
+    s.chipToggle.onclick=()=>{if(player===s&&!s.busy&&s.ready&&casinoCanChip2337(g?.[s.slot],s.pick,Number(s.amount.value))){s.useChip=!s.useChip;refresh(s,g[s.slot]);}};
     function select(q,i){f.querySelectorAll(q+' button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))}
     for(const q of ['nav','.options232']){
       select(q,0);f.querySelectorAll(q+' button').forEach((b,i)=>b.onclick=()=>{

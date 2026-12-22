@@ -43,3 +43,7 @@ body #modal.club232 #mb{display:grid!important;grid-template-columns:60% 40%;hei
 @media(max-height:480px) and (orientation:landscape){.tail232{display:none}.odds232{margin:.5em 0}}
 @media(orientation:portrait) and (min-height:760px){.desk232 nav,.options232,.amount232{margin-bottom:2vh}.odds232{margin:2vh 0}}
 @media(min-height:400px) and (max-height:480px) and (orientation:landscape){.tail232{display:block;padding:.55em 0}.tail232 strong{display:none}.history232{margin:0;justify-content:center}}
+
+.bonus2337{display:grid;gap:4px;margin:0 0 .6em;text-align:center}
+#modal.club232 #mb .desk232 .usechip2337{min-height:40px!important;font-size:.84em!important;border-color:#af8a54!important}
+.chiphint2337{color:#d8b88f;font-size:.72em;line-height:1.25}

@@ -37,7 +37,7 @@ function startBattle(v, key) {
     key,
     instance230: Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'),
     round: 1,
-    energy: p.hero === 'veteran' ? 2 : 1,
+    energy: startingEnergy2335(p),
     units,
     reserve: reserve.join(','),
     serial: 10,
@@ -117,9 +117,9 @@ function finish(v, win) {
   if (win) {
     let reward = reward94(b.key, v.gangs[b.key]);
     p.cash += reward.cash;
-    p.xp += reward.xp;
+    gainXp2335(p,reward.xp);
     v.gangs[b.key].taken = v.day;
-  } else p.lives = Math.max(0, (p.lives ?? 10) - 1);
+  } else loseLife2335(p);
   v.notice = win ? 'Победа! +' + reward94(b.key, {
     ...v.gangs[b.key]
   }).cash + ' ¢, +' + reward94(b.key, v.gangs[b.key]).xp + ' XP' : 'Поражение. Потеряна жизнь героя';

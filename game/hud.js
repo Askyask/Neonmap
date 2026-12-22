@@ -447,6 +447,7 @@ function deploy217(v, side, x, y, index, form) {
   r.splice(index, 1);
   b[rk] = r.join(',');
   if (Array.isArray(b[ik])) b[ik].splice(index, 1);
+  teamItem2334(b,z);
   enter(b, z);
   return true;
 }

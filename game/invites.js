@@ -3,7 +3,7 @@
 (() => {
   'use strict';
   const roomPattern = /^[a-f0-9]{32}$/;
-  let remoteTarget = null;
+  let remoteTarget = null, pairing2332 = null;
   const roomId = () => roomPattern.test(String(ref?.key || '')) ? ref.key : null;
   function roomUrl(id,display=true) {
     if(!roomPattern.test(String(id || ''))) return null;
@@ -44,51 +44,111 @@
       gameToast('Ссылка на игровой экран скопирована');
     } else fallback(link,box);
   }
+  const manager2332 = (v,who) => !!(who && v && (v.owner===who || v.host===who));
+  const roomNeedsMulti2332 = v => !!v && (v.controllerMode==='single' || Number(v.limit)<2);
+  async function enableMulti2332(room) {
+    const who=uid;
+    if(!room || room!==ref)throw Error('Сначала откройте комнату.');
+    const result=await timed265(room.transaction(v=>{
+      if(!v || v.started || !manager2332(v,who))return;
+      const count=slots.filter(k=>!!v.members?.[k]).length;
+      // Preserve the connected seats and their chosen heroes. Only the mode
+      // and capacity of the pre-game lobby are changed.
+      v.controllerMode='multi';
+      v.limit=Math.min(slots.length,Math.max(2,count,Number(v.limit)||2));
+      return v;
+    },undefined,false),'Настройка комнаты');
+    if(!result.committed || result.snapshot?.val()?.controllerMode!=='multi')
+      throw Error('Изменить режим может создатель или хозяин комнаты до начала игры.');
+    return true;
+  }
+  async function switchMode2332(button) {
+    const room=ref;
+    button.disabled=true;
+    try{
+      await enableMulti2332(room);
+      if(ref===room)gameToast('Несколько контроллеров · можно приглашать игроков');
+    }catch(error){gameToast(error.message);}
+    finally{button.disabled=false;}
+  }
+  function liveCopyNodes2332(button,box) {
+    if(box.isConnected!==false)return {button,box};
+    const section=mySlot?$('lobby')?.querySelector('.invite2330'):pairing2332?.block;
+    return {button:section?.querySelector('.invite2330-button')||button,box:section?.querySelector('.invite2330-status')||box};
+  }
   function invitationBlock() {
     const section=el('section','invite2330');
     const button=el('button','invite2330-button','Пригласить');button.type='button';
     const status=el('div','invite2330-status');status.hidden=true;status.setAttribute('role','status');
-    button.addEventListener('click',()=>copy(button,status));
+    button.addEventListener('click',async()=>{
+      const room=ref;
+      button.disabled=true;
+      try{
+        if(g && !g.started && manager2332(g,uid) && roomNeedsMulti2332(g)) await enableMulti2332(room);
+        if(room!==ref)return;
+        const live=liveCopyNodes2332(button,status);
+        await copy(live.button,live.box);
+      }catch(error){gameToast(error.message);}
+      finally{button.disabled=false;}
+    });
     section.append(button,status);
     return section;
+  }
+  function modeControls2332(block,v) {
+    const line=el('small','invite2330-help');
+    line.textContent=manager2332(v,uid)?
+       'Приглашение игрока включает несколько контроллеров и минимум два места.':
+       'Открыт режим одного контроллера. Для отдельного игрока хозяин комнаты должен включить несколько контроллеров.';
+    block.append(line);
+    if(manager2332(v,uid)){
+      const change=el('button','invite2330-switch','Включить несколько контроллеров');change.type='button';
+      change.addEventListener('click',()=>switchMode2332(change));
+      const viewOnly=el('button','invite2330-viewonly','Только ссылка на экран');viewOnly.type='button';
+      viewOnly.addEventListener('click',()=>copy(viewOnly,block.querySelector('.invite2330-status')));
+      block.append(change,viewOnly);
+    }
   }
   function appendLobby(parent) {
     if(!roomId() || !g || g.started || !mySlot)return;
     const block=invitationBlock();
-    if(g.controllerMode==='single'){
-      block.append(el('small','invite2330-help','Один контроллер: по ссылке можно смотреть игру. Для отдельных игроков переключитесь на несколько контроллеров.'));
-      if((g.host||g.owner)===uid && Object.keys(g.members||{}).length===1){
-        const change=el('button','invite2330-switch','Несколько контроллеров');change.type='button';
-        change.addEventListener('click',()=>lobbyChange(v=>{
-          if((v.host||v.owner)!==uid || v.controllerMode!=='single' || Object.keys(v.members||{}).length!==1)return v;
-          v.controllerMode='multi';v.limit=Math.max(2,Number(v.limit)||2);return v;
-        }));
-        block.append(change);
-      }
-    }
+    if(roomNeedsMulti2332(g))modeControls2332(block,g);
     parent.append(block);
   }
   function pairUI(id) {
     const pair=$('pair');
     if(!pair)return;
-    const existing=$('invite2330-pair');
-    existing?.remove();
+    if(pairing2332?.block)pairing2332.block.remove();
+    $('invite2330-pair')?.remove();
     const block=invitationBlock();block.id='invite2330-pair';
     const controllerLink=el('a','invite2330-controller','Играть на этом устройстве');
     controllerLink.href=roomUrl(id,false);
     const occupancy=el('div','invite2331-seats');occupancy.id='invite2331-seats';
     occupancy.setAttribute('role','status');
+    const mode=el('div','invite2332-mode');
+    const settings=el('div','invite2332-settings');
     const help=el('small','invite2330-help','Для второго экрана отправьте приглашение. Для игры с телефона отсканируйте QR-код.');
-    block.append(occupancy,controllerLink,help);pair.append(block);
+    block.append(mode,occupancy,settings,controllerLink,help);pair.append(block);
+    pairing2332={block,mode,occupancy,settings,controllerLink,last:''};
   }
   function syncPair(v) {
-    const node=$('invite2331-seats');
-    if(!node || !v)return;
+    const ui=pairing2332;
+    if(!ui || !v)return;
     const count=slots.filter(k=>!!v.members?.[k]).length;
     const limit=v.controllerMode==='single'?1:Math.max(1,Math.min(slots.length,Number(v.limit)||2));
-    node.textContent=v.started?'ИГРА ИДЁТ':(v.controllerMode==='single'?'Контроллеры: ':'Игроки: ')+count+' / '+limit;
-    const button=$('invite2330-pair')?.querySelector('.invite2330-controller');
-    if(button)button.textContent=v.controllerMode==='single'&&count?'Подключить свой контроллер повторно':'Играть на этом устройстве';
+    ui.mode.textContent=v.controllerMode==='single'?'РЕЖИМ: ОДИН КОНТРОЛЛЕР':'РЕЖИМ: НЕСКОЛЬКО КОНТРОЛЛЕРОВ';
+    ui.occupancy.textContent=v.started?'ИГРА ИДЁТ':(v.controllerMode==='single'?'Контроллеры: ':'Игроки: ')+count+' / '+limit;
+    ui.controllerLink.textContent=v.controllerMode==='single'&&count?'Подключить свой контроллер повторно':'Играть на этом устройстве';
+    const signature=JSON.stringify([v.started,v.controllerMode,v.limit,manager2332(v,uid)]);
+    if(signature!==ui.last){
+      ui.last=signature;ui.settings.replaceChildren();
+      if(!v.started && roomNeedsMulti2332(v)){
+        // The same control is available on the creator's screen even when
+        // its player login has failed or belongs to a separate phone.
+        const status=el('div','invite2330-status');status.hidden=true;
+        ui.settings.append(status);
+        modeControls2332(ui.settings,v);
+      }
+    }
   }
   function qrFor(id,target) {
     const url=roomUrl(id,false);
@@ -138,6 +198,6 @@
       return false;
     }finally{joining=false;stage265('');}
   }
-  window.invites2330={watch,roomUrl,roomId,appendLobby,pairUI,syncPair,isRemoteDisplay:()=>!!remoteTarget&&ref===remoteTarget&&!mySlot};
+  window.invites2330={watch,roomUrl,roomId,appendLobby,pairUI,syncPair,enableMulti2332,isRemoteDisplay:()=>!!remoteTarget&&ref===remoteTarget&&!mySlot};
   window.modules230.add('invites');
 })();

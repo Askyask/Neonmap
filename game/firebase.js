@@ -288,8 +288,11 @@ function waitForBattleStart(b, token) {
     finish();
   });
 }
-async function tv() {
+async function tv(config2332) {
   if (!window.cityReady265 || creatingRoom || joining) return;
+  // Capture the chosen mode at the click, before asynchronous room/auth work.
+  const chosenMode2332=(config2332?.controllerMode ?? $('controllerMode').value)==='single'?'single':'multi';
+  const chosenLimit2332=chosenMode2332==='single'&&config2332?.pc===true?1:2;
   document.body.classList.add('tv-display');
   const controllerPad = $('pad');
   controllerPad.hidden = true;
@@ -327,13 +330,15 @@ async function tv() {
     initial.members = {};
     initial.roomCode2330 = short;
     initial.started = false;
-    initial.limit = 2;
+    initial.limit = chosenLimit2332;
     initial.mode = 'free';
-    initial.controllerMode = $('controllerMode').value;
+    initial.owner = uid;
+    initial.controllerMode = chosenMode2332;
     stage265('Сохраняем комнату…');
     await timed265(created.set(initial), 'Создание комнаты');
     detachRoom230();
     ref = created;
+    g = initial;
     mySlot = null;
     $('home').style.display = 'none';
     $('screen').style.display = 'block';

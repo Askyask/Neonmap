@@ -24,9 +24,10 @@ function army80(p, b, side) {
 function duel80(v, target) {
   let b = {
     pvp: target,
+    instance230: Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'),
     round: 1,
-    energy: v[v.turn].hero === 'veteran' ? 2 : 1,
-    enemyEnergy: v[target].hero === 'veteran' ? 2 : 1,
+    energy: startingEnergy2335(v[v.turn]),
+    enemyEnergy: startingEnergy2335(v[target]),
     units: {},
     serial: 20,
     log: 'Поединок игроков'
@@ -70,7 +71,7 @@ finish = function (v, win) {
           wins: Math.max(0, (q?.wins || 0) - 1)
         });
         p.cash += Math.floor(r.cash * .1);
-        p.xp += Math.floor(r.xp * .1);
+        gainXp2335(p,Math.floor(r.xp*.1));
       }
     }
     return;
@@ -87,7 +88,7 @@ finish = function (v, win) {
   });
   saveHealth(e, mirrored, v.day);
   let loser = win ? e : a;
-  loser.lives = Math.max(0, (loser.lives ?? 10) - 1);
+  loseLife2335(loser);
   v.notice = labels[win ? v.turn : b.pvp] + ' победил в поединке';
   delete v.battle;
 };
@@ -437,6 +438,9 @@ function validTradeC(v, o) {
   function ok(p, x) {
     return !x || (x.startsWith('i:') ? p.bag?.[x.slice(2)] > 0 : !!healthRecords(p)[Number(x.slice(2))]);
   }
+  const key2333=x=>typeof x==='string'&&x.startsWith('i:')?x.slice(2):null;
+  if(typeof o.give!=='string'||typeof o.take!=='string')return false;
+  if(!canReceive2333(a,key2333(o.take),key2333(o.give))||!canReceive2333(b,key2333(o.give),key2333(o.take)))return false;
   return ok(a, o.give) && ok(b, o.take) && countC(v, o.from) + Number(o.take.startsWith('f:')) - Number(o.give.startsWith('f:')) <= cap60(a) && countC(v, o.to) + Number(o.give.startsWith('f:')) - Number(o.take.startsWith('f:')) <= cap60(b);
 }
 function executeTradeC(v, o) {
@@ -482,7 +486,7 @@ function tradeReplyC() {
     ref.transaction(v => {
       let z = v?.offerC;
       if (!z || JSON.stringify(z) !== JSON.stringify(o) || v.members[z.to] !== uid || v.battle) return;
-      if (yes) executeTradeC(v, z);
+      if (yes&&!executeTradeC(v, z)) v.notice="Обмен отменён: нет места в рюкзаке или условия изменились.";
       delete v.offerC;
       return v;
     });

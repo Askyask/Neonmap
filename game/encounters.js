@@ -165,14 +165,16 @@ encounterI = function (v, p) {
   let z = v.eventsI?.[p.x + '_' + p.y];
   if (!z || z.taken) return false;
   if (z.kind < 5) return encounter93old(v, p);
+  const rewards2333=z.kind===5?['rare']:z.kind===6?['battery','repair']:z.kind===8?['antidote']:[];
+  if(rewards2333.length&&!canReceive2333(p,rewards2333)){v.notice=BAG_FULL2333;return false;}
   z.taken = v.day;
   p.bag = p.bag || {};
   if (z.kind === 5) {
-    p.bag.rare = (p.bag.rare || 0) + 2;
+    addBag2333(p,"rare",2);
     v.notice = 'Заброшенный склад: два редких модуля';
   } else if (z.kind === 6) {
-    p.bag.battery = (p.bag.battery || 0) + 1;
-    p.bag.repair = (p.bag.repair || 0) + 1;
+    addBag2333(p,"battery");
+    addBag2333(p,"repair");
     v.notice = 'Технический тайник: батарея и ремкомплект';
   } else if (z.kind === 7) {
     v.moves += 5;
@@ -180,11 +182,11 @@ encounterI = function (v, p) {
   } else if (z.kind === 8) {
     let loss = Math.min(p.cash, 350);
     p.cash -= loss;
-    p.bag.antidote = (p.bag.antidote || 0) + 1;
+    addBag2333(p,"antidote");
     v.notice = 'Аварийная лаборатория: −' + loss + ' ¢, найден антидот';
   } else {
     p.cash += 1200;
-    p.xp = (p.xp || 0) + 50;
+    gainXp2335(p,50);
     v.notice = 'Редкий тайник: +1200 ¢ и 50 XP';
   }
   return true;

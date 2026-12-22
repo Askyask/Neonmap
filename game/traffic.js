@@ -120,7 +120,7 @@ function traffic230({
   // Stage 2: decorative room traffic; no game state writes.
   let ambientSight260 = null;
   function ambientVisible260(x, y) {
-    return !ambientSight260 || (x - ambientSight260.x) ** 2 + (y - ambientSight260.y) ** 2 < 22500;
+    return !ambientSight260 || (x - ambientSight260.x) ** 2 + (y - ambientSight260.y) ** 2 < (ambientSight260.radius||150)**2;
   }
   function ambientBounds260() {
     const l = -ox / z,
@@ -128,7 +128,7 @@ function traffic230({
       r = l + cv.width / z,
       b = t + cv.height / z;
     const v = ambientSight260;
-    return v ? [Math.max(l, v.x - 150), Math.max(t, v.y - 150), Math.min(r, v.x + 150), Math.min(b, v.y + 150)] : [l, t, r, b];
+    const radius=v?.radius||150;return v ? [Math.max(l,v.x-radius),Math.max(t,v.y-radius),Math.min(r,v.x+radius),Math.min(b,v.y+radius)] : [l,t,r,b];
   }
   const trafficRoutes260 = new Map();
   function trafficRoute260(i, lane) {

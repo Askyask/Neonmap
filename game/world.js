@@ -152,7 +152,7 @@ function move(dx, dy) {
       p.x = x;
       p.y = y;
       releaseJ(v);
-      v.moves--;
+      spendMove2335(v,p);
       explore(p);
     }
     return v;
@@ -416,7 +416,7 @@ function draw() {
     b,
     d
   } of cells) {
-    if (d > 5 && !p.seen?.[x + '_' + y]) continue;
+    if (d > sight2335(p) && !p.seen?.[x + '_' + y]) continue;
     if (building(x, y)) house(x, y, a, b);else if (!road(x, y)) sprite('palm', a + 12, b + 4, 40, 55, true);
     if (d <= 5 && g.loot && g.loot[x + '_' + y] && !g.loot[x + '_' + y].taken) {
       rect(a + 20, b + 20, 24, 23, '#66502d');
@@ -447,7 +447,7 @@ function draw() {
     a,
     b,
     d
-  } of cells) if (d > 5) rect(a, b, 64, 64, p.seen?.[Math.round((a - ox) / sz) + '_' + Math.round((b - oy) / sz)] ? '#09081988' : '#090819');
+  } of cells) if (d > sight2335(p)) rect(a, b, 64, 64, p.seen?.[Math.round((a - ox) / sz) + '_' + Math.round((b - oy) / sz)] ? '#09081988' : '#090819');
 }
 ;
 window.modules230.add("world");

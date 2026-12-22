@@ -1821,6 +1821,10 @@
           id
         } = p,
         active = p === picked56 || p === target56;
+      if(roomView&&k===4){
+        const item=g?.loot?.[street257[id]?.key]?.type;
+        if(item)n=item==='scrap'?0:item==='chip'?1:item==='rare'||implantKey2335(item)?2:3;
+      }
       if (x === p.u && y === p.v) {
         if (vertical) px += px > x * 30 + 15 ? 14 : -14;else if (k === 0) py += 15;else py += py > y * 30 + 15 ? 16 : -28;
       }
@@ -2362,7 +2366,7 @@
         }
       }
       if (!roomView) marks56(c);else if (ready(imgs.street56)) {
-        for (const p of stops56) if (live56(p) && Math.max(Math.abs(p.u - x), Math.abs(p.v - y)) <= 5 && visible(p.u - 2, p.v - 3, 5, 5)) pin56(c, p, performance.now());
+        for (const p of stops56) if (live56(p) && Math.max(Math.abs(p.u - x), Math.abs(p.v - y)) <= sight2335(g?.[g.turn]) && visible(p.u - 2, p.v - 3, 5, 5)) pin56(c, p, performance.now());
       } else {
         for (const d of doors257) {
           if (!visible(d.x - 1, d.y - 1, 3, 3)) continue;
@@ -2393,6 +2397,14 @@
         }
       }
       if (roomView && g?.cityMap257 === 'city56') {
+        const owner=g[g.turn], radius=sight2335(owner);
+        for(const key of Object.keys(owner?.trophies2336||{})){
+          const [tx,ty]=key.split('_').map(Number);
+          if(!Number.isInteger(tx)||!Number.isInteger(ty)||!trophyItems2336(owner,key).length||
+             (tx-x)**2+(ty-y)**2>radius*radius||!visible(tx-1,ty-1,3,3))continue;
+          c.save();c.textAlign='center';c.font='bold 11px system-ui';c.lineWidth=3;c.strokeStyle='#110a1d';c.fillStyle='#ffe27a';
+          c.strokeText('◆ ТРОФЕЙ',tx*30+15,ty*30-18);c.fillText('◆ ТРОФЕЙ',tx*30+15,ty*30-18);c.restore();
+        }
         ensureShelters237(g);
         for (const site of shelterSites237) {
           if (!visible(site.x - 1, site.y - 1, 3, 3)) continue;
@@ -2413,7 +2425,7 @@
           if (k === g.turn || !g.members[k] || (g[k].lives ?? 10) <= 0) continue;
           const p = g[k],
             q = position257(p, k);
-          if (Math.max(Math.abs(q.x - x), Math.abs(q.y - y)) > 5 || !visible(q.x - 1, q.y - 2, 3, 3)) continue;
+          if (Math.max(Math.abs(q.x - x), Math.abs(q.y - y)) > sight2335(g[g.turn]) || !visible(q.x - 1, q.y - 2, 3, 3)) continue;
           const px = q.x * 30 + 15,
             py = q.y * 30 + 21,
             color = {
@@ -2725,11 +2737,11 @@
           py = (roomMotion258.fy + (y - roomMotion258.fy) * f) * 30 + 21;
         ctx.save();
         ctx.beginPath();
-        ctx.arc(px * z + ox, (py - 6) * z + oy, 150 * z, 0, Math.PI * 2);
+        ctx.arc(px * z + ox, (py - 6) * z + oy, sight2335(p)*30*z, 0, Math.PI * 2);
         ctx.clip();
         paintLocal(ctx, now, cv.width, cv.height, {
           x: px,
-          y: py - 6
+          y: py - 6, radius:sight2335(p)*30
         }, {
           z,
           ox,
@@ -2763,7 +2775,7 @@
         }
         const fx = px * z + ox,
           fy = (py - 6) * z + oy,
-          r = 5 * size;
+          r = sight2335(p) * size;
         const light = fog.createRadialGradient(fx, fy, r * .72, fx, fy, r);
         light.addColorStop(0, 'rgba(0,0,0,1)');
         light.addColorStop(1, 'rgba(0,0,0,0)');
@@ -2913,8 +2925,10 @@
   }
   function revealCity258(p) {
     p.citySeen258 = p.citySeen258 || {};
-    for (let b = Math.max(0, p.cityY - 5); b <= Math.min(H - 1, p.cityY + 5); b++) for (let a = Math.max(0, p.cityX - 5); a <= Math.min(W - 1, p.cityX + 5); a++) if ((a - p.cityX) ** 2 + (b - p.cityY) ** 2 <= 25) p.citySeen258[a + '_' + b] = true;
+    const radius=sight2335(p);
+    for (let b = Math.max(0, p.cityY - radius); b <= Math.min(H - 1, p.cityY + radius); b++) for (let a = Math.max(0, p.cityX - radius); a <= Math.min(W - 1, p.cityX + radius); a++) if ((a - p.cityX) ** 2 + (b - p.cityY) ** 2 <= radius*radius) p.citySeen258[a + '_' + b] = true;
   }
+  window.revealCity2335=revealCity258;
   function initCity257(v) {
     for (const k of slots) {
       const p = v[k];
@@ -2942,7 +2956,7 @@
     p.cityY = y;
     revealCity258(p);
     if (dx) p.cityDir = dx;
-    v.moves--;
+    spendMove2335(v,p);
     delete v.notice;
     return v;
   }
@@ -3099,7 +3113,7 @@
       return true;
     }
     if(!defenders.length){capture237(v,id);return true;}
-    const b={key:'shelter_'+id,guardJ:id,shelter237:id,instance230:Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'),round:1,energy:v[v.turn].hero==='veteran'?2:1,units:{},serial:20,log:'Бой за убежище'};
+    const b={key:'shelter_'+id,guardJ:id,shelter237:id,instance230:Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'),round:1,energy:startingEnergy2335(p),units:{},serial:20,log:'Бой за убежище'};
     if(!army80(p,b,'a')){v.notice='Нет здоровых стартовых бойцов';return false;}
     defenders.slice(0,10).forEach((r,n)=>{const key='e'+n,u=unit(r.k,'e',13-Math.floor(n/5)*2,1+n%5*2,key);u.hp=r.hp;u.rosterIndex=z.guard.indexOf(r);b.units[key]=u;});
     v.battle=b;b.hero80=p.hero;Object.values(b.units).forEach(u=>enter(b,u));ratsG(b,'a',b.hero80);advance(v);return true;
@@ -3254,10 +3268,7 @@
     v.eventsI = {};
     v.escort257 = {};
     for (const p of street257) {
-      if (p.k === 4) v.loot[p.key] = {
-        type: lootTypes257[p.n],
-        taken: 0
-      };
+      if (p.k === 4) v.loot[p.key] = cityCache2336(v,p.key,lootTypes257[p.n]);
       if (p.k === 2) v.gangs[p.key] = {
         taken: 0
       };
@@ -3292,19 +3303,22 @@
     }
     if (p.k === 4) {
       const z = v.loot[p.key];
-      h.bag[z.type] = (h.bag[z.type] || 0) + 1;
-      h.xp = (h.xp || 0) + (goods[z.type]?.xp || 0) * (h.hero === 'merc' ? 1.1 : 1);
-      z.taken = v.day;
-      v.notice = goods[z.type].name + ' +1';
+      const k=lootType2335(v,h,p.key,z.type);
+      if(!addBag2333(h,k)){v.notice=BAG_FULL2333;return false;}
+      gainXp2335(h,(goods[k]?.xp||0)*(h.hero==='merc'?1.1:1));
+      const extra=salvageBonus2335(h,k);
+      z.taken=v.day;
+      v.notice=goods[k].name+' +1'+(extra?' · металлоискатель: +'+extra+' ¢':'');
       return true;
     }
     if (p.k === 1) {
+      if(p.n===1&&!canReceive2333(h,"med")){v.notice=BAG_FULL2333;return false;}
       v.eventsI[p.key].taken = v.day;
       if (p.n === 0) {
         h.cash += 500;
         v.notice = '+500 кредитов';
       } else if (p.n === 1) {
-        h.bag.med = (h.bag.med || 0) + 1;
+        addBag2333(h,"med");
         v.notice = 'Аптечка +1';
       } else if (p.n === 2) {
         const loss = Math.min(200, h.cash);
@@ -3316,8 +3330,8 @@
         setArmyC(h, r);
         v.notice = 'Уличный медик: +5 HP';
       } else {
-        h.xp += 100;
-        v.notice = '+100 XP';
+        gainXp2335(h,100);
+        v.notice = '+'+(hasImplant2335(h,'neurochip')?110:100)+' XP';
       }
       return true;
     }
@@ -3329,9 +3343,13 @@
         const r = healthRecords(h),
           ready = r.filter(z => !z.until);
         if (ready.length) {
-          ready[Math.floor(randomI(v) * ready.length)].until = v.day + 1;
-          setArmyC(h, r);
-          v.notice = 'Один наёмник попал в больницу';
+          const target=ready[Math.floor(randomI(v)*ready.length)];
+          if(escortProtect2337(h))v.notice='Презерватив спас наёмника от больницы';
+          else{
+            target.until=v.day+1;
+            setArmyC(h,r);
+            v.notice='Один наёмник попал в больницу';
+          }
         } else v.notice = 'Нет доступных наёмников';
       } else if (roll < (h.hero === 'gennady' ? .85 : .9)) v.notice = 'Вечер прошёл спокойно';else {
         v.moves += 5;
@@ -3351,21 +3369,28 @@
     if (!b) return;
     if(b.shelter237){
       const id=b.shelter237,k=v.turn;
-      if(b.pvp){const enemy=v[b.pvp];saveHealth(v[k],b,v.day);saveHealth(enemy,{units:Object.fromEntries(Object.values(b.units).filter(u=>u.side==='e').map(u=>[u.id,{...u,side:'a'}]))},v.day);const loser=win?enemy:v[k];loser.lives=Math.max(0,(loser.lives??10)-1);delete v.battle;if(win)capture237(v,id);else{v.notice='Гарнизон отбил атаку';if(!checkResultG(v)&&!loser.lives)nextTurnG(v);}return;}
+      if(b.pvp){const enemy=v[b.pvp];saveHealth(v[k],b,v.day);saveHealth(enemy,{units:Object.fromEntries(Object.values(b.units).filter(u=>u.side==='e').map(u=>[u.id,{...u,side:'a'}]))},v.day);const loser=win?enemy:v[k];loseLife2335(loser);delete v.battle;if(win)capture237(v,id);else{v.notice='Гарнизон отбил атаку';if(!checkResultG(v)&&!loser.lives)nextTurnG(v);}return;}
       const z=v.shelters237[id],p=v[k];saveHealth(p,b,v.day);
       const guard={roster:z.guard.map(r=>r.k).join(','),healthRecords:z.guard};
       saveHealth(guard,{units:Object.fromEntries(Object.values(b.units).filter(u=>u.side==='e').map(u=>[u.id,{...u,side:'a'}]))},v.day);
       z.guard=healthRecords(guard);delete v.battle;
-      if(win)capture237(v,id);else{p.lives=Math.max(0,(p.lives??10)-1);v.notice='Гарнизон отбил атаку';if(!checkResultG(v)&&!p.lives)nextTurnG(v);}return;
+      if(win)capture237(v,id);else{loseLife2335(p);v.notice='Гарнизон отбил атаку';if(!checkResultG(v)&&!p.lives)nextTurnG(v);}return;
     }
     const key = b.key,
       boss = v.gangs?.[key]?.bossF;
+    const actor=v.turn, encounter=v.gangs?.[key], owner=v[actor], trophyKey=trophyKey2336(owner);
+    const eligible=!!(win&&v.started&&v.cityMap257==='city56'&&trophyKey&&encounter&&!encounter.taken&&
+      streetAt257.get(key)?.k===2&&trophyKey===key&&!b.sandbox&&!b.test&&!b.pvp&&!b.guardJ&&!b.siegeC&&!b.police100&&!encounter.police100&&
+      (!boss||v.bossF?.[boss]?.state==='wild'&&v.bossF[boss].key===key));
+    const drops=eligible?gangDrops2336(v,key,encounter,v.bossF?.[boss]?.cycle||0):[];
     if (win && !b.sandbox && !b.test && !b.pvp && !b.guardJ && !b.police100 && !v.gangs?.[key]) {
       delete v.battle;
       v.notice = 'Бой отменён. Противник уже недоступен. Награда не начислена.';
       return;
     }
     streetFinish257(v, win);
+    if(eligible&&!v.battle&&(boss?['reward','owned'].includes(v.bossF?.[boss]?.state):v.gangs?.[key]?.taken===v.day))
+      awardTrophies2336(v,actor,trophyKey,drops);
     if (v.cityMap257 === 'city56' && boss && win && !v.gangs?.[key] && streetAt257.get(key)?.k === 2) v.gangs[key] = {
       taken: v.day
     };
@@ -3554,10 +3579,19 @@
         if (g.turn === mySlot && atDoor257(g[mySlot], d)) menus[d.service]();
       });else line(root, d.title + ' · ' + (d.service === 'dungeon' ? 'Подземелье закрыто' : d.note || 'Внутренние помещения закрыты'));
     }
+    const location=trophyKey2336(p);
+    for(const k of trophyItems2336(p,location)){
+      const n=p.trophies2336[location][k],actor=mySlot;
+      count++;
+      line(root,'Трофей · '+goods[k].name+' ×'+n,canReceive2333(p,k)?'Забрать':'Рюкзак полон',()=>{
+        if(!canReceive2333(g?.[actor],k))return;
+        act60(v=>claimTrophy2336(v,actor,location,k,n));
+      });
+    }
     const street = streetAt257.get(p.cityX + '_' + p.cityY);
     if (street && street.k !== 0 && streetLive257(g, street)) {
       count++;
-      const title = street.k === 2 ? g.gangs[street.key].bossF ? 'Мини-босс' : 'Банда' : street.k === 4 ? goods[lootTypes257[street.n]].name : street.k === 3 ? 'Эскорт' : streetNames257[street.n];
+      const title = street.k === 2 ? g.gangs[street.key].bossF ? 'Мини-босс' : 'Банда' : street.k === 4 ? 'Тайник · '+(goods[g.loot[street.key]?.type]?.name||'Предмет') : street.k === 3 ? 'Эскорт' : streetNames257[street.n];
       line(root, title, street.k === 2 ? 'Атаковать' : 'Взаимодействовать', () => act60(v => streetAction257(v, street)));
     }
     if (!count) line(root, 'Подойди к отмеченной точке входа и нажми E.');
@@ -3595,7 +3629,7 @@
     }
     const key = [g.turn, w, h, JSON.stringify(g.occupationC || {}), JSON.stringify(g.shelters237 || {}), g.day, JSON.stringify(g.loot || {}), JSON.stringify(g.gangs || {}), JSON.stringify(g.eventsI || {}), JSON.stringify(g.escort257 || {}), ...slots.map(k => {
       const q = g[k];
-      return [g.members?.[k], q?.cityX, q?.cityY, q?.cityDir, q?.hero, q?.lives, q?.police, Object.keys(q?.citySeen258 || {}).length].join(',');
+      return [g.members?.[k], q?.cityX, q?.cityY, q?.cityDir, q?.hero, q?.lives, q?.police, sight2335(q), JSON.stringify(q?.trophies2336||{}), Object.keys(q?.citySeen258 || {}).length].join(',');
     })].join(':');
     if (key !== roomKey257) {
       roomKey257 = key;
@@ -3675,7 +3709,7 @@
     t('В обычных магазинах нет премиальных покупок',true,()=>
       serviceDoors234.filter(d=>d.service==='shop'||d.service==='premium').every(d=>
         Object.keys(goods).filter(k=>goods[k].buy).every(k=>
-          services234.offers({cityX:d.x,cityY:d.y},k)===((goods[k].buy>=300)===(d.service==='premium')))));
+          services234.offers({cityX:d.x,cityY:d.y},k)===(d.service==='premium'||services234.localStock.has(k)))));
     t('Убежище доступно', true, () => {
       let v = fresh();
       place(v, homes257.blue);

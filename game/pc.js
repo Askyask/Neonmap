@@ -17,38 +17,22 @@ const tvRoomOriginal173 = tv;
 tv = async function () {
   if (deviceMode104 !== 'pc') return tvRoomOriginal173();
   if (creatingRoom || joining) return;
+  const selected = $('controllerMode').value==='single'?'single':'multi';
   detachRoom230();
   mySlot = null;
   ref = null;
-  const controllerMode = $('controllerMode'),
-    oldMode = controllerMode.value;
-  controllerMode.value = oldMode;
-  try {
-    await tvRoomOriginal173();
-    if (!$('screen').style.display || $('screen').style.display === 'none' || !ref) return;
-    controllerMode.value = oldMode;
-    $('code').value = $('short').textContent.trim();
-    const joined=await connect();
-    if (!joined || !mySlot || !ref) return;
-    if (oldMode === 'single') await ref.transaction(v => {
-      if (!v || v.started) return v;
-      v.controllerMode = 'single';
-      v.limit = 1;
-      v.mode = 'free';
-      v.members = {
-        blue: uid
-      };
-      v.host = uid;
-      return v;
-    });
-    document.body.classList.add('pc-direct');
-    $('pair').style.display = 'none';
-    setDeviceMode104('pc');
-    renderLobby();
-    draw();
-  } finally {
-    controllerMode.value = oldMode;
-  }
+  // The room is created with the chosen settings; never rewrite mode,
+  // player limit or members after joining.
+  await tvRoomOriginal173({controllerMode:selected,pc:true});
+  if (!$('screen').style.display || $('screen').style.display === 'none' || !ref) return;
+  $('code').value = $('short').textContent.trim();
+  const joined=await connect();
+  if (!joined || !mySlot || !ref) return;
+  document.body.classList.add('pc-direct');
+  $('pair').style.display = 'none';
+  setDeviceMode104('pc');
+  renderLobby();
+  draw();
 };
 const renderLobbyOriginal173 = renderLobby;
 renderLobby = function () {

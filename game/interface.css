@@ -865,3 +865,54 @@ html body:not(.battle-sandbox):not(.city-sandbox):not(.tv-display):not(.pc-direc
 #lobby .hero-pick-art174 img[src*="/octopus/"],
 #lobby .hero-pick-art174 img[src*="/gennady/"]{left:0!important;top:0!important;width:100%!important;height:100%!important;object-fit:cover;object-position:50% 12%}
 #lobby .hero-pick-art174 img[src*="/octopus/"]{object-position:50% 40%}
+
+/* 2.3.33 · compact inventory, actual stack occupancy and pixel icons */
+.bag2333{color:#dcd6ec;font-family:system-ui,Arial,sans-serif;max-width:710px;margin:0 auto;display:grid;gap:10px}
+.bag2333-status{display:flex;justify-content:space-between;align-items:center;font:800 13px/1.3 ui-monospace,Consolas,monospace;color:#baf8ff}
+.bag2333-status span{color:#ffe981}.bag2333-full{color:#ff95a4}
+.bag2333-meter{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}.bag2333-meter i{height:5px;background:#303040;border-radius:2px}.bag2333-meter i.filled{background:#63dee3}
+.bag2333-warning{font-size:11px;color:#ffbd89;margin:0}
+.bag2333-gear{padding:9px;background:#171423;border:1px solid #4d4663;border-radius:10px}
+.bag2333-gear>strong{font:800 11px ui-monospace,Consolas,monospace;color:#aeb4d2}
+.bag2333-gearslots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:7px}
+.bag2333-gearcell{border:1px dashed #59506e;border-radius:7px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:41px;color:#a3a0b5;font-size:10px}
+.bag2333-socket{font-size:21px;line-height:1;color:#77718f}.bag2333-gearcell .bag2333-icon{width:28px;height:28px}
+.bag2333-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#modal .bag2333-tabs button{font-size:11px;min-width:0;padding:8px 2px;min-height:36px;background:#171324;color:#b8b2c7;border:1px solid #41394f;border-radius:7px}
+#modal .bag2333-tabs button.active{color:#aefaff;border-color:#59dce7;background:#14313b}
+.bag2333-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;align-items:stretch}
+.bag2333 .common{--rarity:#a8abb9}.bag2333 .uncommon{--rarity:#58d48a}.bag2333 .rare{--rarity:#60a7ff}.bag2333 .epic{--rarity:#b87bfa}.bag2333 .legendary{--rarity:#ffd367}
+#modal .bag2333-slot{position:relative;min-height:76px;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;border:1px solid var(--rarity,#3c384c);border-bottom:3px solid var(--rarity,#3c384c);border-radius:8px;background:linear-gradient(145deg,#262035,#12101b);color:#f5f0ff;padding:4px 2px;overflow:hidden}
+#modal .bag2333-slot.selected{outline:2px solid #f8efcb;outline-offset:-3px;background:#302742}
+#modal .bag2333-slot.empty{border:1px dashed #3c384d;min-height:76px;background:#161320;color:#514a65;font-size:20px}
+.bag2333-icon{display:block;flex:none;width:38px;height:38px;background-image:url('media/inventory2333.png');background-repeat:no-repeat;background-size:3400% 100%;image-rendering:pixelated}
+.bag2333-icon.unknown{display:grid;place-items:center;background:none;font-size:24px;color:#a8abb9}
+.bag2333-name{max-width:100%;font-size:9px;line-height:1.1;text-align:center;overflow-wrap:anywhere}
+.bag2333-qty{position:absolute;right:3px;top:3px;background:#080812db;color:#f9f4ff;border-radius:3px;padding:2px 3px;font:800 10px ui-monospace,Consolas,monospace}
+.bag2333-empty{grid-column:1/-1;text-align:center;color:#aaa4ba;font-size:12px;padding:6px;margin:0}
+.bag2333-detail{border:1px solid var(--rarity,#59506e);border-radius:9px;background:#17131f;padding:10px;display:grid;gap:7px;font-size:12px}
+.bag2333-detailhead{display:flex;align-items:center;gap:9px}.bag2333-detailhead .bag2333-icon{width:48px;height:48px}
+.bag2333-detailhead strong{color:#f7f0fc;font-size:15px;display:block}.bag2333-detailhead small{color:var(--rarity);font-size:11px}.bag2333-detail p{margin:0;line-height:1.4}
+.bag2333-sell{color:#f6d98a}.bag2333-hint{color:#bbb4cc}.bag2333-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.bag2333-actions:empty{display:none}
+#modal .bag2333-actions button{font-size:12px;padding:8px 12px;min-height:38px;border-radius:7px}
+#modal .bag2333-use{color:#121b22!important;background:#71f0ce!important;border-color:#71f0ce!important;font-weight:800}
+#modal .bag2333-drop{background:#211b2a;color:#b9b1c6;border-color:#665370}
+#modal .bag2333-danger{background:#572535;color:#ffd6d9;border-color:#ee758d}
+.bag2333-confirm{flex-basis:100%;color:#ffadb8}
+@media(max-width:600px){.bag2333-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.bag2333{gap:8px}.bag2333 .bag2333-slot{min-height:70px}.bag2333-icon{width:34px;height:34px}.bag2333-name{font-size:10px}}
+
+#modal .bag2333-target{min-width:0;flex:1 1 150px;color:#f5efff;background:#252035;min-height:38px;border:1px solid #6d6381;border-radius:7px;padding:6px;font-size:12px}
+.icon235 .bag2333-icon{width:38px;height:38px;margin:auto}
+
+/* Compact, readable implant equipment on mobile controllers. */
+.bag2335-equipped{flex-direction:column;gap:3px;padding:6px 4px;border:1px solid #387c87;background:#122633;min-width:0;text-align:center}
+.bag2335-equipped>span:not(.bag2333-icon){overflow-wrap:anywhere;line-height:1.25;color:#c6f0f0;font-weight:600}
+#modal .bag2335-unequip{min-width:0;max-width:100%;width:100%;padding:5px 3px;min-height:32px;font-size:10px;white-space:normal;line-height:1.15;border-radius:5px}
+#modal .bag2335-unequip:disabled{opacity:.5}
+
+/* Private trophies remain on the battle tile until they fit the backpack. */
+.bag2336-trophies{display:grid;gap:5px;padding:9px;border:1px solid #847047;background:#272135;border-radius:8px;color:#ffe6a8}
+.bag2336-trophies>strong{font-size:11px}
+.bag2336-trophyrow{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:6px;font-size:11px}
+.bag2336-trophyrow .bag2333-icon{width:30px;height:30px}
+#modal .bag2336-trophyrow button{min-height:34px;font-size:11px;padding:5px 8px;border-radius:6px;white-space:normal}

@@ -30,11 +30,15 @@ const services234 = (() => {
       if(old[d.code]){d.title=old[d.code];d.note=''}
     }
   }
+  // Essentials and basic combat supplies are available in each district.
+  // The central premium store offers the full catalogue, excluding scrap.
+  const localStock=new Set([...lootBasic2336,'bigmed']);
   function offers(p,key){
+    if(!Object.prototype.hasOwnProperty.call(goods,key)||!goods[key].buy)return false;
     if(!Number.isInteger(p?.cityX))return true;
     const kind=sites.get(p.cityX+','+p.cityY)?.service;
-    return !!goods[key]?.buy && (kind==='premium'?goods[key].buy>=300:kind==='shop'&&goods[key].buy<300);
+    return kind==='premium'||kind==='shop'&&localStock.has(key);
   }
-  return {assign,symbol,offers};
+  return {assign,symbol,offers,localStock};
 })();
 window.modules230.add('services');

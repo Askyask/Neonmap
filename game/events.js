@@ -54,13 +54,14 @@ newGame = function (id) {
 function encounterI(v, p) {
   let z = v.eventsI?.[p.x + '_' + p.y];
   if (!z || z.taken) return false;
+  if(z.kind===1&&!canReceive2333(p,"bigmed")){v.notice=BAG_FULL2333;return false;}
   z.taken = v.day;
   p.bag = p.bag || {};
   if (z.kind === 0) {
     p.cash += 500;
     v.notice = 'Тайник: +500 кредитов';
   } else if (z.kind === 1) {
-    p.bag.bigmed = (p.bag.bigmed || 0) + 1;
+    addBag2333(p,"bigmed");
     v.notice = 'Найдена большая аптечка';
   } else if (z.kind === 2) {
     let loss = Math.min(p.cash, 200);
@@ -74,8 +75,8 @@ function encounterI(v, p) {
     setArmyC(p, r);
     v.notice = 'Уличный медик: +5 HP отряду';
   } else {
-    p.xp += 100;
-    v.notice = 'Терминал данных: +100 XP';
+    gainXp2335(p,100);
+    v.notice = 'Терминал данных: +'+(hasImplant2335(p,'neurochip')?110:100)+' XP';
   }
   return true;
 }
@@ -205,7 +206,7 @@ function guardBattleJ(v, h, o) {
     instance230: Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'),
     guardJ: h,
     round: 1,
-    energy: v[v.turn].hero === 'veteran' ? 2 : 1,
+    energy: startingEnergy2335(v[v.turn]),
     units: {},
     serial: 20,
     log: 'Бой с гарнизоном'
@@ -267,7 +268,7 @@ finish = function (v, win) {
     setArmyC(holder, healthRecords(holder).concat(o.guard));
     captureC(v, h, k);
   } else {
-    p.lives = Math.max(0, (p.lives ?? 10) - 1);
+    loseLife2335(p);
     v.notice = 'Гарнизон отбил атаку';
     if (!checkResultG(v) && p.lives === 0) nextTurnG(v);
   }

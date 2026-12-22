@@ -88,15 +88,15 @@ window.bars231 = (() => {
       if(!matches(v,s))return v;
       const p=v[v.turn], cost=price(v,p);
       p.bag=p.bag||{};
-      if(buy && p.cash>=cost){p.cash-=cost;p.bag.drink=(p.bag.drink||0)+1}
-      else if(!buy && p.bag.drink>0){p.bag.drink--;v.moves+=5}
+      if(buy && p.cash>=cost){if(!addBag2333(p,"drink")){v.notice=BAG_FULL2333;return v}p.cash-=cost}
+      else if(!buy){cityItem2334(v,s.slot,"drink")}
       return v;
     });
     if(localCitySandbox)render(s);
   }
   function render(s) {
     const p=g[g.turn], size=getRoster(p).length, cap=cap60(p), count=p.bag?.drink||0;
-    const cost=price(g,p), key=[size,cap,count,cost,p.cash,g.moves,s.tab,s.unit,p.upgrades?.diplomat].join('/');
+    const cost=price(g,p), key=[size,cap,count,cost,p.cash,g.moves,s.tab,s.unit,p.upgrades?.diplomat,bagSize2333(p)].join('/');
     if(key===s.key)return;
     s.key=key;
     const root=s.root, list=root.querySelector('.barList231');
@@ -112,9 +112,9 @@ window.bars231 = (() => {
     };
     if(s.tab===1) {
       item('h3','Энергетик');
-      item('p','+5 шагов до конца дня · Осталось '+g.moves);
+      item('p','+3 шага до конца дня · Осталось '+g.moves);
       item('p','В рюкзаке × '+count);
-      item('button','Купить за '+cost+' ¢',()=>order(s,true)).disabled=p.cash<cost;
+      item('button','Купить за '+cost+' ¢',()=>order(s,true)).disabled=p.cash<cost||!canReceive2333(p,'drink');
       item('button','Выпить из рюкзака',()=>order(s,false)).disabled=!count;
     } else {
       const fee=k=>Math.floor(prices[k]*(p.upgrades?.diplomat ? .95 : 1));

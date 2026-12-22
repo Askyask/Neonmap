@@ -84,7 +84,7 @@ finish = function (v, win) {
     z.state = 'reward';
     z.claimant = h;
     v[h].cash += 2700;
-    v[h].xp += 950;
+    gainXp2335(v[h],950);
     let hired = bossClaimF(v, k, h);
     v.notice = 'Мини-босс ' + types[k][0] + ' побеждён! ' + (hired ? 'Присоединился к отряду.' : 'Освободите место и заберите награду в меню бойцов.');
   }
@@ -216,7 +216,9 @@ function nextTurnG(v) {
     next = order[0];
   }
   v.turn = next;
-  v.moves = 36 + (v[next].upgrades?.nav ? 3 : 0);
+  v.moves = turnSteps2335(v[next]);
+  v[next].stridePhase2335=0;
+  if((v[next].sneakerTurns2334||0)>0){v.moves+=3;v[next].sneakerTurns2334--;v[next].sneakerBonusDay2334=v.day;}
   explore(v[next]);
 }
 const finishG = finish;
@@ -333,12 +335,20 @@ const itemsH = {
   med: ['Аптечка +5 HP', 150],
   bigmed: ['Большая аптечка +15 HP', 400],
   repair: ['Ремкомплект +10 HP роботу', 250],
-  grenade: ['Граната: 4 урона по области', 300],
+  grenade: ['Граната: 1 урон в игровой области', 300],
   emp: ['ЭМИ: оглушение роботов', 450],
   stim: ['Стимулятор: +2 атаки на 2 действия', 350],
   battery: ['Батарея: +2 энергии', 500],
   shield: ['Щит: поглощает следующий удар', 400],
-  antidote: ['Антидот: снимает яд и кислоту', 150]
+  antidote: ['Антидот: снимает яд и кислоту', 150],
+  pills: ['Таблетки: +1 атака отряду до конца боя', 450],
+  helmet: ['Каска: +1 HP отряду до конца боя', 450],
+  pistol: ['Пистолет: 2 урона выбранному противнику', 350],
+  adrenaline: ['Адреналин: временный возврат бойца с 1 HP', 900],
+  defib: ['Дефибриллятор: возвращает бойца с 1 HP', 1500],
+  smoke: ['Дымовая шашка: защита от прямых атак до следующего раунда', 300],
+  energyshield: ['Энергетический щит: поглощает до 3 урона', 450],
+  cocktail: ['Боевой коктейль: +2 атаки, −1 HP до конца боя', 350]
 };
 Object.keys(itemsH).forEach(k => {
   let [name, buy] = itemsH[k];
@@ -348,6 +358,44 @@ Object.keys(itemsH).forEach(k => {
     sell: Math.floor(buy / 2)
   };
 });
+// City items are actual inventory entries, not combat menu placeholders.
+goods.joker={name:'Карта джокера',buy:1800,sell:900};
+goods.sneakers={name:'Кроссовки',buy:550,sell:275};
+goods.casinochip={name:'Счастливый чип',buy:250,sell:125};
+goods.condom={name:'Презерватив',buy:150,sell:75};
+for(const [k,d] of Object.entries(implantDefs2335))goods[k]={name:d.name,buy:d.buy,sell:Math.floor(d.buy/2)};
+const COMBAT_ITEM_LIMIT2334=2;
+function battleTargets2334(b,side,k){
+  if(!b)return [];
+  const units=Object.values(b.units||{});
+  if(['battery','emp','pills','helmet'].includes(k))return [];
+  if(['adrenaline','defib'].includes(k))return units.filter(u=>u.side===side&&u.hp<=0&&!u.temp&&Number.isInteger(u.rosterIndex)&&!u.revived2334);
+  if(['grenade','pistol'].includes(k))return units.filter(u=>u.side!==side&&u.hp>0);
+  return units.filter(u=>u.side===side&&u.hp>0);
+}
+function teamItem2334(b,u){
+  if(!u||u.temp||!Number.isInteger(u.rosterIndex)||u.hp<=0)return;
+  const perks=b.teamItems2334?.[u.side];
+  if(perks?.pills&&!u.pills2334)u.pills2334=true;
+  if(perks?.helmet&&!u.helmet2334){u.helmet2334=true;u.extra=(u.extra||0)+1;u.hp++;}
+}
+function revive2334(b,z,side,temporary){
+  if(!z||z.side!==side||z.hp>0||z.temp||!Number.isInteger(z.rosterIndex)||z.revived2334||alive(b,side).length>=10)return false;
+  // Treat a large unit's entire footprint as occupied; never overlap units.
+  let cells=[];
+  for(let y=0;y<11;y++)for(let x=0;x<15;x++)if(fits(b,z,x,y))cells.push({x,y});
+  cells.sort((a,c)=>hexDist(z,a)-hexDist(z,c)||a.y-c.y||a.x-c.x);
+  if(!cells.length)return false;
+  z.x=cells[0].x;z.y=cells[0].y;z.hp=1;
+  z.revived2334=true;z.adrenaline2334=temporary;
+  z.done=true;z.wait=false;z.ret=false;z.def=false;z.hidden=false;z.stunned=false;z.turnStarted=false;
+  for(const f of ['bleed','bleedPower','venom','venomWeak','acid','shotTime','shotWeak','smokeUntil2334','shieldH','shieldPoints2334'])delete z[f];
+  // No second entry ability, summon or replacement roster record.
+  teamItem2334(b,z);
+  // A helmet does not turn a 1-HP revive into a larger revive.
+  z.hp=1;
+  return true;
+}
 function maxHpH(u) {
   return types[u.k][2] + (u.extra || 0);
 }
@@ -356,12 +404,23 @@ function itemH(v, slot, k, id) {
     p = v[slot];
   if (!b || !p || !itemsH[k] || !(p.bag?.[k] > 0)) return false;
   let side = slot === v.turn ? 'a' : slot === b.pvp ? 'e' : null;
-  if (!side || b.units[b.active]?.side !== side || b.itemH?.[side] === b.round) return false;
+  if (!side || b.aiPending || b.babyPendingId || b.units[b.active]?.side !== side || b.units[b.active]?.hp<=0 || b.itemH?.[side] === b.round || (b.itemCount2334?.[side]||0)>=COMBAT_ITEM_LIMIT2334) return false;
   let z = b.units[id],
     own = z?.hp > 0 && z.side === side,
     enemy = z?.hp > 0 && z.side !== side,
     ek = side === 'a' ? 'energy' : 'enemyEnergy';
-  if (k === 'battery') {
+  if(k==='pills'||k==='helmet'){
+    const allies=alive(b,side).filter(u=>!u.temp&&Number.isInteger(u.rosterIndex));
+    if(!allies.length||b.teamItems2334?.[side]?.[k])return false;
+    const flags=b.teamItems2334||(b.teamItems2334={});
+    (flags[side]||(flags[side]={}))[k]=true;
+    allies.forEach(u=>teamItem2334(b,u));
+  }else if(k==='adrenaline'||k==='defib'){
+    if(!revive2334(b,z,side,k==='adrenaline'))return false;
+  }else if(k==='pistol'){
+    if(!enemy||z.smokeUntil2334>b.round)return false;
+    damage(b,z,2);
+  }else if (k === 'battery') {
     if (b[ek] >= 10) return false;
     b[ek] = Math.min(10, b[ek] + 2);
   } else if (k === 'emp') {
@@ -370,7 +429,7 @@ function itemH(v, slot, k, id) {
     targets.forEach(u => u.stunned = true);
   } else if (k === 'grenade') {
     if (!enemy) return false;
-    alive(b).filter(u => u.side !== side && dist(z, u) <= 1).forEach(u => damage(b, u, 4));
+    alive(b).filter(u => u.side !== side && dist(z, u) <= 1).forEach(u => damage(b, u, 1));
   } else {
     if (!own) return false;
     if (['med', 'bigmed', 'repair'].includes(k)) {
@@ -380,8 +439,17 @@ function itemH(v, slot, k, id) {
       if (z.stimH) return false;
       z.stimH = 2;
     } else if (k === 'shield') {
-      if (z.shieldH) return false;
+      if (z.shieldH||z.shieldPoints2334>0) return false;
       z.shieldH = true;
+    } else if(k==='energyshield'){
+      if(z.shieldH||z.shieldPoints2334>0)return false;
+      z.shieldPoints2334=3;
+    } else if(k==='smoke'){
+      if(z.smokeUntil2334>b.round)return false;
+      z.smokeUntil2334=b.round+1;
+    } else if(k==='cocktail'){
+      if(z.cocktail2334||z.hp<=1||maxHpH(z)<=1)return false;
+      z.cocktail2334=true;z.extra=(z.extra||0)-1;z.hp--;
     } else if (k === 'antidote') {
       if (!z.venom && !z.venomWeak && !z.acid) return false;
       z.venom = z.venomWeak = z.acid = 0;
@@ -389,12 +457,13 @@ function itemH(v, slot, k, id) {
   }
   p.bag[k]--;
   (b.itemH || (b.itemH = {}))[side] = b.round;
+  const counts=b.itemCount2334||(b.itemCount2334={});counts[side]=(counts[side]||0)+1;
   eventLog(b, itemsH[k][0]);
   return true;
 }
 const atkH = atk;
 atk = function (u) {
-  return atkH(u) + (u.stimH ? 2 : 0);
+  return atkH(u) + (u.stimH ? 2 : 0)+(u.pills2334?1:0)+(u.cocktail2334?2:0);
 };
 const finishActionH = finishAction;
 finishAction = function (u) {
@@ -408,41 +477,55 @@ damage = function (b, t, n, u) {
     eventLog(b, 'Щит поглотил урон');
     return;
   }
+  if(t.hp>0&&n>0&&t.shieldPoints2334>0){
+    const absorbed=Math.min(n,t.shieldPoints2334);t.shieldPoints2334-=absorbed;n-=absorbed;
+    eventLog(b,'Энергетический щит поглотил '+absorbed+' урона');
+    if(n<=0)return;
+  }
   damageH(b, t, n, u);
 };
+const canHit2334=canHit;
+canHit=function(b,u,t){return !(t?.smokeUntil2334>b.round)&&canHit2334(b,u,t)};
 combatItem80 = function () {
   let b = g?.battle;
   if (!b || !mySlot) return;
   let slot = mySlot,
     side = slot === g.turn ? 'a' : slot === b.pvp ? 'e' : null;
   if (!side || b.units[b.active]?.side !== side) return;
+  if(b.aiPending||b.babyPendingId)return;
   panel = 'itemsH';
-  let root = openPanel('Расходники — 1 за раунд');
+  let root = openPanel('Расходники · '+(b.itemCount2334?.[side]||0)+' / '+COMBAT_ITEM_LIMIT2334);
   let p = g[slot];
+  const room=ref,panelUid=uid,round=b.round,active=b.active,instance=b.instance230,battleKey=b.key,opponent=b.pvp;
+  const matchesBattle=v=>v?.battle?.instance230===instance&&v.battle?.key===battleKey&&v.battle?.pvp===opponent&&v.battle?.round===round&&v.battle?.active===active;
+  if((b.itemCount2334?.[side]||0)>=COMBAT_ITEM_LIMIT2334){line(root,'Лимит на бой исчерпан');return;}
   if (b.itemH?.[side] === b.round) {
-    line(root, 'Расходник уже использован');
+    line(root, 'В этом раунде расходник уже использован');
     return;
   }
   let sel = document.createElement('select');
-  alive(b).forEach(u => {
+  const itemList=Object.keys(itemsH).filter(k=>p.bag?.[k]>0);
+  const targetIds=new Set(itemList.flatMap(k=>battleTargets2334(b,side,k).map(u=>u.id)));
+  Object.values(b.units).filter(u=>targetIds.has(u.id)).forEach(u => {
     let o = document.createElement('option');
     o.value = u.id;
-    o.textContent = (u.side === side ? 'Свой: ' : 'Враг: ') + types[u.k][0] + ' ' + u.hp + ' HP';
+    o.textContent = (u.hp<=0?'Погибший: ':u.side === side ? 'Свой: ' : 'Враг: ') + types[u.k][0] + ' ' + Math.max(0,u.hp) + ' HP';
     sel.append(o);
   });
   root.append(sel);
-  line(root, 'Выберите цель (для батареи и ЭМИ не нужна)');
+  line(root,'Выберите цель. Таблетки, каска, батарея и ЭМИ не требуют цели.');
   Object.keys(itemsH).filter(k => p.bag?.[k] > 0).forEach(k => line(root, itemsH[k][0] + ' ×' + p.bag[k], 'Использовать', () => {
-    let id = sel.value,
-      round = b.round,
-      active = b.active;
+    const id=sel.value;
+    if(ref!==room||mySlot!==slot||uid!==panelUid)return;
     panel = '';
     $('modal').close();
-    ref.transaction(v => {
-      if (!v || v.members?.[slot] !== uid || v.battle?.round !== round || v.battle?.active !== active || !itemH(v, slot, k, id)) return;
+    if(!room&&localBattleSandbox){update(v=>{if(matchesBattle(v)&&itemH(v,slot,k,id)){if(!alive(v.battle,'a').length||!alive(v.battle,'e').length||v.battle.units[active]?.hp<=0)advance(v);}return v;});return;}
+    if(!room)return;
+    room.transaction(v => {
+      if (ref!==room||!v||v.members?.[slot]!==panelUid||!matchesBattle(v)||!itemH(v,slot,k,id))return;
       if (!alive(v.battle, 'a').length || !alive(v.battle, 'e').length || v.battle.units[active]?.hp <= 0) advance(v);
       return v;
-    }).catch(e => alert(e.message));
+    }).then(r=>{if(!r.committed&&ref===room)gameToast('Расходник не применён: цель или условия изменились');}).catch(e => alert(e.message));
   }));
   if (!Object.keys(itemsH).some(k => p.bag?.[k] > 0)) line(root, 'Нет боевых расходников');
 };

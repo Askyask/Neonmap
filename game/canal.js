@@ -18,7 +18,7 @@ const canal231 = (() => {
     p.x = x;
     p.y = y;
     if (dx) p.canalDir = dx;
-    if (!localCitySandbox) v.moves--;
+    if (!localCitySandbox) spendMove2335(v,p);
     if (zone(p)) {
       p.seen = p.seen || {};
       p.seen[x + '_' + y] = true;

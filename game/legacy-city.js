@@ -292,7 +292,7 @@ finish = function (v, win) {
   delete v.battle;
   delete p.police;
   p.incidents = 0;
-  if (!win) p.lives = Math.max(0, (p.lives ?? 10) - 1);
+  if (!win) loseLife2335(p);
   v.notice = win ? 'Патруль отступил' : 'Поражение от полиции';
   if (!checkResultG(v) && p.lives === 0) nextTurnG(v);
 };

@@ -19,13 +19,15 @@ function saveHealth(p, b, day, roll = Math.random) {
   Object.values(b.units).forEach(u => {
     if (u.side !== 'a' || u.temp || !Number.isInteger(u.rosterIndex) || !r[u.rosterIndex]) return;
     let z = r[u.rosterIndex];
-    if (u.hp <= 0) {
+    if(u.hp<=0||u.adrenaline2334){
       z.deaths++;
-      if (roll() < deathChance(z.deaths)) removed.add(u.rosterIndex);else {
+      const lost=roll()<Math.max(0,deathChance(z.deaths)-(hasImplant2335(p,'stabilizer') ? .05 : 0));
+      if(lost&&!(p.bag?.joker>0))removed.add(u.rosterIndex);else{
+        if(lost)p.bag.joker--;
         z.hp = 1;
         z.until = day + 1;
       }
-    } else z.hp = Math.max(1, Math.min(types[z.k][2], u.hp));
+    } else z.hp = Math.max(1, Math.min(types[z.k][2], u.hp-(u.helmet2334?1:0)+(u.cocktail2334?1:0)));
   });
   r = r.filter((z, i) => !removed.has(i));
   p.roster = r.map(z => z.k).join(',');
@@ -61,7 +63,7 @@ function nearPlace(p, k) {
 }
 function explore(p) {
   p.seen = p.seen || {};
-  for (let y = Math.max(0, p.y - 5); y <= Math.min(47, p.y + 5); y++) for (let x = Math.max(0, p.x - 5); x <= Math.min(47, p.x + 5); x++) p.seen[x + '_' + y] = true;
+  for (let y = Math.max(0, p.y - sight2335(p)); y <= Math.min(47, p.y + sight2335(p)); y++) for (let x = Math.max(0, p.x - sight2335(p)); x <= Math.min(47, p.x + sight2335(p)); x++) p.seen[x + '_' + y] = true;
 }
 const cityNew = newGame;
 newGame = function (id) {
@@ -93,16 +95,15 @@ function casinoMenu() {
   stake.min = 100;
   stake.value = 100;
   root.append(stake);
-  ['Красное', 'Чёрное', 'Зеро'].forEach((name, i) => line(root, name, 'Ставка', () => {
-    let n = Number(stake.value),
-      r = Math.floor(Math.random() * 37);
+  const chip=document.createElement('input');chip.type='checkbox';chip.disabled=!bagCount2333(g[mySlot],'casinochip');
+  const label=document.createElement('label');label.append(chip,document.createTextNode(' Чип ×'+bagCount2333(g[mySlot],'casinochip')+' (+5 п.п. на красное/чёрное до 2000 ¢; зеро без чипа)'));root.append(label);
+  ['Красное','Чёрное','Зеро'].forEach((name,i)=>line(root,name,'Ставка',()=>{
+    const n=Number(stake.value),boosted=chip.checked&&i!==2&&n<=CASINO_CHIP_CAP2337;
+    const spin=makeCasinoSpin2337(i,n,boosted,'legacy');
     $('modal').close();
-    cityAction((v, p) => {
-      if (!nearPlace(p, 'casino') || !Number.isSafeInteger(n) || n < 100 || n > p.cash) return;
-      let red = [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36].includes(r);
-      let win = i === 2 ? r === 0 : r !== 0 && (i === 0 ? red : !red);
-      p.cash += win ? n * (i === 2 ? 35 : 1) : -n;
-      v.notice = 'Рулетка: ' + r + ' | ' + (win ? 'Выигрыш' : 'Проигрыш');
+    cityAction((v,p)=>{
+      if(!nearPlace(p,'casino')||!applyCasinoSpin2337(p,spin))return;
+      v.notice='Рулетка: '+spin.n+' | '+(spin.delta>0?'Выигрыш':'Проигрыш')+(spin.boosted?' · Чип использован':'');
     });
   }));
   Object.keys(goods).forEach(k => {
@@ -126,9 +127,8 @@ function marketMenu() {
   line(root, 'Восстановление жизни героя — 15000 ¢', 'Купить', () => {
     $('modal').close();
     cityAction((v, p) => {
-      if (nearPlace(p, 'blackmarket') && p.cash >= 15000 && (p.lives ?? 10) < 10) {
+      if (nearPlace(p, 'blackmarket') && p.cash >= 15000 && buyLife2335(p)) {
         p.cash -= 15000;
-        p.lives = (p.lives ?? 10) + 1;
       }
     });
   });
@@ -136,9 +136,8 @@ function marketMenu() {
     $('modal').close();
     cityAction((v, p) => {
       if (nearPlace(p, 'blackmarket') && p.cash >= 200) {
+        if(!addBag2333(p,"drink")){v.notice=BAG_FULL2333;return;}
         p.cash -= 200;
-        p.bag = p.bag || {};
-        p.bag.drink = (p.bag.drink || 0) + 1;
       }
     });
   });

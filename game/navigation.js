@@ -269,9 +269,10 @@ function installNavigation230({
     disc(a, b, 7, '#00d5ff');
     disc(a, b, 3, '#10213f');
     let n = route.length - 1,
-      budget = g.turn === slot ? g.moves : 0;
+      budget = g.turn === slot ? g.moves : 0,
+      cost=routeCost2335(hero,Math.max(0,n)),cellsBudget=routeCells2335(hero,budget);
     $('dest264').textContent = goal ? (caption(...goal)?.[0] || 'Точка') + '  /  ' + coord(goal) : 'Коснись открытой улицы';
-    $('cost264').textContent = notice || (goal ? n < 0 ? 'Нет пути по открытым улицам' : !n ? 'Ты здесь' : 'Шагов · ' + n + '   /   ' + (g.turn !== slot ? 'Следующий ход' : n > budget ? 'Не хватает ' + (n - budget) : 'Останется ' + (budget - n)) : 'Голубая точка — ты. Двигай карту пальцем.');
+    $('cost264').textContent = notice || (goal ? n < 0 ? 'Нет пути по открытым улицам' : !n ? 'Ты здесь' : (hasImplant2335(hero,'stride')?'Клеток · '+n+' / шагов · '+cost:'Шагов · '+n)+'   /   '+(g.turn!==slot?'Следующий ход':n>cellsBudget?'Не хватает '+(hasImplant2335(hero,'stride')?n-cellsBudget+' клеток':n-budget+' шагов'):'Останется '+(budget-cost)) : 'Голубая точка — ты. Двигай карту пальцем.');
     $('pin264').disabled = n < 1;
     $('clear264').disabled = !goal && !chosen;
   }

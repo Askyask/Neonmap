@@ -22,11 +22,11 @@ window.shops235=(()=>{
     loot:'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10'
   };
   const catalog={
-    med:['Аптечка','До +5 HP бойцу'],drink:['Энергетик','+5 шагов до конца дня'],
+    med:['Аптечка','До +5 HP бойцу'],drink:['Энергетик','+3 шага до конца дня'],
     antidote:['Антидот','Снимает яд и кислоту'],repair:['Ремкомплект','До +10 HP роботу'],
     bigmed:['Большая аптечка','До +15 HP бойцу'],battery:['Батарея','+2 энергии в бою, максимум 10'],
     shield:['Щит','Поглощает следующий удар'],stim:['Стимулятор','+2 к атаке на 2 действия'],
-    grenade:['Граната','4 урона по области'],emp:['ЭМИ','Оглушает роботов противника'],
+    grenade:['Граната','1 урон по области'],emp:['ЭМИ','Оглушает роботов противника'],
     life:['Жизнь героя','Восстановить одну жизнь']
   };
   let active,tv,deadline,seen;
@@ -137,10 +137,9 @@ window.shops235=(()=>{
         }else{
           if(p.cash<actual)return false;
           if(k==='life'){
-            if((p.lives??10)>=10)return false;
-            p.lives++;
+            if(!buyLife2335(p))return false;
           }else{
-            p.bag=p.bag||{};p.bag[k]=(p.bag[k]||0)+1;
+            if(!addBag2333(p,k))return false;
           }
           p.cash-=actual;
         }
@@ -148,33 +147,33 @@ window.shops235=(()=>{
       });
       if(!v)throw Error();
       s.message=(sell?'Продано':'Куплено')+' · '+(catalog[k]?.[0]||goods[k].name)+'  '+(sell?'+':'−')+money(price);
-    }catch(e){s.message='Сделка не подтверждена. Проверьте баланс.'}
+    }catch(e){s.message=!sell&&k!=='life'&&!canReceive2333(g?.[s.slot],k)?BAG_FULL2333:'Сделка не подтверждена. Проверьте баланс.'}
     finally{if(s===active){s.busy=false;render(s,g)}}
   }
   function render(s,v){
     const p=v?.[s.slot];if(!p)return;
-    const signature=JSON.stringify([s.ready,s.sell,s.busy,s.confirm,s.message,p.cash,p.bag,p.lives,p.hero,p.upgrades?.discount,cityPriceI(v)]);
+    const signature=JSON.stringify([s.ready,s.sell,s.busy,s.confirm,s.message,p.cash,p.bag,p.lives,p.implants2333,p.hero,p.upgrades?.discount,cityPriceI(v)]);
     if(signature===s.signature)return;
     s.signature=signature;
     const list=s.list,scroll=list.scrollTop;
     list.replaceChildren();s.cash.textContent=money(p.cash);
     s.tabs.forEach((b,i)=>{b.disabled=s.busy;b.setAttribute('aria-pressed',String(!!i===s.sell))});
     const special=s.kind==='blackmarket';
-    s.note.textContent=s.message||(!s.ready?'Подключение…':special?'Жизни героя   '+(p.lives??10)+' / 10':s.sell?'Продажа по одной вещи':(p.upgrades?.discount||p.hero==='corp'||cityPriceI(v)<1?'Цены с учётом скидок':'Цена за одну вещь'));
+    s.note.textContent=s.message||(!s.ready?'Подключение…':special?'Жизни героя   '+(p.lives??10)+' / '+maxLives2335(p):s.sell?'Продажа по одной вещи':(p.upgrades?.discount||p.hero==='corp'||cityPriceI(v)<1?'Цены с учётом скидок':'Цена за одну вещь'));
     const keys=special?['life','emp','drink']:Object.keys(goods);
     for(const k of keys){
       const price=offer(v,p,s.kind,k,s.sell);
       if(price==null)continue;
       const row=node(list,'div','product235');
       const glyph=node(row,'div','icon235');
-      glyph.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+(icons[k]||icons.loot)+'"/></svg>';
+      if(itemMeta2333[k])bagIcon2333(glyph,k);else glyph.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+(icons[k]||icons.loot)+'"/></svg>';
       const info=node(row,'div','desc235');
-      const [title,detail]=catalog[k]||[goods[k].name,'Ресурс'];
+      const [title,detail]=k==='life'?catalog.life:itemMeta2333[k]?[meta2333(k)[0],meta2333(k)[3]]:catalog[k]||[goods[k].name,'Ресурс'];
       node(info,'strong','',title);
       node(info,'small','',detail);
-      node(info,'span','',k==='life'?'Жизни   '+(p.lives??10)+'/10':'В рюкзаке  ×'+(p.bag?.[k]||0));
+      node(info,'span','',k==='life'?'Жизни   '+(p.lives??10)+'/'+maxLives2335(p):'В рюкзаке  ×'+(p.bag?.[k]||0));
       const actions=node(row,'div','actions235');
-      const blocked=k==='life'&&(p.lives??10)>=10?'Максимум':!s.sell&&p.cash<price?'Мало средств':'';
+      const blocked=k==='life'&&(p.lives??10)>=maxLives2335(p)?'Максимум':!s.sell&&k!=='life'&&!canReceive2333(p,k)?'Рюкзак полон':!s.sell&&p.cash<price?'Мало средств':'';
       const confirm=k==='life'&&s.confirm;
       const b=node(actions,'button','buy235');
       node(b,'strong','',money(price));
