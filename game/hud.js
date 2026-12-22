@@ -6,34 +6,53 @@ interact = function () {
   if (g && g.started && g.turn === mySlot && !g.battle && !g[mySlot].police && nearTaxi200(g[mySlot])) return taxiMenu();
   return interact200();
 };
+const rosterCache2339 = new WeakMap();
 function roster200(root, records) {
-  root.replaceChildren();
-  for (const rec of records) {
+  if (!root) return;
+  const rows = records.filter(rec => types[rec.k]);
+  const signature = JSON.stringify(rows.map(rec => [rec.k, rec.hp]));
+  // The phone receives room changes continuously, especially during bot turns.
+  // Reuse the strip when the actual roster did not change, preserving swipe position.
+  if (rosterCache2339.get(root) === signature && root.children.length === rows.length) return;
+  const left = root.scrollLeft;
+  const d = root.ownerDocument;
+  const cards = [];
+  for (const rec of rows) {
     const t = types[rec.k];
-    if (!t) continue;
-    const d = root.ownerDocument,
-      b = d.createElement('button'),
+    const b = d.createElement('button'),
       im = d.createElement('img'),
       bar = d.createElement('i'),
       fill = d.createElement('b'),
       n = d.createElement('small');
-    im.src = art96[rec.k] || figure96[rec.k] || '';
+    const ratio = Math.max(0, Math.min(1, rec.hp / t[2]));
+    b.type = 'button';
+    b.className = 'rosterCard2339';
+    b.dataset.health = ratio >= 1 ? 'full' : ratio <= 1 / 3 ? 'critical' : 'wounded';
+    b.title = t[0] + ' · ' + rec.hp + '/' + t[2] + ' HP';
+    b.setAttribute('aria-label', b.title);
+    im.alt = '';
+    im.draggable = false;
     im.onerror = () => {
       im.onerror = null;
       im.hidden = true;
-      const alt = d.createElement("strong");
+      const alt = d.createElement('strong');
       alt.textContent = t[0];
       im.after(alt);
     };
-    im.alt = t[0];
-    b.title = t[0];
-    fill.style.width = Math.max(0, Math.min(100, 100 * rec.hp / t[2])) + '%';
+    const artKey = art96[rec.k] ? rec.k : aliases96[rec.k] || rec.k;
+    const src = art96[artKey] || figure96[artKey];
+    fill.style.width = 100 * ratio + '%';
+    bar.setAttribute('aria-hidden', 'true');
     bar.append(fill);
     n.textContent = rec.hp + '/' + t[2];
     b.append(im, bar, n);
+    if (src) im.src = src; else im.onerror();
     b.onclick = mercs;
-    root.append(b);
+    cards.push(b);
   }
+  root.replaceChildren(...cards);
+  rosterCache2339.set(root, signature);
+  root.scrollLeft = left;
 }
 uiRoster96 = function () {
   if (g && mySlot && g[mySlot]) {
