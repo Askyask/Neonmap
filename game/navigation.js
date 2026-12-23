@@ -165,6 +165,13 @@ function installNavigation230({
       item = streetAt257.get(id),
       door = doors257.find(d => d.x === x && d.y === y);
     if (blocked.has(id)) return ['Игрок', '#ff7586', '×'];
+    if (door?.shelterId2344) {
+      const site=window.shelterSites237?.find(s=>s.id===door.shelterId2344);
+      if(site) {
+        const state=g.shelters237?.[site.id];
+        return [window.shelterFacades2344.title(site),window.shelterFacades2344.color(state),'⌂'];
+      }
+    }
     if (door && services234.symbol[door.service]) return [door.title,...services234.symbol[door.service]];
     if (item && streetLive257(g, item)) return [['Такси', 'Событие', 'Банда', 'Встреча', 'Ресурс'][item.k], ['#ffc752', '#89ddff', '#ff5367', '#ff80c8', '#8dfcb1'][item.k], ['Т', '?', '!', '♥', '◆'][item.k]];
     if (door) return [door.title, '#c1aaff', '⌂'];
@@ -205,6 +212,18 @@ function installNavigation230({
       t.globalAlpha = .87;
       t.drawImage(art, tx(-.5), ty(-.5), W * zoom, H * zoom);
       t.globalAlpha = 1;
+    }
+    for(const site of window.shelterSites237||[]){
+      const b=site.facade2344;
+      if(!b)continue;
+      const sx=tx(b.x/30-.5),sy=ty(b.y/30-.5),sw=b.w/30*zoom,sh=b.h/30*zoom;
+      if(sx>=width||sy>=height||sx+sw<=0||sy+sh<=0)continue;
+      // Avoid loading undiscovered buildings; canvas remains clipped to known cells.
+      let found=false;
+      for(let j=Math.max(minY,Math.floor(b.y/30));j<=Math.min(maxY,Math.floor((b.y+b.h)/30))&&!found;j++)
+        for(let i=Math.max(minX,Math.floor(b.x/30));i<=Math.min(maxX,Math.floor((b.x+b.w)/30));i++)
+          if(known(i,j)){found=true;break;}
+      if(found)window.shelterFacades2344.draw(t,site,sx,sy,sw,sh,refresh);
     }
     t.fillStyle = '#100c2435';
     t.fillRect(0, 0, width, height);
@@ -252,6 +271,14 @@ function installNavigation230({
       t.font = 'bold ' + Math.max(8, radius * 1.3) + 'px Arial,sans-serif';
       t.fillStyle = '#0d1021';
       t.fillText(item[2], tx(i), ty(j) + .5);
+    }
+    if(zoom<8)for(const site of window.shelterSites237||[]){
+      if(!known(site.x,site.y))continue;
+      const a=tx(site.x),b=ty(site.y);
+      if(a<0||a>width||b<0||b>height)continue;
+      const col=window.shelterFacades2344.color(g.shelters237?.[site.id]);
+      disc(a,b,6,'#0d1021');disc(a,b,4.5,col);
+      t.fillStyle='#0d1021';t.font='bold 8px system-ui';t.textAlign='center';t.textBaseline='middle';t.fillText('⌂',a,b);
     }
     if (goal) {
       let a = tx(goal[0]),

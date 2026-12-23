@@ -2358,6 +2358,11 @@
       c.setTransform(z, 0, 0, z, ox, oy);
       let visible = (a, b, p, q) => a * 30 * z + ox < w && b * 30 * z + oy < h && (a + p) * 30 * z + ox > 0 && (b + q) * 30 * z + oy > 0;
       floor266(w, h);
+      for (const site of shelterSites237) {
+        const b=site.facade2344;
+        if(!b || !visible(b.x/30,b.y/30,b.w/30,b.h/30)) continue;
+        window.shelterFacades2344.draw(c,site,b.x,b.y,b.w,b.h,redraw250);
+      }
       if (grid) {
         c.fillStyle = '#38ffe744';
         for (let p of walk) {
@@ -2409,14 +2414,19 @@
         for (const site of shelterSites237) {
           if (!visible(site.x - 1, site.y - 1, 3, 3)) continue;
           const state = g.shelters237?.[site.id];
-          const palette = Object.fromEntries(allSlots2338.map(k=>[k,color2338(k)]));
-          const col = state?.holder && state.holder!=='neutral' ? (palette[state.holder] || '#ffe27a') : '#d7a7ff';
-          if (site.x!==x || site.y!==y) pointer56(c, site.x * 30 + 15, site.y * 30 + 15, 1.02, col, false);
-          c.save(); c.textAlign='center'; c.font='bold 10px system-ui';
-          c.lineWidth=3; c.strokeStyle='#110a1d'; c.fillStyle=col;
-          const label=(state?.holder && state.holder!=='neutral' ? 'БАЗА' : 'УБЕЖИЩЕ')+' · '+(state?.level||1);
-          c.strokeText(label, site.x*30+15, site.y*30-39);
-          c.fillText(label, site.x*30+15, site.y*30-39);
+          const col=window.shelterFacades2344.color(state);
+          const own=state?.holder===g.turn;
+          const occupied=state?.holder&&state.holder!=='neutral';
+          const px=site.x*30+15, py=site.y*30+15;
+          if (site.x!==x || site.y!==y) pointer56(c,px,py,1.15,col,false);
+          c.save();
+          const label=own?'МОЯ БАЗА':occupied?'БАЗА · '+(labels[state.holder]||'Игрок').toUpperCase():'УБЕЖИЩЕ';
+          const font=Math.max(11,Math.min(22,11/z));
+          c.font='bold '+font+'px system-ui';c.textAlign='center';c.textBaseline='middle';
+          const tw=c.measureText(label).width+18, signY=py-38;
+          c.fillStyle='#100d1df0';c.fillRect(px-tw/2,signY-font*.8,tw,font*1.6);
+          c.strokeStyle=col;c.lineWidth=1.5;c.strokeRect(px-tw/2,signY-font*.8,tw,font*1.6);
+          c.fillStyle=col;c.fillText(label,px,signY+0.5);
           c.restore();
         }
       }
@@ -3058,7 +3068,13 @@
           .sort((a,b) => ((a.x-district.center[0])**2+(a.y-district.center[1])**2) - ((b.x-district.center[0])**2+(b.y-district.center[1])**2))[0];
     if (!door) continue;
     usedShelterDoors237.add(door.i);
-    shelterSites237.push({ id:district.id, district:district.name, x:door.x, y:door.y, slot:district.slot || null });
+    const site={ id:district.id, district:district.name, x:door.x, y:door.y, slot:district.slot || null,
+      facade2344:window.shelterFacades2344.bounds(layout56.doors[door.i]) };
+    shelterSites237.push(site);
+    door.shelterId2344=site.id;
+    door.title=window.shelterFacades2344.title(site);
+    door.note='Районное убежище';
+
   }
   const defaultGuard237 = () => ['bandit','tank','sniper','drone'].map(k=>({k,hp:types[k][2],deaths:0,until:0}));
   const ensureShelters237 = v => {
@@ -3559,7 +3575,7 @@
     }
     ensureShelters237(g);
     const site=shelterAt237(p);
-    if(site){count++;const z=g.shelters237[site.id];line(root,'Убежище · '+site.district,'Территории',territoryC);if(z.holder!==mySlot)line(root,'Захват убежища','Атаковать',()=>act60(v=>siege237(v,site.id)));else line(root,'Управление убежищем','Открыть',baseMenu60);}
+    if(site){count++;const z=g.shelters237[site.id];line(root,window.shelterFacades2344.title(site),'Территории',territoryC);if(z.holder!==mySlot)line(root,'Захват убежища','Атаковать',()=>act60(v=>siege237(v,site.id)));else line(root,'Управление убежищем','Открыть',baseMenu60);}
     const menus = {
       casino: casinoMenu,
       bar,
@@ -3569,6 +3585,7 @@
       hospital: hospitalMenu
     };
     for (const d of doorsAt257(p)) {
+      if (d.shelterId2344) continue;
       count++;
       if (menus[d.service]) line(root, d.title, 'Войти', () => {
         if (g.turn === mySlot && atDoor257(g[mySlot], d)) menus[d.service]();
