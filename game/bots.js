@@ -272,8 +272,8 @@
       if(!current())return;
       try{
         const result=await target.transaction(state=>{
-          if(!current()||!state||!canDrive(state)||!step(state,j.key))return;
-          return state;
+          if(!current()||!state||!canDrive(state))return;
+          return window.match2343.mutate(state,v=>step(v,j.key)?v:undefined);
         },undefined,false);
         if(current()){
           job=null;

@@ -28,9 +28,7 @@ function scheduleBattleAI(state) {
     try {
       await target.transaction(v => {
         if (target !== ref || session !== activeSession230 || stepKey230(v?.battle) !== key) return;
-        v.battle.aiPending = false;
-        advance(v);
-        return v;
+        return window.match2343.mutate(v, state=>{state.battle.aiPending=false;advance(state);return state;});
       });
       if (current()) job230 = null;
     } catch (error) {

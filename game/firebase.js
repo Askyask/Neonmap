@@ -117,6 +117,8 @@ function phone() {
 // Only one observer owns a room. An old snapshot must never drive a new session.
 let activeSession230 = null;
 function detachRoom230() {
+  ++battleLoadingToken; battleLoadingKey = ''; hideBattleLoader();
+  window.match2343?.reset();
   window.bars231?.reset();
   window.club232?.reset();
   window.clinic233?.reset();
@@ -161,15 +163,16 @@ function listen() {
     window.shelters2318?.sync(g);
     window.barks2326?.sync(g);
     if (!g) {
+      ++battleLoadingToken; battleLoadingKey = ''; hideBattleLoader();
+      window.match2343?.reset();
       window.chat2328?.reset();
       window.escort2328?.reset();
       cancelAI230();
       window.bots2338?.cancel();
       return;
     }
-    if (window.invites2330?.isRemoteDisplay()) {cancelAI230();window.bots2338?.cancel();}else {scheduleBattleAI(g);window.bots2338?.schedule(g);}
     observeDayAndSteps(g);
-    let nextBattleKey = g.battle ? g.battle.key + '|' + (g.battle.pvp || '') : '';
+    let nextBattleKey = g.battle ? (g.battle.instance230 || g.battle.key) + '|' + (g.battle.pvp || '') : '';
     if (nextBattleKey && nextBattleKey !== battleLoadingKey) {
       battleLoadingKey = nextBattleKey;
       let token = ++battleLoadingToken;
@@ -180,9 +183,11 @@ function listen() {
         hdBFrames[n].removeAttribute('src');
         delete hdBFrames[n];
       }
+      if (battleLoadingKey) ++battleLoadingToken;
       battleLoadingKey = '';
-      if (!$('home').classList.contains('eliz-play')) hideBattleLoader();
+      hideBattleLoader();
     }
+    scheduleAfterBattleLoad2343();
     fmSync();
     g.members = g.members || {};
     if (mySlot && g.started && g.controllerMode === 'single') {
@@ -197,10 +202,16 @@ function listen() {
     window.invites2330?.syncPair(g);
     window.chat2328?.sync(g);
     const escortLoading = window.escort2328?.sync(g);
+    if (!g.started && mySlot && g.controllerMode==='single' && g.members[mySlot]!==uid) mySlot=slots.find(k=>g.members[k]===uid)||mySlot;
     renderLobby();
-    if (!g.started) return;
+    window.match2343?.sync(g);
+    if (!g.started) {
+      if (!mySlot) $('pair').style.display = 'block';
+      return;
+    }
     $('pair').style.display = 'none';
     $('info').textContent = g.resultG ? resultTextG(g) : 'День ' + g.day + ' • ' + playerLabel2338(g,g.turn);
+    if (g.resultG) { draw(); return; }
     if (mySlot) {
       let p = g[mySlot];
       $('stats').textContent = g.resultG ? resultTextG(g) : labels[mySlot] + ' | День ' + g.day + ' | ' + (g.turn === mySlot ? 'ВАШ ХОД' : 'Ход: ' + playerLabel2338(g,g.turn)) + ' | ' + p.cash + ' ¢ | Ур. ' + level(p) + ' | ' + (g.turn === mySlot ? g.moves : 0) + ' шагов';
@@ -232,7 +243,7 @@ let battleLoadingKey = '',
   battleLoadingToken = 0;
 function showBattleLoader(label) {
   $('battle-loader-label').textContent = label;
-  $('battle-loader').hidden = true;
+  $('battle-loader').hidden = false;
 }
 function hideBattleLoader() {
   $('battle-loader').hidden = true;
@@ -260,34 +271,34 @@ function preloadBattleStarts(b) {
   }
   return imgs;
 }
-function waitForBattleStart(b, token) {
-  const imgs = preloadBattleStarts(b);
-  const pending = imgs.filter(im => !im.complete);
-  if (!pending.length) {
-    if (token === battleLoadingToken) hideBattleLoader();
-    return;
+function scheduleAfterBattleLoad2343() {
+  if (!g || g.resultG || !$('battle-loader').hidden || window.invites2330?.isRemoteDisplay()) {
+    cancelAI230(); window.bots2338?.cancel(); return;
   }
+  scheduleBattleAI(g); window.bots2338?.schedule(g);
+}
+function waitForBattleStart(b, token) {
+  const started = Date.now();
+  const imgs = preloadBattleStarts(b);
+  const gif = document.querySelector('#battle-loader .approved-fight-gif177');
+  if (gif) imgs.push(gif);
   let settled = false;
   const finish = () => {
     if (settled) return;
     settled = true;
-    if (token === battleLoadingToken) hideBattleLoader();
+    if (token !== battleLoadingToken) return;
+    hideBattleLoader();
+    if (!localCitySandbox && !localBattleSandbox && ref) scheduleAfterBattleLoad2343();
   };
   const timer = setTimeout(finish, 6500);
-  Promise.all(pending.map(im => new Promise(resolve => {
-    if (im.complete) {
-      resolve();
-      return;
-    }
-    im.addEventListener('load', resolve, {
-      once: true
-    });
-    im.addEventListener('error', resolve, {
-      once: true
-    });
+  Promise.all(imgs.filter(im => !im.complete).map(im => new Promise(resolve => {
+    if (im.complete) return resolve();
+    im.addEventListener('load', resolve, {once:true});
+    im.addEventListener('error', resolve, {once:true});
   }))).then(() => {
+    if (settled) return;
     clearTimeout(timer);
-    finish();
+    setTimeout(finish, Math.max(0, 2000 - (Date.now()-started)));
   });
 }
 async function tv(config2332) {
@@ -517,7 +528,7 @@ async function connect() {
 function lobbyChange(fn) {
   ref.transaction(v => {
     if (!v || v.started || !v.members || v.members[mySlot] !== uid) return;
-    return fn(v);
+    return window.match2343.mutate(v,fn);
   }).catch(e => alert(e.message));
 }
 const heroPassivesLobby = {

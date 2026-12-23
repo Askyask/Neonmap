@@ -457,7 +457,7 @@
   };
 })();
 ;
-const approvedRobotDuelGif177 = 'assets/6d29b65f79343bd808c7636f.gif';
+const approvedRobotDuelGif177 = 'game/media/battle-robots.gif';
 makeArenaLoader174 = function () {
   const inner = document.querySelector('#battle-loader .battle-load-inner');
   if (!inner) return null;

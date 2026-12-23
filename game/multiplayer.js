@@ -132,7 +132,7 @@ function combatItem80() {
 function duelAction80(action, x, y, index, form) {
   let actor = mySlot,
     active = g?.battle?.active;
-  ref.transaction(v => {
+  ref.transaction(v => window.match2343.mutate(v,v => {
     if (mySlot !== actor || v?.battle?.active !== active) return;
     let b = v?.battle;
     if (!b?.pvp || v.members?.[mySlot] !== uid) return;
@@ -172,7 +172,7 @@ function duelAction80(action, x, y, index, form) {
     } else return;
     advance(v);
     return v;
-  }).catch(e => alert(e.message));
+  })).catch(e => alert(e.message));
 }
 const action80 = battleAction;
 battleAction = function (...args) {
@@ -493,13 +493,13 @@ function tradeReplyC() {
   line(root, 'Отдаёте: ' + o.ask + ' ¢ / ' + desc(o.to, o.take));
   function reply(yes) {
     $('modal').close();
-    ref.transaction(v => {
+    ref.transaction(v => window.match2343.mutate(v,v => {
       let z = v?.offerC;
       if (!z || JSON.stringify(z) !== JSON.stringify(o) || v.members[z.to] !== uid || v.battle) return;
       if (yes&&!executeTradeC(v, z)) v.notice="Обмен отменён: нет места в рюкзаке или условия изменились.";
       delete v.offerC;
       return v;
-    });
+    }));
   }
   line(root, 'Подтвердить обмен', 'Принять', () => reply(true));
   line(root, 'Отказаться', 'Отказ', () => reply(false));

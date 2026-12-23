@@ -79,7 +79,7 @@ window.shelters2318=(()=>{
     };
     if(s.sandbox)return apply(g);
     if(!s.target)return;
-    const r=await s.target.transaction(apply,undefined,false);
+    const r=await s.target.transaction(v=>window.match2343.mutate(v,apply),undefined,false);
     if(r.committed)return r.snapshot.val();
   }
   async function pulse(s,first=false){

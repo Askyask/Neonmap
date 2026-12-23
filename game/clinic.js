@@ -70,7 +70,7 @@ window.clinic233=(()=>{
       if(fn(v,v[s.slot])!==false)return v;
     };
     if(s.sandbox)return apply(g);
-    const result=await s.target.transaction(apply,undefined,false);
+    const result=await s.target.transaction(v=>window.match2343.mutate(v,apply),undefined,false);
     if(result.committed)return result.snapshot.val();
   }
   async function send(s,first=false){
