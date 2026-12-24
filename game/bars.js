@@ -80,7 +80,7 @@ window.bars231 = (() => {
     });
   }
   function price(v,p) {
-    return Math.floor(goods.drink.buy*(p.upgrades?.discount ? .95:1)*(p.hero==='corp' ? .9:1)*cityPriceI(v));
+    return Math.floor(goods.drink.buy*(p.upgrades?.discount ? .95:1)*(p.hero==='corp' ? .9:1)*cityPriceI(v,p,'drink','bar'));
   }
   function order(s,buy) {
     if(s!==local)return;

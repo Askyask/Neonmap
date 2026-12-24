@@ -123,10 +123,10 @@ window.club232 = (() => {
   }
   function refresh(s,p){
     s.cash.textContent=p.cash+' ¢';
-    const stake=Number(s.amount.value),chips=bagCount2333(p,'casinochip'),canChip=casinoCanChip2337(p,s.pick,stake);
+    const stake=Number(s.amount.value),chips=bagCount2333(p,'casinochip'),canChip=casinoCanChip2337(p,s.pick,stake),eventBonus=cityCasinoBonus2346(g);
     if(!s.busy&&!canChip)s.useChip=false;
     s.form.querySelector('.odds232').textContent=s.busy?'Ставки закрыты':Number.isSafeInteger(stake)&&stake>=100&&stake<=p.cash?
-      names[s.pick]+'  ·  При победе +'+stake*(s.pick===2?35:1)+' ¢'+(s.useChip&&canChip?' · Шанс '+((18/37+CASINO_CHIP_BONUS2337)*100).toFixed(1)+'%':''):'Минимальная ставка 100 ¢';
+      names[s.pick]+'  ·  При победе +'+stake*(s.pick===2?35:1)+' ¢'+(s.pick!==2&&(eventBonus||s.useChip&&canChip)?' · Шанс '+((18/37+(s.useChip&&canChip?CASINO_CHIP_BONUS2337:0)+eventBonus)*100).toFixed(1)+'%':'')+(s.pick!==2&&eventBonus?' · NEON FM +3 п.п.':''):'Минимальная ставка 100 ¢';
     s.play.disabled=s.busy || !s.ready || !Number.isSafeInteger(stake)||stake<100||stake>p.cash;
     s.play.textContent=s.busy?'Вращение…':!s.ready?'Подключение…':stake>p.cash?'Мало кредитов':!Number.isSafeInteger(stake)||stake<100?'Минимум 100 ¢':'Вращать';
     s.form.querySelectorAll('button:not(.play232), input').forEach(el=>el.disabled=s.busy||!s.ready);
@@ -139,7 +139,7 @@ window.club232 = (() => {
     for(const [k,item] of Object.entries(goods)){
       if(!p.bag?.[k]||!Number.isFinite(item.sell))continue;
       const b=document.createElement('button');
-      b.textContent=item.name+' ×'+p.bag[k]+'   ·   Продать за '+item.sell+' ¢';
+      b.textContent=item.name+' ×'+p.bag[k]+'   ·   Продать за '+cityResale2346(g,k)+' ¢';
       b.disabled=s.busy||!s.ready;
       b.onclick=()=>deal(s,k);s.items.append(b);
     }
@@ -149,15 +149,16 @@ window.club232 = (() => {
     if(player!==s||s.busy||!s.ready)return;
     const pick=s.pick,stake=Number(s.amount.value),boosted=!k&&!!s.useChip;
     // Fix the outcome before the transaction. Retries cannot reroll the wheel.
-    const spin=k?null:makeCasinoSpin2337(pick,stake,boosted,id());
+    const eventBonus=cityCasinoBonus2346(g),salePrice=k?cityResale2346(g,k):null;
+    const spin=k?null:makeCasinoSpin2337(pick,stake,boosted,id(),Math.random(),Math.random(),eventBonus);
     s.busy=true;refresh(s,g[s.slot]);
     try{
       const v=await write(s,(v,p)=>{
         if(k){
-          if(!(p.bag?.[k]>0) || !Number.isFinite(goods[k]?.sell))return false;
-          p.bag[k]--;p.cash+=goods[k].sell;
+          if(!(p.bag?.[k]>0) || salePrice===null||cityResale2346(v,k)!==salePrice)return false;
+          p.bag[k]--;p.cash+=salePrice;
         }else{
-          if(v.visit232.spin?.id===spin.id||!applyCasinoSpin2337(p,spin))return false;
+          if(cityCasinoBonus2346(v)!==eventBonus||v.visit232.spin?.id===spin.id||!applyCasinoSpin2337(p,spin))return false;
           v.visit232.spin=spin;
         }
         delete v.notice;releaseJ(v);
@@ -165,7 +166,7 @@ window.club232 = (() => {
       if(player!==s)return;
       if(!v)throw Error();
       const complete=()=>{if(player===s){s.busy=false;refresh(s,v[s.slot])}};
-      if(k){s.caption.textContent='Продано · +'+goods[k].sell+' ¢';complete()}
+      if(k){s.caption.textContent='Продано · +'+salePrice+' ¢';complete()}
       else {s.useChip=false;animate(s,spin,()=>{
         const chip=document.createElement('span');
         chip.textContent=spin.n;

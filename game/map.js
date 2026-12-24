@@ -3162,7 +3162,7 @@
     panel='';const root=openPanel('Убежище · '+z.district),b=z.buildings;
     const run=(a,k,i)=>act60((v,p)=>manage237(v,p,site.id,a,k,i));
     if(p.hero==='industrial')line(root,'Золотые руки · скидка 20% уже учтена');
-    line(root,'Штаб '+z.level+' / 5 · доход '+income60({base:b})+' / день · кредиты '+p.cash);
+    line(root,'Штаб '+z.level+' / 5 · доход '+cityShelterIncome2346(g,z)+' / день · кредиты '+p.cash);
     line(root,z.builtDay===g.day?'Строительство сегодня завершено':'Одно улучшение в день на убежище');
     Object.entries(buildings60).forEach(([k,[name,costs]])=>{const n=b[k]||0;line(root,name+' · '+n,n<costs.length-1&&z.builtDay!==g.day?'Улучшить '+construction2317(p,costs[n+1])+' ¢':null,()=>run('build',k));});
     line(root,'Лечение отряда','Бесплатно',()=>run('heal'));
@@ -3174,7 +3174,7 @@
   };
   const oldTerritory237=territoryC;
   territoryC=function(){if(g?.cityMap257!=='city56')return oldTerritory237();ensureShelters237(g);const root=openPanel('Убежища'),p=g[mySlot];for(const site of shelterSites237){const z=g.shelters237[site.id];line(root,z.district+' · '+(labels[z.holder]||'Нейтральное')+' · ур. '+z.level);if(shelterAt237(p)?.id===site.id && z.holder!==mySlot)line(root,'Гарнизон: '+z.guard.length,'Атаковать',()=>act60(v=>siege237(v,site.id)));}};
-  window.shelterIncome237 = (v,k) => {ensureShelters237(v);return Object.values(v.shelters237).filter(z=>z.holder===k).reduce((n,z)=>n+income60({base:z.buildings}),0);};
+  window.shelterIncome237 = (v,k) => {ensureShelters237(v);return Object.values(v.shelters237).filter(z=>z.holder===k).reduce((n,z)=>n+cityShelterIncome2346(v,z),0);};
   const newGameShelters237 = newGame;
   newGame = function(id) { return ensureShelters237(newGameShelters237(id)); };
   const district2317 = {mutant:'north-west',robot:'north',merc:'north-east',gennady:'west',industrial:'east',corp:'south-west',octopus:'south',veteran:'south-east'};
@@ -3433,7 +3433,7 @@
   function taxiTrip257(v, id) {
     const p = v[v.turn],
       t = taxiStops257.find(t => t.id === id);
-    if (!p.taxi || p.police || v.battle || !taxiNear257(p) || !t || taxiNear257(p) === t) return false;
+    if (!cityTaxiOpen2346(v) || !p.taxi || p.police || v.battle || !taxiNear257(p) || !t || taxiNear257(p) === t) return false;
     const d = taxiDistances257(p).get(t.x + ',' + t.y),
       cost = d * 25;
     if (!Number.isFinite(cost) || p.cash < cost || gameSlots2338(v).some(k => k !== v.turn && v.members?.[k] && (v[k].lives ?? 10) > 0 && v[k].cityX === t.x && v[k].cityY === t.y)) return false;
@@ -3451,6 +3451,7 @@
     if (g.turn !== mySlot || g.battle || g[mySlot].police) return;
     const p = g[mySlot],
       root = openPanel('NEON TAXI');
+    if (!cityTaxiOpen2346(g)){line(root,'Забастовка: такси закрыто до дня '+g.cityI.until);return;}
     if (!taxiNear257(p)) {
       line(root, 'Подойдите к стоянке такси');
       return;

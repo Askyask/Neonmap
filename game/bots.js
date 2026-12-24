@@ -223,7 +223,7 @@
       const items=bagKeys2333(p).filter(isSalvage2335);
       if(items.length){for(const k of items){p.cash+=goods[k].sell*p.bag[k];p.bag[k]=0;}return true;}
       if(!bagCount2333(p,'med')&&canReceive2333(p,'med')){
-        const price=Math.floor(goods.med.buy*(p.upgrades?.discount ? .95 : 1)*(p.hero==='corp' ? .9 : 1)*cityPriceI(v));
+        const price=Math.floor(goods.med.buy*(p.upgrades?.discount ? .95 : 1)*(p.hero==='corp' ? .9 : 1)*cityPriceI(v,p,'med'));
         if(p.cash>=price&&addBag2333(p,'med')){p.cash-=price;return true;}
       }
     }

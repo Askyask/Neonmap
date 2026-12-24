@@ -121,11 +121,11 @@ window.shelters2318=(()=>{
     if(s!==current||!valid(v,s))return;
     const p=v[s.slot],z=v.shelters237[s.site],b=z.buildings||{},n=level(z),site=locationOf(v);
     const records=healthRecords(p),guard=Array.isArray(z.guard)?z.guard:Object.values(z.guard||{}),canAct=s.ready&&!s.busy,cap=cap60(p);
-    const signature=JSON.stringify([b,z.builtDay,guard,records,p.cash,p.upgrades,p.hero,v.day,s.tab,s.busy,s.ready,s.message]);
+    const signature=JSON.stringify([b,z.builtDay,guard,records,p.cash,p.upgrades,p.hero,v.day,cityIncomeI(v,z.id),s.tab,s.busy,s.ready,s.message]);
     paint(s.scene,site,z);
     if(s.signature===signature)return;s.signature=signature;
     s.cash.textContent=money(p.cash);
-    s.summary.textContent='Доход '+money(income60({base:b}))+' / день · Отряд '+records.length+' / '+cap;
+    s.summary.textContent='Доход '+money(cityShelterIncome2346(v,z))+' / день · Отряд '+records.length+' / '+cap;
     s.status.textContent=s.message||(!s.ready?'Подключение к экрану…':s.tab===0?(z.builtDay===v.day?'Строительство на сегодня завершено':'Одно улучшение в день на убежище')+(p.hero==='industrial'?' · Скидка 20% учтена':''):'');
     s.nav.forEach((el,i)=>{el.setAttribute('aria-pressed',String(s.tab===i));el.disabled=s.busy});
     const scroll=s.list.scrollTop;s.list.replaceChildren();

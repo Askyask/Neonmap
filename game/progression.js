@@ -208,15 +208,16 @@ function nextTurnG(v) {
     next = order.find(k => allSlots2338.indexOf(k) > i);
   if (!next) {
     v.day++;
+    citySchedule2346(v);
     order.forEach(k => {
       recoverHospital(v[k], v.day);
-      v[k].cash += v.cityMap257 === "city56" && window.shelterIncome237 ? Math.floor(window.shelterIncome237(v,k)*cityIncomeI(v)) : ownerC(v, k) === k ? Math.floor(income60(v[k]) * cityIncomeI(v)) : 0;
+      v[k].cash += v.cityMap257 === "city56" && window.shelterIncome237 ? window.shelterIncome237(v,k) : ownerC(v, k) === k ? Math.floor(income60(v[k]) * cityIncomeI(v)) : 0;
     });
     respawn(v);
     next = order[0];
   }
   v.turn = next;
-  v.moves = turnSteps2335(v[next]);
+  v.moves = Math.max(0,turnSteps2335(v[next])+cityStepBonus2346(v));
   v[next].stridePhase2335=0;
   if((v[next].sneakerTurns2334||0)>0){v.moves+=3;v[next].sneakerTurns2334--;v[next].sneakerBonusDay2334=v.day;}
   explore(v[next]);

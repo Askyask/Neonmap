@@ -17,16 +17,11 @@
   ).sort((a,b)=>a.id-b.id).slice(-20).map(m=>{
     const info=cityNewsInfo2329[m.kind];
     return {...m,system:true,name:'NEON FM',text:m.phase==='start' ?
-      info.title + ' — ' + info.effect + ' До дня ' + m.until + '.' :
-       'Событие «' + info.title + '» завершилось. Обычные условия восстановлены.'};
+      (info.districtName?info.districtName+' · ':'Город · ')+info.title + ' — ' + info.effect + ' До дня ' + m.until + '.' :
+       (info.districtName?info.districtName+' · ':'Город · ')+'Событие «' + info.title + '» завершилось.'};
   });
   const history = v => players(v).concat(news(v)).sort((a,b)=>a.id-b.id);
-  const activeNews = v => {
-    const a=v?.cityI;
-    if(!a || !Number.isInteger(a.kind) || !cityNewsInfo2329[a.kind] ||
-       !Number.isInteger(a.until) || a.until <= v.day) return null;
-    return {...cityNewsInfo2329[a.kind],until:a.until};
-  };
+  const activeNews = v => cityActiveList2346(v);
   const valid = (v, actor, actorUid) => !!(v?.started && actorUid && Object.prototype.hasOwnProperty.call(palette,actor) &&
     v.members?.[actor] === actorUid && v[actor]);
   const playerName = (v, actor) => (heroes[v[actor]?.hero] || labels[actor]) + ' · ' + labels[actor];
@@ -40,7 +35,7 @@
     if(ui) return ui;
     const launcher = make('button','chat2328-toggle','Чат');
     launcher.id = 'chat2328-toggle'; launcher.type = 'button'; launcher.hidden = true;
-    launcher.setAttribute('aria-label','Общий чат комнаты');
+    launcher.setAttribute('aria-label','Общий чат и новости комнаты');
     launcher.setAttribute('aria-haspopup','dialog');
     const pcLauncher = make('button','chat2328-pc-toggle','Чат');
     pcLauncher.type = 'button'; pcLauncher.hidden = true;
@@ -54,15 +49,15 @@
     const dialog = make('dialog','chat2328-dialog'); dialog.id = 'chat2328-dialog';
     dialog.setAttribute('aria-labelledby','chat2328-title');
     const header = make('header','chat2328-header');
-    const heading = make('strong','','ОБЩИЙ ЧАТ'); heading.id = 'chat2328-title';
+    const heading = make('strong','','ЧАТ / НОВОСТИ'); heading.id = 'chat2328-title';
     const close = make('button','chat2328-close','×'); close.type = 'button'; close.setAttribute('aria-label','Закрыть чат');
     header.append(heading,close);
     const identity = make('div','chat2328-identity');
     const active = make('section','chat2329-pinned');
     active.hidden = true;
-    active.setAttribute('aria-label','Действующая городская новость');
+    active.setAttribute('aria-label','Активные городские и районные события');
     const activeTitle=make('strong','chat2329-pinned-title');
-    const activeText=make('span','chat2329-pinned-text');
+    const activeText=make('div','chat2329-pinned-text');
     active.append(activeTitle,activeText);
     const log = make('div','chat2328-log'); log.setAttribute('role','log'); log.setAttribute('aria-label','Сообщения комнаты');
     const form = make('form','chat2328-form');
@@ -99,7 +94,8 @@
   function badge() {
     if(!ui) return;
     const title = 'Чат' + (unread ? ' · ' + (unread > 99 ? '99+' : unread) : '');
-    ui.launcher.textContent = title; ui.pcLauncher.textContent = title; ui.battleLauncher.textContent = title; ui.modalLauncher.textContent = title;
+    const fmTitle = 'Чат/FM' + (unread ? ' · ' + (unread > 99 ? '99+' : unread) : '');
+    ui.launcher.textContent = fmTitle; ui.pcLauncher.textContent = fmTitle; ui.battleLauncher.textContent = title; ui.modalLauncher.textContent = fmTitle;
     for(const button of [ui.launcher,ui.pcLauncher,ui.battleLauncher,ui.modalLauncher]) button.classList.toggle('unread',unread > 0);
   }
   function setSend() {
@@ -141,7 +137,7 @@
     if(ui.dialog.open) ui.dialog.close();
     ui.launcher.hidden = true; ui.pcLauncher.hidden = true; ui.battleLauncher.hidden = true; ui.modalLauncher.hidden = true; document.body.classList.remove('chat2328-active'); ui.toast.hidden = true;
     ui.input.value = ''; ui.identity.textContent = ''; ui.status.textContent = '';
-    ui.active.hidden=true;ui.dialog.classList.remove('has-news2329');ui.activeTitle.textContent='';ui.activeText.textContent='';
+    ui.active.hidden=true;ui.dialog.classList.remove('has-news2329');ui.activeTitle.textContent='';ui.activeText.replaceChildren();delete ui.activeText.dataset.news;
     ui.log.replaceChildren(); badge(); setSend();
   }
   function sync(v) {
@@ -156,17 +152,29 @@
     if(ui.identity.textContent !== label) { ui.identity.textContent = label; lastRendered=''; }
     list = history(v);
     const pinned=activeNews(v);
-    ui.active.hidden = !pinned;
-    ui.dialog.classList.toggle('has-news2329',!!pinned);
-    if(pinned){
-      ui.activeTitle.textContent = 'NEON FM · '+pinned.title;
-      ui.activeText.textContent = pinned.effect+' До дня '+pinned.until+'.';
+    ui.active.hidden = !pinned.length;
+    ui.dialog.classList.toggle('has-news2329',!!pinned.length);
+    if(pinned.length){
+      ui.activeTitle.textContent = 'NEON FM · АКТИВНЫЕ СОБЫТИЯ ('+pinned.length+')';
+      const fingerprint=JSON.stringify(pinned);
+      if(ui.activeText.dataset.news!==fingerprint){
+        ui.activeText.dataset.news=fingerprint;
+        ui.activeText.replaceChildren(...pinned.map(n=>{
+          const row=make('article','news2346-row');
+          row.append(make('strong','news2346-name',(n.districtName||'Весь город')+' · '+n.title),make('span','',n.effect+' До дня '+n.until+'.'));return row;
+        }));
+      }
+    }else{ui.activeText.replaceChildren();delete ui.activeText.dataset.news;}
+    for(const b of [ui.launcher,ui.pcLauncher,ui.battleLauncher,ui.modalLauncher]){
+      b.classList.toggle('news2346-active',!!pinned.length);
+      b.title='Чат / новости'+(pinned.length?' · активных событий: '+pinned.length:'');
     }
     const high = list[list.length-1]?.id || 0;
     if(seen !== null) {
       const incoming = list.filter(m=>m.id > seen);
       if(can && !ui.dialog.open) unread += incoming.filter(m=>m.system || m.slot !== mySlot).length;
       if(!mySlot && incoming.length) notify(incoming[incoming.length-1]);
+      else if(can&&!v.battle&&!ui.dialog.open&&!document.getElementById('modal')?.open){const messages=incoming.filter(m=>m.system);if(messages.length)notify(messages[messages.length-1]);}
     }
     seen = Math.max(seen || 0,high);
     if(ui.dialog.open) unread = 0;

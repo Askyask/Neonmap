@@ -117,9 +117,9 @@ window.shops235=(()=>{
       return null;
     }
     if(!Object.prototype.hasOwnProperty.call(goods,k))return null;
-    if(sell)return p.bag?.[k]>0&&Number.isFinite(goods[k].sell)?goods[k].sell:null;
+    if(sell)return p.bag?.[k]>0?cityResale2346(v,k):null;
     if(!services234.offers(p,k))return null;
-    return Math.floor(goods[k].buy*(p.upgrades?.discount ? .95 : 1)*(p.hero==='corp' ? .9 : 1)*cityPriceI(v));
+    return Math.floor(goods[k].buy*(p.upgrades?.discount ? .95 : 1)*(p.hero==='corp' ? .9 : 1)*cityPriceI(v,p,k));
   }
   async function deal(s,k,price){
     if(active!==s||!s.ready||s.busy)return;
@@ -153,14 +153,14 @@ window.shops235=(()=>{
   function render(s,v){
     const p=v?.[s.slot];if(!p)return;
     s.raidRefresh?.();
-    const signature=JSON.stringify([s.ready,s.sell,s.busy,s.confirm,s.message,p.cash,p.bag,p.lives,p.implants2333,p.hero,p.upgrades?.discount,cityPriceI(v)]);
+    const signature=JSON.stringify([s.ready,s.sell,s.busy,s.confirm,s.message,p.cash,p.bag,p.lives,p.implants2333,p.hero,p.upgrades?.discount,cityPriceI(v,p),cityPriceI(v,p,'med')]);
     if(signature===s.signature)return;
     s.signature=signature;
     const list=s.list,scroll=list.scrollTop;
     list.replaceChildren();s.cash.textContent=money(p.cash);
     s.tabs.forEach((b,i)=>{b.disabled=s.busy;b.setAttribute('aria-pressed',String(!!i===s.sell))});
     const special=s.kind==='blackmarket';
-    s.note.textContent=s.message||(!s.ready?'Подключение…':special?'Жизни героя   '+(p.lives??10)+' / '+maxLives2335(p):s.sell?'Продажа по одной вещи':(p.upgrades?.discount||p.hero==='corp'||cityPriceI(v)<1?'Цены с учётом скидок':'Цена за одну вещь'));
+    s.note.textContent=s.message||(!s.ready?'Подключение…':special?'Жизни героя   '+(p.lives??10)+' / '+maxLives2335(p):s.sell?'Продажа по одной вещи':(cityPriceI(v,p)!==1||cityPriceI(v,p,'med')!==1?'NEON FM · цены изменены':p.upgrades?.discount||p.hero==='corp'?'Цены с учётом скидок':'Цена за одну вещь'));
     const keys=special?['life','emp','drink']:Object.keys(goods);
     for(const k of keys){
       const price=offer(v,p,s.kind,k,s.sell);

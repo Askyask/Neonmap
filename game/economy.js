@@ -228,12 +228,12 @@ const casinoColor2337=n=>n===0?2:casinoRed2337.has(n)?0:1;
 function casinoCanChip2337(p,pick,stake){
   return (pick===0||pick===1)&&Number.isSafeInteger(stake)&&stake>=100&&stake<=CASINO_CHIP_CAP2337&&stake<=p?.cash&&bagCount2333(p,'casinochip')>=1;
 }
-function makeCasinoSpin2337(pick,stake,boosted,id,roll=Math.random(),detail=Math.random()){
+function makeCasinoSpin2337(pick,stake,boosted,id,roll=Math.random(),detail=Math.random(),eventBonus=0){
   let n=Math.floor(roll*37);
-  if(boosted&&(pick===0||pick===1)){
+  if((boosted||eventBonus>0)&&(pick===0||pick===1)){
     // Sample actual wheel numbers, not just the payout. +5 percentage points
     // on the 18/37 baseline; any losing number remains possible.
-    const win=roll<18/37+CASINO_CHIP_BONUS2337;
+    const win=roll<18/37+(boosted?CASINO_CHIP_BONUS2337:0)+eventBonus;
     const pool=Array.from({length:37},(_,i)=>i).filter(i=>(casinoColor2337(i)===pick)===win);
     n=pool[Math.floor(detail*pool.length)];
   }
@@ -402,8 +402,8 @@ function shop() {
   for (let k of Object.keys(goods)) {
     let i = goods[k],
       n = (p.bag || {})[k] || 0;
-    if (i.buy && services234.offers(p,k)) line(root, i.name + ' — ' + Math.floor(i.buy * (p.upgrades?.discount ? .95 : 1) * (p.hero === 'corp' ? .9 : 1) * cityPriceI(g)) + ' ¢', 'Купить', () => trade(k, true));
-    if (n) line(root, i.name + ' ×' + n + ' — ' + i.sell + ' ¢', 'Продать', () => trade(k, false));
+    if (i.buy && services234.offers(p,k)) line(root, i.name + ' — ' + Math.floor(i.buy * (p.upgrades?.discount ? .95 : 1) * (p.hero === 'corp' ? .9 : 1) * cityPriceI(g,p,k)) + ' ¢', 'Купить', () => trade(k, true));
+    if (n) line(root, i.name + ' ×' + n + ' — ' + cityResale2346(g,k) + ' ¢', 'Продать', () => trade(k, false));
   }
 }
 function trade(k, buy) {
@@ -413,13 +413,13 @@ function trade(k, buy) {
     if (!nearShop(p) || !i || (buy && !services234.offers(p,k))) return;
     p.cash = p.cash ?? 2000;
     p.bag = p.bag || {};
-    let cost = Math.floor((i.buy || 0) * (p.upgrades?.discount ? .95 : 1) * (p.hero === 'corp' ? .9 : 1) * cityPriceI(v));
+    let cost = Math.floor((i.buy || 0) * (p.upgrades?.discount ? .95 : 1) * (p.hero === 'corp' ? .9 : 1) * cityPriceI(v,p,k));
     if (buy && i.buy && p.cash >= cost) {
       if(!addBag2333(p,k)){v.notice=BAG_FULL2333;return v;}
       p.cash -= cost;
-    } else if (!buy && p.bag[k] > 0) {
+    } else if (!buy && p.bag[k] > 0 && cityResale2346(v,k)!==null) {
       p.bag[k]--;
-      p.cash += i.sell;
+      p.cash += cityResale2346(v,k);
     }
     return v;
   });
