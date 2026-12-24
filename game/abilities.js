@@ -158,7 +158,7 @@ function cellColor(b, u, x, y, z, deploy) {
   if (u && dist(u, {
     x,
     y
-  }) <= types[u.k][6] && u.k !== 'scientist' && clearShot(u, {
+  }) <= types[u.k][6] && u.k !== 'scientist' && !['atm2347','capybara2347'].includes(u.k) && clearShot(u, {
     x,
     y
   })) return '#51243d';

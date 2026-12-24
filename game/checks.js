@@ -56,8 +56,8 @@ function globalDiagnostics() {
     };
   }
   group = 'Карта и развитие';
-  test('40 основных типов бойцов', 40, () => new Set([humanNotes, mutantNotes, robotNotes, cyberNotes, beastNotes].flatMap(o => Object.keys(o)).filter(k => k !== 'wolfguard' && k !== 'policeofficer' && types[k])).size);
-  test('Вспомогательные формы и призывы', 10, () => Object.keys(types).filter(k=>k!=='policeofficer').length - 40);
+  test('52 основных типа бойцов', 52, () => new Set([humanNotes, mutantNotes, robotNotes, cyberNotes, beastNotes].flatMap(o => Object.keys(o)).filter(k => k !== 'wolfguard' && k !== 'policeofficer' && types[k])).size);
+  test('Вспомогательные формы и призывы', 10, () => Object.keys(types).filter(k=>k!=='policeofficer').length - 52);
   test('Четыре героя на карте', true, () => slots.every(k => !!fresh()[k]));
   test('Начальные деньги и шаги', [2000, 36, 1], () => {
     let v = fresh();
