@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const participants=v=>gameSlots2338(v).filter(k=>v.members?.[k]);
-  const empty=()=>({wins:0,losses:0,permanentLosses:0,bossWins:0,police:0,casinoNet:0,casinoSpins:0,income:0,spent:0,turns:0,turnMs:0});
+  const empty=()=>({wins:0,losses:0,permanentLosses:0,bossWins:0,police:0,casinoNet:0,casinoSpins:0,raids:0,raidWins:0,income:0,spent:0,turns:0,turnMs:0});
   const stats=p=>p?.matchStats2343;
   const add=(p,k,n=1)=>{const s=stats(p);if(s)s[k]=(Number(s[k])||0)+n;};
   const num=x=>Number.isFinite(x)?x:0;
@@ -113,6 +113,7 @@
     highest('Спонсор казино','Проиграл больше всех',s=>-s.casinoNet,n=>fmt(n)+' ¢');
     highest('Любимец полиции','Встречи с полицией',s=>s.police);
     highest('Ритуальные услуги','Наёмники потеряны навсегда',s=>s.permanentLosses);
+    highest('Гроза касс','Удачные ограбления',s=>s.raidWins||0);
     highest('Гроза боссов','Побеждено боссов',s=>s.bossWins);
     highest('Черепаха','Среднее время хода',s=>s.turns>0?Math.round(s.turnMs/s.turns):0,duration,k=>!isBot2338(v,k));
     return out;
@@ -165,14 +166,14 @@
   function statTable(v,ordered) {
     const scroll=el('div','match43-table-wrap'),table=el('table','match43-table');
     const head=el('thead'),hr=el('tr');
-    ['Герой','Ур.','Жизни','Убежища','Казна','Победы','Поражения','Потери'].forEach(x=>hr.append(el('th','',x)));
+    ['Герой','Ур.','Жизни','Убежища','Казна','Победы','Поражения','Потери','Грабежи'].forEach(x=>hr.append(el('th','',x)));
     head.append(hr);table.append(head);const body=el('tbody');
     for(const k of ordered){
       const p=v[k],s=stats(p),tr=el('tr',k===v.resultG.winner?'match43-winner':'');
       const first=el('td'),person=el('div','match43-person');
       const info=el('div');info.append(el('strong','',name(v,k)),el('small','',playerLabel2338(v,k)));
       person.append(portrait(v,k,'match43-avatar'),info);first.append(person);tr.append(first);
-      [level(p),p.lives??10,shelters(v,k),fmt(p.cash)+' ¢',s?fmt(s.wins):'—',s?fmt(s.losses):'—',s?fmt(s.permanentLosses):'—'].forEach(n=>tr.append(el('td','',n)));
+      [level(p),p.lives??10,shelters(v,k),fmt(p.cash)+' ¢',s?fmt(s.wins):'—',s?fmt(s.losses):'—',s?fmt(s.permanentLosses):'—',s?fmt(s.raids||0):'—'].forEach(n=>tr.append(el('td','',n)));
       body.append(tr);
     }
     table.append(body);scroll.append(table);return scroll;
@@ -181,7 +182,7 @@
     const p=v[k],s=stats(p),section=el('section','match43-personal');
     const header=el('div','match43-person');header.append(portrait(v,k,'match43-avatar'),el('h2','',name(v,k)+' · '+(k===v.resultG.winner?'Победа':'Партия окончена')));section.append(header);
     const grid=el('div','match43-stats');
-    const metrics=[['Уровень',level(p)],['Жизни',p.lives??10],['Убежища',shelters(v,k)],['Казна',fmt(p.cash)+' ¢'],['Победы',s?fmt(s.wins):'—'],['Поражения',s?fmt(s.losses):'—'],['Потери навсегда',s?fmt(s.permanentLosses):'—'],['Казино',s?signed(s.casinoNet)+' ¢':'—'],['Поступления',s?fmt(s.income)+' ¢':'—'],['Расходы',s?fmt(s.spent)+' ¢':'—']];
+    const metrics=[['Уровень',level(p)],['Жизни',p.lives??10],['Убежища',shelters(v,k)],['Казна',fmt(p.cash)+' ¢'],['Победы',s?fmt(s.wins):'—'],['Поражения',s?fmt(s.losses):'—'],['Потери навсегда',s?fmt(s.permanentLosses):'—'],['Казино',s?signed(s.casinoNet)+' ¢':'—'],['Поступления',s?fmt(s.income)+' ¢':'—'],['Расходы',s?fmt(s.spent)+' ¢':'—'],['Ограбления',s?fmt(s.raids||0):'—'],['Удачные',s?fmt(s.raidWins||0):'—']];
     metrics.forEach(([label,value])=>{const x=el('div');x.append(el('small','',label),el('strong','',value));grid.append(x);});
     section.append(grid);return section;
   }

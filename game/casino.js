@@ -131,6 +131,7 @@ window.club232 = (() => {
     s.play.textContent=s.busy?'Вращение…':!s.ready?'Подключение…':stake>p.cash?'Мало кредитов':!Number.isSafeInteger(stake)||stake<100?'Минимум 100 ¢':'Вращать';
     s.form.querySelectorAll('button:not(.play232), input').forEach(el=>el.disabled=s.busy||!s.ready);
     s.chipToggle.disabled=s.busy||!s.ready||!canChip;
+    s.raidRefresh?.();
     s.chipToggle.setAttribute('aria-pressed',String(!!s.useChip&&canChip));
     s.chipToggle.textContent='Счастливый чип ×'+chips+(s.useChip&&canChip?' · Включён':' · +5 п.п.');
     s.chipHint.textContent=!chips?'Нет чипов':s.pick===2?'Зеро без чипа':stake>CASINO_CHIP_CAP2337?'Чип действует до 2 000 ¢':s.useChip?'Один чип будет списан при подтверждении ставки.':'Используется на одну ставку до 2 000 ¢';
@@ -202,7 +203,7 @@ window.club232 = (() => {
       s.amount.oninput();
     });
     s.play.onclick=()=>deal(s);
-    $('mb').replaceChildren(s.el,f);refresh(s,g[s.slot]);
+    $('mb').replaceChildren(s.el,f);s.raidRefresh=window.raid2345?.attach(f,d,()=>player===s&&s.ready&&!s.busy);if(s.raidRefresh)f.insertBefore(f.lastElementChild,f.querySelector('nav'));refresh(s,g[s.slot]);
     if(!modal.open)modal.showModal();
     try{
       const state=await write(s,v=>{v.visit232={id:s.id,slot:s.slot,day:s.day,i:s.i,pulse:0};delete v.barVisit231;delete v.shelterVisit2318},true);

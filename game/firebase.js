@@ -119,6 +119,7 @@ let activeSession230 = null;
 function detachRoom230() {
   ++battleLoadingToken; battleLoadingKey = ''; hideBattleLoader();
   window.match2343?.reset();
+  window.raid2345?.reset();
   window.bars231?.reset();
   window.club232?.reset();
   window.clinic233?.reset();
@@ -166,6 +167,7 @@ function listen() {
       ++battleLoadingToken; battleLoadingKey = ''; hideBattleLoader();
       window.match2343?.reset();
       window.chat2328?.reset();
+      window.raid2345?.reset();
       window.escort2328?.reset();
       cancelAI230();
       window.bots2338?.cancel();
@@ -202,6 +204,7 @@ function listen() {
     window.invites2330?.syncPair(g);
     window.chat2328?.sync(g);
     const escortLoading = window.escort2328?.sync(g);
+    const raidBusy = window.raid2345?.sync(g);
     if (!g.started && mySlot && g.controllerMode==='single' && g.members[mySlot]!==uid) mySlot=slots.find(k=>g.members[k]===uid)||mySlot;
     renderLobby();
     window.match2343?.sync(g);
@@ -222,10 +225,10 @@ function listen() {
       battleRender();
       uiRoster96();
       if (!g.battle && g.offerC && g.offerC.to === mySlot && g.controllerMode !== 'single' && !$('modal').open) tradeReplyC();
-      if (g.turn === mySlot && p.police && !g.battle && !$('modal').open && !escortLoading) policeMenu60();
+      if (g.turn === mySlot && p.police && !g.battle && !$('modal').open && !escortLoading && !raidBusy) policeMenu60();
       if (g.turn === mySlot && g.notice && g.notice !== lastNotice) {
         lastNotice = g.notice;
-        if (!escortLoading) { if (/шаг/i.test(g.notice)) gameToast(g.notice);else alert(g.notice); }
+        if (!escortLoading && !raidBusy) { if (/шаг/i.test(g.notice)) gameToast(g.notice);else alert(g.notice); }
       }
       if (!g.notice) lastNotice = '';
     }

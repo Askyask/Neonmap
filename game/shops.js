@@ -152,6 +152,7 @@ window.shops235=(()=>{
   }
   function render(s,v){
     const p=v?.[s.slot];if(!p)return;
+    s.raidRefresh?.();
     const signature=JSON.stringify([s.ready,s.sell,s.busy,s.confirm,s.message,p.cash,p.bag,p.lives,p.implants2333,p.hero,p.upgrades?.discount,cityPriceI(v)]);
     if(signature===s.signature)return;
     s.signature=signature;
@@ -210,6 +211,7 @@ window.shops235=(()=>{
       });
     }
     s.note=node(menu,'div','msg235');s.note.setAttribute('aria-live','polite');
+    s.raidRefresh=window.raid2345?.attach(menu,d,()=>active===s&&s.ready&&!s.busy&&!s.confirm);
     s.list=node(menu,'div','list235');render(s,g);
     if(!modal.open)modal.showModal();
     if(remote){

@@ -162,6 +162,7 @@ window.bars231 = (() => {
     menu.style.setProperty('--neon',art.style.getPropertyValue('--neon'));
     menu.innerHTML='<div class="barHead231"><span class="barCount231"></span><b class="barBalance231"></b></div><nav><button>Наёмники</button><button>Напитки</button></nav><div class="barList231"></div>';
     root.append(menu);
+    if(window.raid2345?.attach(menu,d,()=>local===s))menu.insertBefore(menu.lastElementChild,menu.querySelector('.barList231'));
     menu.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{s.tab=i;s.unit=null;s.scroll=0;render(s)});
     render(s);
     if(!modal.open)modal.showModal();
