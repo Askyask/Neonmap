@@ -131,7 +131,7 @@ function update(fn) {
     return;
   }
   let actor = mySlot;
-  if (ref) ref.transaction(v => {
+  if (ref) gameTransaction2349(ref,v => {
     if (mySlot !== actor || !v || !v.started || v.resultG || v.turn !== actor || v.members[mySlot] !== uid || (v[actor].lives ?? 10) <= 0) return;
     return window.match2343.mutate(v,fn);
   }).catch(e => alert(e.message));

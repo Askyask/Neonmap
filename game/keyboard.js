@@ -1,4 +1,5 @@
 window.addEventListener('keydown', e => {
+  if(g?.save2349?.paused===true||$('savedRooms2349')?.open||$('savePause2349')?.open||$('account2350-dialog')?.open)return;
   if (window.escort2328?.isActive() || window.chat2328?.isOpen() || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
   const target = e.target;
   if (target instanceof HTMLElement && target.closest('input,textarea,select,[contenteditable="true"]')) return;

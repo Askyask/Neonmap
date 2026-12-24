@@ -22,7 +22,7 @@
   });
   const history = v => players(v).concat(news(v)).sort((a,b)=>a.id-b.id);
   const activeNews = v => cityActiveList2346(v);
-  const valid = (v, actor, actorUid) => !!(v?.started && actorUid && Object.prototype.hasOwnProperty.call(palette,actor) &&
+  const valid = (v, actor, actorUid) => !!(v?.started && v.save2349?.paused!==true && actorUid && Object.prototype.hasOwnProperty.call(palette,actor) &&
     v.members?.[actor] === actorUid && v[actor]);
   const playerName = (v, actor) => (heroes[v[actor]?.hero] || labels[actor]) + ' · ' + labels[actor];
   function make(tag, cls, content) {

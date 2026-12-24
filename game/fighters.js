@@ -469,6 +469,7 @@ function hd97Render(w, h) {
   if (sy <= 0) return;
   observeC(b, now);
   hdBObserve(b, now);
+  window.battleFX2348?.observe(b, now, g.turn);
   c.save();
   c.imageSmoothingEnabled = false;
   c.drawImage(hd97Images.battlefield, 0, 0, w, h);
@@ -476,6 +477,7 @@ function hd97Render(w, h) {
   c.fillRect(0, 0, w, h);
   c.translate(w * .03, h * .21);
   c.scale(sx, sy);
+  window.battleFX2348?.shake(c, now);
   let objects = [];
   for (let y = 0; y < 11; y++) for (let x = 0; x < 15; x++) if (blocked(x, y)) {
     let [a, z] = centerC({
@@ -623,18 +625,8 @@ function hd97Render(w, h) {
     });
   }
   objects.sort((a, b) => a.y - b.y).forEach(o => o.draw());
-  hdBEffects(now);
-  drawAbilityCues196(b);
-  drawSummonCues198(b);
-  for (let f of fxC) {
-    if (!f.n || hdBQueuedTarget(f.u.id)) continue;
-    let p = (now - f.start) / 650;
-    c.globalAlpha = Math.max(0, 1 - p);
-    c.fillStyle = f.kind === 'heal' ? '#70ffac' : '#ff668c';
-    c.font = 'bold 12px monospace';
-    c.textAlign = 'center';
-    c.fillText((f.kind === 'heal' ? '+' : '−') + f.n, centerC(f.u)[0], centerC(f.u)[1] - 18 - p * 15);
-  }
+  if(window.battleFX2348) window.battleFX2348.paint(c,b,now,hdBCue);
+  else {hdBEffects(now);drawAbilityCues196(b);drawSummonCues198(b);}
   c.globalAlpha = 1;
   c.restore();
   c.save();

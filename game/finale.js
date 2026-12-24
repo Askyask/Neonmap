@@ -15,6 +15,7 @@
     v.resultG.endedAt2343=v.resultG.endedAt2343||now;
   }
   function mutate(v,fn) {
+    if(v?.save2349?.paused===true)return;
     const now=clock(), started=!!v?.started, ended=!!v?.resultG, oldDay=v?.day, oldTurn=v?.turn;
     const before=Object.fromEntries(v?participants(v).map(k=>[k,{cash:num(v[k].cash),police:!!v[k].police}]):[]);
     const out=fn(v);
@@ -206,7 +207,7 @@
     if(p)copy.append(el('div','match43-owner',playerLabel2338(v,p)),el('p','match43-quote','«'+(lines[v[p]?.hero]||'Вот и всё.')+'»'));
     const why=el('div','match43-summary');
     why.append(el('span','',reasons[v.resultG.reason2343||reason(v)]||'Партия завершена'));
-    if(Number.isFinite(ends)&&Number.isFinite(starts)&&ends>=starts)why.append(el('span','',duration(ends-starts)));
+    if(Number.isFinite(ends)&&Number.isFinite(starts)&&ends>=starts)why.append(el('span','',duration(Math.max(0,ends-starts-(Number(v.match2343?.pausedMs)||0)))));
     copy.append(why);hero.append(copy);wrap.append(hero);
     if(mySlot&&v[mySlot]&&v.members?.[mySlot]&&!isBot2338(v,mySlot))wrap.append(personal(v,mySlot));
     const ks=participants(v).sort((a,b)=>Number(b===p)-Number(a===p)||shelters(v,b)-shelters(v,a)||(v[b].lives??10)-(v[a].lives??10));

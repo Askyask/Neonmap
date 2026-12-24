@@ -92,7 +92,7 @@ window.shops235=(()=>{
       if(fn(v,v[s.slot])!==false)return v;
     };
     if(s.sandbox)return apply(g);
-    const r=await s.target.transaction(v=>window.match2343.mutate(v,apply),undefined,false);
+    const r=await gameTransaction2349(s.target,v=>window.match2343.mutate(v,apply),undefined,false);
     if(r.committed)return r.snapshot.val();
   }
   async function pulse(s,first=false){

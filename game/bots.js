@@ -245,7 +245,7 @@
   }
 
   function task(v){
-    if(!v?.started||v.resultG||v.cityMap257!=='city56'||!v.bots2338||localCitySandbox||localBattleSandbox)return null;
+    if(!v?.started||v.resultG||v.save2349?.paused===true||v.cityMap257!=='city56'||!v.bots2338||localCitySandbox||localBattleSandbox)return null;
     const b=v.battle,slot=b?battleOwner(v):v.turn;
     if(!isBot2338(v,slot)||(v[slot].lives??10)<=0&&!b)return null;
     return {slot,key:JSON.stringify([v.day,v.turn,v.moves,v.botTick2338||0,b?.instance230,b?.round,b?.active,b?.babyPendingId,b?.aiToken,slot])};
@@ -271,7 +271,7 @@
     async function run(){
       if(!current())return;
       try{
-        const result=await target.transaction(state=>{
+        const result=await gameTransaction2349(target,state=>{
           if(!current()||!state||!canDrive(state))return;
           return window.match2343.mutate(state,v=>step(v,j.key)?v:undefined);
         },undefined,false);

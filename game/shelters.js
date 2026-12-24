@@ -63,7 +63,7 @@ window.shelters2318=(()=>{
     }
     if(send&&s.remote&&s.target===ref){
       s.target.transaction(v=>{
-        if(v?.shelterVisit2318?.id!==s.id||v.members?.[s.slot]!==s.owner)return;
+        if(v?.save2349?.paused===true||v?.shelterVisit2318?.id!==s.id||v.members?.[s.slot]!==s.owner)return;
         delete v.shelterVisit2318;return v;
       },undefined,false).catch(()=>{});
     }
@@ -79,7 +79,7 @@ window.shelters2318=(()=>{
     };
     if(s.sandbox)return apply(g);
     if(!s.target)return;
-    const r=await s.target.transaction(v=>window.match2343.mutate(v,apply),undefined,false);
+    const r=await gameTransaction2349(s.target,v=>window.match2343.mutate(v,apply),undefined,false);
     if(r.committed)return r.snapshot.val();
   }
   async function pulse(s,first=false){

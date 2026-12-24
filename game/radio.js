@@ -402,7 +402,7 @@ async function fmSetPlaylist(raw) {
     return;
   }
   ref.transaction(v => {
-    if (!v || fmRoomOwner(v) !== uid || !v.members || !Object.keys(v.members).some(k => v.members[k] === uid)) return;
+    if (!v || v.save2349?.paused===true || fmRoomOwner(v) !== uid || !v.members || !Object.keys(v.members).some(k => v.members[k] === uid)) return;
     v.fm = {
       ...fmState(v),
       playlistUrl: clean,
@@ -422,7 +422,7 @@ async function fmSetPlaylist(raw) {
 function fmCommand(action) {
   if (!ref) return;
   ref.transaction(v => {
-    if (!v || !v.members || !Object.keys(v.members).some(k => v.members[k] === uid)) return;
+    if (!v || v.save2349?.paused===true || !v.members || !Object.keys(v.members).some(k => v.members[k] === uid)) return;
     v.fm = fmChange(v, action);
     return v;
   }).catch(e => alert(e.message));

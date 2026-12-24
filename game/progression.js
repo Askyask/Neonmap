@@ -522,7 +522,7 @@ combatItem80 = function () {
     $('modal').close();
     if(!room&&localBattleSandbox){update(v=>{if(matchesBattle(v)&&itemH(v,slot,k,id)){if(!alive(v.battle,'a').length||!alive(v.battle,'e').length||v.battle.units[active]?.hp<=0)advance(v);}return v;});return;}
     if(!room)return;
-    room.transaction(v => window.match2343.mutate(v,v => {
+    gameTransaction2349(room,v => window.match2343.mutate(v,v => {
       if (ref!==room||!v||v.members?.[slot]!==panelUid||!matchesBattle(v)||!itemH(v,slot,k,id))return;
       if (!alive(v.battle, 'a').length || !alive(v.battle, 'e').length || v.battle.units[active]?.hp <= 0) advance(v);
       return v;

@@ -8,7 +8,7 @@ function stepKey230(b) {
   return b && b.aiPending && !b.pvp && !b.sandbox ? JSON.stringify([b.instance230, b.key, b.guardJ, b.test, b.round, b.active, b.aiToken]) : null;
 }
 function scheduleBattleAI(state) {
-  const key = stepKey230(state?.battle),
+  const key = state?.save2349?.paused===true?null:stepKey230(state?.battle),
     target = ref,
     session = activeSession230;
   if (!key || !target) {
@@ -26,8 +26,8 @@ function scheduleBattleAI(state) {
   async function run() {
     if (!current()) return;
     try {
-      await target.transaction(v => {
-        if (target !== ref || session !== activeSession230 || stepKey230(v?.battle) !== key) return;
+      await gameTransaction2349(target,v => {
+        if (target !== ref || session !== activeSession230 || v?.save2349?.paused===true || stepKey230(v?.battle) !== key) return;
         return window.match2343.mutate(v, state=>{state.battle.aiPending=false;advance(state);return state;});
       });
       if (current()) job230 = null;

@@ -14,6 +14,8 @@ function drawCinematicBattle104(w, h) {
   const b = g && g.battle;
   if (!b) return;
   const now = performance.now();
+  observeC(b,now);hdBObserve(b,now);
+  window.battleFX2348?.observe(b,now,g.turn);
   const bg = hd97Images && hd97Images.battlefield;
   c.save();
   c.setTransform(1, 0, 0, 1, 0, 0);
@@ -49,6 +51,7 @@ function drawCinematicBattle104(w, h) {
   c.save();
   c.translate(w * .03, h * .21);
   c.scale(sx, sy);
+  window.battleFX2348?.shake(c,now);
   // Keep the arena floor open; tactical coordinates stay in the game logic, not painted over the art.
   let objects = [];
   for (let y = 0; y < 11; y++) for (let x = 0; x < 15; x++) if (blocked(x, y)) {
@@ -149,7 +152,8 @@ function drawCinematicBattle104(w, h) {
     });
   }
   objects.sort((a, b) => a.y - b.y).forEach(o => o.draw());
-  if (typeof hdBEffects === 'function') hdBEffects(now);
+  if(window.battleFX2348) window.battleFX2348.paint(c,b,now,hdBCue);
+  else if (typeof hdBEffects === 'function') hdBEffects(now);
   c.restore();
   c.fillStyle = 'rgba(8,5,18,.86)';
   c.fillRect(0, 0, w, 30);

@@ -118,7 +118,7 @@ window.club232 = (() => {
       v.visit232.pulse++;return v;
     };
     if(s.sandbox)return apply(g);
-    const result=await s.target.transaction(v=>window.match2343.mutate(v,apply),undefined,false);
+    const result=await gameTransaction2349(s.target,v=>window.match2343.mutate(v,apply),undefined,false);
     if(result.committed)return result.snapshot.val();
   }
   function refresh(s,p){

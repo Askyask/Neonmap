@@ -1,0 +1,33 @@
+:root{--style12-230:1}
+#save49-tv[hidden],.save49-city-button[hidden],.save49-battle-button[hidden]{display:none!important}
+#save49-tv{float:right;margin:0 8px 0 4px;padding:2px 12px!important;height:25px!important;min-height:0!important;width:auto!important;font:700 12px Arial,sans-serif!important;color:#c7f9ff!important;border:1px solid #53c6d7!important;border-radius:4px!important;background:#152d40!important;box-shadow:none!important}
+#battlepad .save49-battle-button{position:absolute!important;right:80px;top:4px;width:70px!important;min-height:30px!important;height:32px!important;padding:3px!important;border:1px solid #66c6d4!important;border-radius:5px!important;color:#d0faff!important;background:#152d40!important;box-shadow:none!important;font:700 12px Arial,sans-serif!important;z-index:21}
+body:not(.battle-sandbox):not(.city-sandbox) #pad.fighting #battlepad{position:relative!important}
+html body:not(.battle-sandbox):not(.city-sandbox) #pad.fighting #battleinfo{box-sizing:border-box!important;padding-right:153px!important}
+.save49-dialog{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(570px,calc(100vw - 20px));max-width:none;max-height:min(92vh,calc(100dvh - 20px));padding:16px;border:1px solid #5ed4e6;border-radius:12px;box-shadow:0 0 35px #16a8bb22;background:linear-gradient(145deg,#1c1631,#0d1526);color:#f0f3ff;font:14px/1.4 Arial,sans-serif;overflow:auto;overscroll-behavior:contain;scrollbar-color:#587387 #111526;z-index:2147483000}
+.save49-dialog:not([open]){display:none!important}.save49-dialog[open]{display:flex;flex-direction:column;gap:10px}
+.save49-dialog::backdrop{background:#050611c9}
+.save49-head{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.save49-dialog h2{margin:0;color:#a8faff;font:800 clamp(17px,3.5vw,24px)/1.2 Arial,sans-serif;letter-spacing:.055em}
+.save49-close{width:40px!important;min-height:36px!important;flex:none}
+.save49-content{min-height:0;display:flex;flex-direction:column;gap:10px}
+.save49-dialog p{margin:0}.save49-intro{font-size:12px;color:#c7c6d9;line-height:1.45}
+.save49-summary{color:#f5e2a7;font-weight:700;font-size:16px}
+.save49-empty{padding:15px;border:1px dashed #6b5c7f;color:#b9b9cd;border-radius:6px}
+.save49-entry,.save49-manual{display:grid;gap:8px;padding:10px;border:1px solid #465373;border-radius:7px;background:#111d2e}
+.save49-entry-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.save49-entry-head strong,.save49-manual strong{color:#e9f4ff}.save49-entry-head small,.save49-meta{color:#c2cadb;font-size:12px}
+.save49-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.save49-actions.save49-vertical{flex-direction:column;align-items:stretch}
+.save49-dialog button{border:1px solid #698195;border-radius:6px;box-shadow:none;text-shadow:none;background:#24364b;color:#f0faff;font:700 13px/1.25 Arial,sans-serif;cursor:pointer;min-height:38px;padding:7px 10px;white-space:normal;width:auto;margin:0}
+.save49-dialog button:focus-visible{outline:2px solid #f9d575;outline-offset:2px}
+.save49-dialog button:disabled{opacity:.5;cursor:default}
+.save49-dialog .save49-primary{background:linear-gradient(#265969,#193d51);border-color:#66e0ef;color:#c4faff}
+.save49-dialog .save49-subtle{background:transparent;color:#c2aacc;border-color:#655571;font-size:11px}
+.save49-msg{color:#f9d782;font-size:12px;overflow-wrap:anywhere}.save49-msg:empty{display:none}
+.save49-link{box-sizing:border-box;max-width:100%;width:100%;margin:0;padding:9px 10px;border:1px solid #678099;border-radius:5px;background:#0e172b;color:#e6f4ff;font:16px Arial,sans-serif}
+.save49-hold{max-width:500px;text-align:center;gap:16px!important;padding:25px}
+.save49-hold .save49-actions{justify-content:center;flex-direction:column;align-items:stretch}
+.save49-kicker{color:#ff88d0;font:800 13px Arial,sans-serif;letter-spacing:.16em}
+@media(max-height:420px){.save49-dialog{padding:9px;gap:6px;max-height:calc(100vh - 10px)}.save49-content{gap:6px}.save49-dialog button{min-height:32px;padding:4px 7px}.save49-entry{gap:5px;padding:7px}}
+#save49-tv{margin-left:auto!important;flex:none}

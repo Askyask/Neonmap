@@ -61,7 +61,7 @@ window.raid2345=(()=>{
     const s=pending={slot:mySlot,owner:uid,target:ref,d:l.d,id:Array.from(rand).join('-'),seed:rand[0],begin:Date.now(),attempts:[],settling:false};
     updateLaunchers(g);
     try{
-      const r=await s.target.transaction(v=>linked(s)?window.match2343.mutate(v,x=>beginState(x,s.slot,s.owner,s.d,s.id,s.seed,s.begin)):undefined,undefined,false);
+      const r=await gameTransaction2349(s.target,v=>linked(s)?window.match2343.mutate(v,x=>beginState(x,s.slot,s.owner,s.d,s.id,s.seed,s.begin)):undefined,undefined,false);
       if(pending!==s||!linked(s)){if(pending===s)pending=null;return;}
       if(!r.committed)throw Error('Заведение недоступно');
       pending=null;local=s;openGame(s);
@@ -117,7 +117,7 @@ window.raid2345=(()=>{
     s.settling=true;s.status.textContent='Результат…';s.stop.disabled=true;
     const end=Date.now();
     try{
-      const r=await s.target.transaction(v=>linked(s)?window.match2343.mutate(v,x=>finishState(x,s.slot,s.owner,s.d,s.id,s.attempts,end)):undefined,undefined,false);
+      const r=await gameTransaction2349(s.target,v=>linked(s)?window.match2343.mutate(v,x=>finishState(x,s.slot,s.owner,s.d,s.id,s.attempts,end)):undefined,undefined,false);
       if(local!==s)return;
       if(!r.committed)throw Error('Результат не подтверждён');
       present(s,r.snapshot.val().raid2345);

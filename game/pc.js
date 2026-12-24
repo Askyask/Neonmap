@@ -98,6 +98,7 @@ battleRender = function () {
   });
 };
 window.addEventListener('keydown', e => {
+  if(g?.save2349?.paused===true||$('savedRooms2349')?.open||$('savePause2349')?.open||$('account2350-dialog')?.open)return;
   if (window.escort2328?.isActive() || window.chat2328?.isOpen() || deviceMode104 !== 'pc' || !g?.battle || $('modal').open || sharedSlot(g) !== mySlot) return;
   const k = e.key.toLowerCase(),
     dirs = {

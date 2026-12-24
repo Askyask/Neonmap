@@ -24,10 +24,12 @@ function loadOnlineScript(src) {
   }
   return loadedScripts.get(src);
 }
-function getOnline() {
-  if (!online) {
-    $('status').textContent = 'Подключение…';
-    online = (async () => {
+// Initialize Auth once and wait for its persisted session before creating a guest.
+// Never call signInAnonymously over a permanent account.
+let firebaseReady2350=null;
+function initFirebase2350(){
+  if(!firebaseReady2350){
+    firebaseReady2350=(async()=>{
       await Promise.all(firebaseScripts.map(loadOnlineScript));
       if (!firebase.apps.length) firebase.initializeApp({
         apiKey: 'AIzaSyAxsIqVrLZ-DLeob3dC3dXabrlh5U7JJWs',
@@ -36,15 +38,30 @@ function getOnline() {
         databaseURL: 'https://neonmap-7df05-default-rtdb.asia-southeast1.firebasedatabase.app',
         appId: '1:164244936620:web:53e0e1394634cd91314c09'
       });
-      db = firebase.database();
-      const result = await timed265(firebase.auth().signInAnonymously(), 'Авторизация');
-      uid = result.user.uid;
-      $('status').textContent = '';
-    })().catch(error => {
-      $('status').textContent = error.message;
-      online = null;
-      throw error;
-    });
+      db=firebase.database();
+      const auth=firebase.auth();
+      let unsub;
+      try{
+        await timed265(new Promise((resolve,reject)=>{unsub=auth.onAuthStateChanged(resolve,reject);}), 'Восстановление входа');
+      }finally{unsub?.();}
+      window.accounts2350?.observe(auth);
+      return auth;
+    })().catch(error=>{firebaseReady2350=null;throw error;});
+  }
+  return firebaseReady2350;
+}
+function getOnline(){
+  if(window.accounts2350?.isBusy())return Promise.reject(Error('Дождитесь завершения входа в аккаунт.'));
+  if(!online){
+    $('status').textContent='Подключение…';
+    online=(async()=>{
+      const auth=await initFirebase2350();
+      const user=auth.currentUser||(await auth.signInAnonymously()).user;
+      if(!user||auth.currentUser?.uid!==user.uid)throw Error('Вход изменился. Повторите подключение.');
+      uid=user.uid;
+      window.accounts2350?.identity(user);
+      $('status').textContent='';
+    })().catch(error=>{$('status').textContent=error.message;online=null;throw error;});
   }
   return online;
 }
@@ -116,9 +133,21 @@ function phone() {
 }
 // Only one observer owns a room. An old snapshot must never drive a new session.
 let activeSession230 = null;
+// Capture the pause revision and room subscription BEFORE starting a
+// gameplay transaction. Firebase may retry its callback after a pause or
+// reconnect; that old command must never become a new action.
+function gameTransaction2349(target,fn,...args) {
+  const session=activeSession230,expected=Math.max(0,Math.floor(Number(g?.save2349?.revision)||0));
+  return target.transaction(v=>{
+    const actual=Math.max(0,Math.floor(Number(v?.save2349?.revision)||0));
+    if(ref!==target||activeSession230!==session||v?.save2349?.paused===true||actual!==expected)return;
+    return fn(v);
+  },...args);
+}
 function detachRoom230() {
   ++battleLoadingToken; battleLoadingKey = ''; hideBattleLoader();
   window.match2343?.reset();
+  window.saved2349?.reset();
   window.raid2345?.reset();
   window.bars231?.reset();
   window.club232?.reset();
@@ -156,6 +185,20 @@ function observeRoom230(receive) {
 function listen() {
   observeRoom230(snap => {
     g = snap.val();
+    // A paused room retains its complete battle/city state. No game-local
+    // timer, automatic AI action, visit panel, or game input is advanced.
+    if (g?.save2349?.paused === true) {
+      if (battleLoadingKey) ++battleLoadingToken;
+      battleLoadingKey='';hideBattleLoader();
+      cancelAI230();window.bots2338?.cancel();
+      g.members=g.members||{};
+      renderLobby();$('pair').style.display='none';
+      $('info').textContent='Пауза · День '+g.day;
+      window.saved2349?.sync(g);
+      draw();
+      return;
+    }
+    window.saved2349?.sync(g);
     window.syncTaxi236?.(g);
     window.bars231?.sync(g);
     window.club232?.sync(g);
@@ -207,6 +250,7 @@ function listen() {
     const raidBusy = window.raid2345?.sync(g);
     if (!g.started && mySlot && g.controllerMode==='single' && g.members[mySlot]!==uid) mySlot=slots.find(k=>g.members[k]===uid)||mySlot;
     renderLobby();
+    window.saved2349?.sync(g);
     window.match2343?.sync(g);
     if (!g.started) {
       if (!mySlot) $('pair').style.display = 'block';
@@ -275,7 +319,7 @@ function preloadBattleStarts(b) {
   return imgs;
 }
 function scheduleAfterBattleLoad2343() {
-  if (!g || g.resultG || !$('battle-loader').hidden || window.invites2330?.isRemoteDisplay()) {
+  if (!g || g.resultG || g.save2349?.paused === true || !$('battle-loader').hidden || window.invites2330?.isRemoteDisplay()) {
     cancelAI230(); window.bots2338?.cancel(); return;
   }
   scheduleBattleAI(g); window.bots2338?.schedule(g);
@@ -425,7 +469,7 @@ function joinInfo2331(v, who) {
   const existing=slots.find(k=>members[k]===who);
   if(existing)return {seat:existing,existing:true};
   const limit=Math.max(1,Math.min(slots.length,Number(v.limit)||2));
-  if(v.started)return {error:'Игра уже началась. Новые игроки могут войти только до старта; экран по приглашению доступен.'};
+  if(v.started)return {error:'Игра уже началась. Для возврата к своему герою войдите в прежний аккаунт в меню, затем повторите подключение. Новое место доступно только до старта.'};
   if(v.controllerMode==='single' && occupied.length)return {error:'В комнате уже подключён один контроллер. Хозяин может включить «Несколько контроллеров» до старта.'};
   if(occupied.length>=limit)return {error:'Комната заполнена ('+occupied.length+'/'+limit+'). Хозяин может увеличить количество игроков до старта.'};
   const seat=slots.find(k=>!members[k] && !!v[k]);
@@ -487,7 +531,7 @@ async function connect() {
   stage265('Подключение к серверу…');
   try {
     await getOnline();
-    let id = $('code').value.replace(/\s/g, '').toLowerCase();
+    let id = window.saved2349?.extractId($('code').value) || $('code').value.replace(/\s/g, '').toLowerCase();
     if (/^\d{6}$/.test(id)) {
       let v = (await timed265(db.ref('roomCodes/' + id).once('value'), 'Поиск комнаты')).val();
       if (!v) throw Error('Код не найден или истёк');
@@ -506,7 +550,7 @@ async function connect() {
     detachRoom230();
     ref = target;
     try {
-      localStorage.setItem('neonLastRoom', id);
+      if(!window.accounts2350?.scope())localStorage.setItem('neonLastRoom', id);
     } catch (e) {}
     $('home').style.display = 'none';
     document.body.classList.remove('tv-display');

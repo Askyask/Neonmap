@@ -25,9 +25,8 @@ function playElizIntro() {
         elapsed = 0;
         if (incoming && /^[a-f0-9]{32}$/.test(incoming)) {
           finish();
-          phone();
-          $('code').value = incoming;
-          connect();
+          if(window.accounts2350)window.accounts2350.incomingController(incoming);
+          else {phone();$('code').value=incoming;connect();}
           return;
         }
       }
@@ -68,9 +67,8 @@ function playElizIntro() {
     if (incoming && /^[a-f0-9]{32}$/.test(incoming)) {
       loader.hidden = true;
       finish();
-      phone();
-      $('code').value = incoming;
-      connect();
+      if(window.accounts2350)window.accounts2350.incomingController(incoming);
+      else {phone();$('code').value=incoming;connect();}
       return;
     }
     requestAnimationFrame(frame);

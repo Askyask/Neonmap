@@ -365,10 +365,12 @@ function hdBPreload() {
 }
 hdBObserve = function (b, now) {
   let key = battleKeyC;
-  if (key !== hdBKey) {
+  const latest = Math.max(0,...(Array.isArray(b.hdBEvents)?b.hdBEvents.map(e=>Number(e.seq)||0):[]));
+  if (key !== hdBKey || latest < hdBSeen) {
     hdBKey = key;
     hdBQueue = [];
-    hdBSeen = 0;
+    // A first snapshot may be a reconnect; do not replay the old attack history.
+    hdBSeen = latest;
     hdBCue = null;
     hdBDead = {};
     hdBDir = {};
@@ -381,6 +383,7 @@ hdBObserve = function (b, now) {
       hdBSeen = e.seq;
     }
   });
+  if (hdBQueue.length > 8) hdBQueue.splice(0,hdBQueue.length-8);
   if (hdBCue && now - hdBCue.start >= 850) hdBCue = null;
   if (!hdBCue && hdBQueue.length) {
     let f = hdBQueue.shift();

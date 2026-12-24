@@ -491,7 +491,7 @@ function fmNext217(forceSequential = false) {
   }, 'next').track;
   if (ref) {
     ref.transaction(v => {
-      if (!v) return;
+      if (!v || v.save2349?.paused===true) return;
       const state = fmState(v);
       if (!state.on || state.playlistUrl || state.track !== r.track) return;
       v.fm = {

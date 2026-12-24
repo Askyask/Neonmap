@@ -1,0 +1,23 @@
+{
+  "accountSaves2350": {
+    "$uid": {
+      ".read": "auth != null && auth.uid === $uid && auth.token.firebase.sign_in_provider === 'password'",
+      ".write": "auth != null && auth.uid === $uid && auth.token.firebase.sign_in_provider === 'password'",
+      "$room": {
+        ".validate": "$room.matches(/^[a-f0-9]{32}$/) && newData.hasChildren(['at','state','code','day','round','count','slot','hero','controller','display','lastRole'])",
+        "at": {".validate": "newData.isNumber() && newData.val() >= 0"},
+        "state": {".validate": "newData.isString() && newData.val().matches(/^(active|paused|finished|lobby|unknown|missing)$/)"},
+        "code": {".validate": "newData.isString() && newData.val().matches(/^(|[0-9]{6})$/)"},
+        "day": {".validate": "newData.isNumber() && newData.val() >= 0"},
+        "round": {".validate": "newData.isNumber() && newData.val() >= 0"},
+        "count": {".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 8"},
+        "slot": {".validate": "newData.isString() && newData.val().length <= 12"},
+        "hero": {".validate": "newData.isString() && newData.val().length <= 40"},
+        "controller": {".validate": "newData.isBoolean()"},
+        "display": {".validate": "newData.isBoolean()"},
+        "lastRole": {".validate": "newData.isString() && newData.val().matches(/^(controller|display)$/)"},
+        "$other": {".validate": false}
+      }
+    }
+  }
+}

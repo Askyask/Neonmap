@@ -347,7 +347,7 @@ function centerC(u) {
   return [20 + u.x * 30 + u.y % 2 * 15, 18 + u.y * 26];
 }
 function observeC(b, now) {
-  let key = [g.turn, b.key, b.pvp, b.guardJ, b.test].join('|');
+  let key = [g.turn, b.instance230 || b.key, b.pvp, b.guardJ, b.test].join('|');
   let next = {};
   Object.values(b.units).forEach(u => next[u.id] = {
     ...u
@@ -490,6 +490,7 @@ function frameC(now) {
     if (g && g.battle && $('screen').style.display === 'block' && !document.hidden) draw();else if (!g || !g.battle) {
       visualC = null;
       fxC = [];
+      window.battleFX2348?.reset();
     }
   }
   requestAnimationFrame(frameC);
